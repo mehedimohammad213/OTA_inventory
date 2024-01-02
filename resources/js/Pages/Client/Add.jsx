@@ -4,7 +4,6 @@ import {useEffect} from "react";
 import InputLabel from "@/Components/InputLabel.jsx";
 import TextInput from "@/Components/TextInput.jsx";
 import InputError from "@/Components/InputError.jsx";
-import Checkbox from "@/Components/Checkbox.jsx";
 import PrimaryButton from "@/Components/PrimaryButton.jsx";
 
 export default function Add({ auth }) {

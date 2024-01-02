@@ -44,7 +44,10 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () 
     Route::prefix('vendor')->group(function () {
         Route::get('/', [VendorController::class, 'index'])->name('vendor.index');
         Route::get('/add', [VendorController::class, 'create'])->name('vendor.create');
+        Route::post('/add', [VendorController::class, 'store'])->name('vendor.store');
         Route::get('/edit/{id}', [VendorController::class, 'edit'])->name('vendor.edit');
+        Route::patch('/edit/{id}', [VendorController::class, 'update'])->name('vendor.update');
+        Route::delete('/delete', [VendorController::class, 'destroy'])->name('vendor.destroy');
     });
 
     Route::prefix('service')->group(function () {

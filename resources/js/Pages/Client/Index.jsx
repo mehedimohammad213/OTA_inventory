@@ -76,7 +76,7 @@ export default function Index({ auth, clients }) {
                     </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            <table className="w-full bg-white border border-gray-300">
+                            {filteredClients.length>0?<table className="w-full bg-white border border-gray-300">
                                 <thead>
                                 <tr>
                                     <th className="py-2 px-4 border-b text-center">ID</th>
@@ -88,21 +88,21 @@ export default function Index({ auth, clients }) {
                                 </tr>
                                 </thead>
                                 <tbody>
-                                {filteredClients.map(client => (
-                                    <tr key={client.id}>
-                                        <td className="py-2 px-4 border-b text-center">{client.id}</td>
-                                        <td className="py-2 px-4 border-b text-center">{client.name}</td>
-                                        <td className="py-2 px-4 border-b text-center">{client.email}</td>
-                                        <td className="py-2 px-4 border-b text-center">{client.closingBalance}</td>
-                                        <td className="py-2 px-4 border-b text-center">{client.closingBalanceDate}</td>
-                                        <td className="py-2 px-4 border-b text-center">
-                                            <Link href={route('client.edit', { id: client.id })} className="bg-black text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2">Edit</Link>
-                                            <DangerButton onClick={()=>confirmUserDeletion(client.id)}>Delete</DangerButton>
-                                        </td>
-                                    </tr>
-                                ))}
+                                    {filteredClients.map(client => (
+                                        <tr key={client.id}>
+                                            <td className="py-2 px-4 border-b text-center">{client.id}</td>
+                                            <td className="py-2 px-4 border-b text-center">{client.name}</td>
+                                            <td className="py-2 px-4 border-b text-center">{client.email}</td>
+                                            <td className="py-2 px-4 border-b text-center">{client.closingBalance}</td>
+                                            <td className="py-2 px-4 border-b text-center">{client.closingBalanceDate}</td>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                <Link href={route('client.edit', { id: client.id })} className="bg-black text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2">Edit</Link>
+                                                <DangerButton onClick={()=>confirmUserDeletion(client.id)}>Delete</DangerButton>
+                                            </td>
+                                        </tr>
+                                    ))}
                                 </tbody>
-                            </table>
+                            </table>:<h3 className='text-center'>No data</h3>}
                         </div>
                     </div>
                 </div>
