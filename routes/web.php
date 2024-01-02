@@ -1,0 +1,63 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\VendorController;
+use App\Http\Controllers\ServiceController;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+
+Route::get('/', function () {
+//    return Inertia::render('Welcome', [
+//        'canLogin' => Route::has('login'),
+//        'canRegister' => Route::has('register'),
+//        'laravelVersion' => Application::VERSION,
+//        'phpVersion' => PHP_VERSION,
+//    ]);
+    return redirect('login');
+});
+
+Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::prefix('client')->group(function () {
+        Route::get('/', [ClientController::class, 'index'])->name('client.index');
+        Route::get('/add', [ClientController::class, 'create'])->name('client.create');
+        Route::post('/add', [ClientController::class, 'store'])->name('client.store');
+        Route::get('/edit/{id}', [ClientController::class, 'edit'])->name('client.edit');
+        Route::patch('/edit/{id}', [ClientController::class, 'update'])->name('client.update');
+        Route::delete('/delete', [ClientController::class, 'destroy'])->name('client.destroy');
+    });
+
+    Route::prefix('vendor')->group(function () {
+        Route::get('/', [VendorController::class, 'index'])->name('vendor.index');
+        Route::get('/add', [VendorController::class, 'create'])->name('vendor.create');
+        Route::get('/edit/{id}', [VendorController::class, 'edit'])->name('vendor.edit');
+    });
+
+    Route::prefix('service')->group(function () {
+        Route::get('/', [ServiceController::class, 'index'])->name('service.index');
+        Route::get('/add', [ServiceController::class, 'create'])->name('service.create');
+        Route::get('/edit/{id}', [ServiceController::class, 'edit'])->name('service.edit');
+    });
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
