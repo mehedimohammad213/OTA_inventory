@@ -82,6 +82,7 @@ export default function Index({ auth, vendors }) {
                                     <th className="py-2 px-4 border-b text-center">ID</th>
                                     <th className="py-2 px-4 border-b text-center">Name</th>
                                     <th className="py-2 px-4 border-b text-center">Email</th>
+                                    <th className="py-2 px-4 border-b text-center">Category</th>
                                     <th className="py-2 px-4 border-b text-center">Balance (BDT)</th>
                                     <th className="py-2 px-4 border-b text-center">Closing Balance Date</th>
                                     <th className="py-2 px-4 border-b text-center">Actions</th>
@@ -93,6 +94,7 @@ export default function Index({ auth, vendors }) {
                                             <td className="py-2 px-4 border-b text-center">{vendor.id}</td>
                                             <td className="py-2 px-4 border-b text-center">{vendor.name}</td>
                                             <td className="py-2 px-4 border-b text-center">{vendor.email}</td>
+                                            <td className="py-2 px-4 border-b text-center">{vendor.category}</td>
                                             <td className="py-2 px-4 border-b text-center">{vendor.closingBalance}</td>
                                             <td className="py-2 px-4 border-b text-center">{vendor.closingBalanceDate}</td>
                                             <td className="py-2 px-4 border-b text-center">

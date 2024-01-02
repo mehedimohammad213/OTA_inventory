@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class VendorController extends Controller
 {
@@ -50,6 +51,7 @@ class VendorController extends Controller
             $vendor->state = $request->input('state');
             $vendor->postalCode = $request->input('postalCode');
             $vendor->address = $request->input('address');
+            $vendor->category = $request->input('category');
             $vendor->addedBy = Auth::id();
             $vendor->save();
 
@@ -117,6 +119,7 @@ class VendorController extends Controller
             $vendor->state = $request->input('state');
             $vendor->postalCode = $request->input('postalCode');
             $vendor->address = $request->input('address');
+            $vendor->category = $request->input('category');
 
             // Check if the user has permission to update the client
             // Example: You might want to implement a policy or other authorization logic here

@@ -53,6 +53,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () 
     Route::prefix('service')->group(function () {
         Route::get('/', [ServiceController::class, 'index'])->name('service.index');
         Route::get('/add', [ServiceController::class, 'create'])->name('service.create');
+        Route::post('/add', [ServiceController::class, 'store'])->name('service.store');
         Route::get('/edit/{id}', [ServiceController::class, 'edit'])->name('service.edit');
     });
 });

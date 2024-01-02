@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\Client;
+use Illuminate\Support\Facades\Http;
 
 class ServiceController extends Controller
 {
@@ -20,7 +23,24 @@ class ServiceController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Service/Add');
+        $clients=Client::all();
+        $vendors=Vendor::all();
+        $countryNames = [];
+        try {
+            $response = Http::get('https://navigatortourism.com:3000/visa/document');
+            if ($response->successful()) {
+                $data = $response->json();
+                $countryList=$data['body'];
+                $countryNames = collect($countryList)->unique('country_name')->map(function ($entry) {
+                    return ['countryName' => $entry['country_name']];
+                })->values()->toArray();
+            } else {
+                $countryNames=[];
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+        return Inertia::render('Service/Add', ['clients'=>$clients, 'vendors'=> $vendors, 'countryList'=>$countryNames]);
     }
 
     /**
@@ -28,7 +48,7 @@ class ServiceController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        dd($request);
     }
 
     /**

@@ -18,6 +18,7 @@ export default function Edit({ auth, vendor }) {
         postalCode:vendor.postalCode,
         address:vendor.address,
         closingBalanceDate:new Date(vendor.closingBalanceDate).toISOString().split('T')[0],
+        category:vendor.category
     });
 
     useEffect(() => {
@@ -46,7 +47,7 @@ export default function Edit({ auth, vendor }) {
                             <h2 className="mb-5 font-semibold">Edit vendor #{vendor.id}</h2>
                             <form onSubmit={submit}>
                                 <div className="flex space-x-4">
-                                    <div className="w-1/3">
+                                    <div className="w-1/4">
                                         <InputLabel htmlFor="name" value="Name" />
                                         <TextInput
                                             id="name"
@@ -61,7 +62,7 @@ export default function Edit({ auth, vendor }) {
                                         />
                                         <InputError message={errors.name} className="mt-2" />
                                     </div>
-                                    <div className="w-1/3">
+                                    <div className="w-1/4">
                                         <InputLabel htmlFor="closingBalance" value="Closing Balance" />
                                         <TextInput
                                             id="closingBalance"
@@ -75,7 +76,7 @@ export default function Edit({ auth, vendor }) {
                                         />
                                         <InputError message={errors.closingBalance} className="mt-2" />
                                     </div>
-                                    <div className="w-1/3">
+                                    <div className="w-1/4">
                                         <InputLabel htmlFor="closingBalanceDate" value="Closing Balance Date" />
                                         <TextInput
                                             id="closingBalanceDate"
@@ -88,6 +89,32 @@ export default function Edit({ auth, vendor }) {
                                             onChange={(e) => setData('closingBalanceDate', e.target.value)}
                                         />
                                         <InputError message={errors.closingBalanceDate} className="mt-2" />
+                                    </div>
+                                    <div className="w-1/4">
+                                        <InputLabel
+                                            htmlFor="category"
+                                            value="Category"
+                                        />
+                                        <select
+                                            id="category"
+                                            name="category"
+                                            className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                            value={data.category}
+                                            required
+                                            onChange={(e) =>
+                                                setData(
+                                                    "category",
+                                                    e.target.value
+                                                )
+                                            }
+                                        >
+                                            <option value="">Select</option>
+                                            <option value="Visa">Visa</option>
+                                        </select>
+                                        <InputError
+                                            message={errors.category}
+                                            className="mt-2"
+                                        />
                                     </div>
                                 </div>
                                 <div className="flex space-x-4 mt-4">
