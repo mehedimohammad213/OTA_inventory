@@ -3,13 +3,13 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.jsx';
 import {Head, Link, useForm} from '@inertiajs/react';
 import TextInput from "@/Components/TextInput.jsx";
 import DangerButton from "@/Components/DangerButton.jsx";
-import InputLabel from "@/Components/InputLabel.jsx";
-import InputError from "@/Components/InputError.jsx";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 
 export default function Index({ auth, clients }) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
+    const [searchKeyword, setSearchKeyword] = useState('');
+
     const {
         data,
         setData,
@@ -40,6 +40,15 @@ export default function Index({ auth, clients }) {
             onFinish: () => reset(),
         });
     };
+
+    const handleSearchChange = (e) => {
+        setSearchKeyword(e.target.value);
+    };
+
+    const filteredClients = clients.filter(client =>
+        client.name.toLowerCase().includes(searchKeyword.toLowerCase())
+    );
+
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -56,10 +65,11 @@ export default function Index({ auth, clients }) {
                                 id="searchKeyword"
                                 type="text"
                                 name="searchKeyword"
-                                value={data.clientId}
+                                value={searchKeyword}
                                 className="h-9 block w-full"
                                 autoComplete="searchKeyword"
                                 placeholder='Search'
+                                onChange={handleSearchChange}
                                 required
                             />
                         </div>
@@ -78,7 +88,7 @@ export default function Index({ auth, clients }) {
                                 </tr>
                                 </thead>
                                 <tbody>
-                                {clients.map(client => (
+                                {filteredClients.map(client => (
                                     <tr key={client.id}>
                                         <td className="py-2 px-4 border-b text-center">{client.id}</td>
                                         <td className="py-2 px-4 border-b text-center">{client.name}</td>
