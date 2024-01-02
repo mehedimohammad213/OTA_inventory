@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 use Inertia\Inertia;
+use App\Models\Client;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -11,7 +13,9 @@ class DashboardController extends Controller
      */
     public function index()
     {
-        return Inertia::render('Dashboard');
+        $totalClientCount = Client::count();
+        $totalVendorCount = Vendor::count();
+        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount]);
     }
 
     /**
