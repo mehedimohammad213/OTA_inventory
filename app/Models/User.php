@@ -46,4 +46,12 @@ class User extends Authenticatable
     public function clients(){
         return $this->hasMany(Client::class);
     }
+
+    public function vendors(){
+        return $this->hasMany(Vendor::class);
+    }
+
+    public function services(){
+        return $this->hasMany(Service::class);
+    }
 }

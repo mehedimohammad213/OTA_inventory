@@ -6,7 +6,11 @@ use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Client;
+use App\Models\Service;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
 
 class ServiceController extends Controller
 {
@@ -15,7 +19,10 @@ class ServiceController extends Controller
      */
     public function index()
     {
-        return Inertia::render('Service/Index');
+        $services=Service::with('client')->get();
+        return Inertia::render('Service/Index',[
+            'services'=>$services,
+        ]);
     }
 
     /**
@@ -48,7 +55,40 @@ class ServiceController extends Controller
      */
     public function store(Request $request)
     {
-        dd($request);
+        try{
+            $request->validate([
+                'service' => 'required|string',
+                'client' => 'required|exists:clients,id',
+                'issueDate' => 'required|date',
+                'note' => 'nullable|string',
+                'totalClientPay' => 'required|numeric',
+                'totalProfit' => 'required|numeric',
+                'previousDue' => 'required|numeric',
+                'paidAmount' => 'required|numeric',
+                'paymentMethod' => 'required|string',
+                'present' => 'required|numeric',
+            ]);
+    
+            $service = new Service();
+            $service->service = $request->input('service');
+            $service->client = $request->input('client');
+            $service->issueDate = $request->input('issueDate');
+            $service->details = json_encode($request->input('details'));
+            $service->note = $request->input('note');
+            $service->totalClientPay = $request->input('totalClientPay');
+            $service->totalProfit = $request->input('totalProfit');
+            $service->previousDue = $request->input('previousDue');
+            $service->paidAmount = $request->input('paidAmount');
+            $service->paymentMethod = $request->input('paymentMethod');
+            $service->present = $request->input('present');
+            $service->addedBy = Auth::id();
+            $service->save();
+
+            return redirect()->route('service.index')->with('success', 'Service created successfully');
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            return redirect()->route('service.create')->with('errors', $errors);
+        }
     }
 
     /**

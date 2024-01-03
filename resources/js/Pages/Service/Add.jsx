@@ -37,7 +37,7 @@ export default function Add({ auth, clients, vendors, countryList }) {
     });
     const [filteredVendors, setFilteredVendors] = useState([]);
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
         post(route("service.store"));
     };
@@ -543,6 +543,9 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                             {filteredVendors.map(
                                                                 (vendor) => (
                                                                     <option
+                                                                        key={
+                                                                            vendor.id
+                                                                        }
                                                                         value={
                                                                             vendor.id
                                                                         }
@@ -861,13 +864,14 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                             htmlFor="note"
                                             value="Note"
                                         />
-                                        <TextInput
+                                        <textarea
                                             id="note"
                                             type="text"
                                             name="note"
                                             value={data.note}
-                                            className="mt-1 block w-full"
+                                            className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                             autoComplete="note"
+                                            rows="12"
                                             required
                                             onChange={(e) =>
                                                 setData("note", e.target.value)
@@ -1029,7 +1033,9 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                 }
                                             >
                                                 <option value="">Select</option>
-                                                <option value="Cash">Cash</option>
+                                                <option value="Cash">
+                                                    Cash
+                                                </option>
                                             </select>
                                             <InputError
                                                 message={errors.paymentMethod}

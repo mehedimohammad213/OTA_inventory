@@ -57,7 +57,7 @@ class ClientController extends Controller
             return redirect()->route('client.index')->with('success', 'Client created successfully');
         } catch (ValidationException $e) {
             $errors = $e->errors();
-            return redirect()->route('client.add')->with('errors', $errors);
+            return redirect()->route('client.store')->with('errors', $errors);
         }
     }
 
