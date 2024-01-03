@@ -47,7 +47,7 @@ export default function Add({ auth }) {
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <Link
                         href={route("vendor.index")}
-                        className="bg-black mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
+                        className="bg-blue-500 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
                     >
                         Back
                     </Link>
@@ -318,7 +318,7 @@ export default function Add({ auth }) {
                                 </div>
                                 <div className="flex items-center justify-end mt-4">
                                     <PrimaryButton
-                                        className="ms-4"
+                                        className="ms-4 bg-green-500"
                                         disabled={processing}
                                     >
                                         Add

@@ -59,7 +59,7 @@ export default function Index({ auth, clients }) {
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className='flex'>
-                        <Link href={route('client.create')} className="bg-black mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5">Add client</Link>
+                        <Link href={route('client.create')} className="bg-blue-500 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5">Add client</Link>
                         <div className='w-full'>
                             <TextInput
                                 id="searchKeyword"
@@ -96,7 +96,7 @@ export default function Index({ auth, clients }) {
                                             <td className="py-2 px-4 border-b text-center">{client.closingBalance}</td>
                                             <td className="py-2 px-4 border-b text-center">{client.closingBalanceDate}</td>
                                             <td className="py-2 px-4 border-b text-center">
-                                                <Link href={route('client.edit', { id: client.id })} className="bg-black text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2">Edit</Link>
+                                                <Link href={route('client.edit', { id: client.id })} className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2">Edit</Link>
                                                 <DangerButton onClick={()=>confirmUserDeletion(client.id)}>Delete</DangerButton>
                                             </td>
                                         </tr>

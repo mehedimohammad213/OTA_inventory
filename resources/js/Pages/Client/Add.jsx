@@ -40,7 +40,7 @@ export default function Add({ auth }) {
 
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <Link href={route('client.index')} className="bg-black mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5">Back</Link>
+                    <Link href={route('client.index')} className="bg-blue-500 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5">Back</Link>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
                             <h2 className="mb-5">Add client</h2>
@@ -186,7 +186,7 @@ export default function Add({ auth }) {
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-end mt-4">
-                                    <PrimaryButton className="ms-4" disabled={processing}>
+                                    <PrimaryButton className="ms-4 bg-green-500" disabled={processing}>
                                         Add
                                     </PrimaryButton>
                                 </div>

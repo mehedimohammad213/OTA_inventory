@@ -59,7 +59,7 @@ export default function Index({ auth, vendors }) {
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className='flex'>
-                        <Link href={route('vendor.create')} className="bg-black mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5">Add vendor</Link>
+                        <Link href={route('vendor.create')} className="bg-blue-500 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5">Add vendor</Link>
                         <div className='w-full'>
                             <TextInput
                                 id="searchKeyword"
@@ -98,7 +98,7 @@ export default function Index({ auth, vendors }) {
                                             <td className="py-2 px-4 border-b text-center">{vendor.closingBalance}</td>
                                             <td className="py-2 px-4 border-b text-center">{vendor.closingBalanceDate}</td>
                                             <td className="py-2 px-4 border-b text-center">
-                                                <Link href={route('vendor.edit', { id: vendor.id })} className="bg-black text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2">Edit</Link>
+                                                <Link href={route('vendor.edit', { id: vendor.id })} className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2">Edit</Link>
                                                 <DangerButton onClick={()=>confirmVendorDeletion(vendor.id)}>Delete</DangerButton>
                                             </td>
                                         </tr>

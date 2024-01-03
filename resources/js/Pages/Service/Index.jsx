@@ -1,9 +1,40 @@
+import { useState } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
 import { Head, Link } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
+import Dropdown from "@/Components/Dropdown";
 
 export default function Index({ auth, services }) {
-    console.log(services)
+    const [searchKeyword, setSearchKeyword] = useState("");
+    const [filteredStatus, setFilteredStatus] = useState("All");
+    const [filteredService, setFilteredService] = useState("All");
+
+    const handleSearchChange = (e) => {
+        setSearchKeyword(e.target.value);
+    };
+
+    const handleStatusChange = (e) => {
+        setFilteredStatus(e.target.value);
+    };
+
+    const handleServiceChange = (e) => {
+        setFilteredService(e.target.value);
+    };
+
+    const filteredServices = services.filter(
+        (service) =>
+            service.client.name
+                .toLowerCase()
+                .includes(searchKeyword.toLowerCase()) &&
+            (filteredStatus === "All" ||
+                service.status
+                    .toLowerCase()
+                    .includes(filteredStatus.toLowerCase())) &&
+            (filteredService === "All" ||
+                service.service
+                    .toLowerCase()
+                    .includes(filteredService.toLowerCase()))
+    );
 
     return (
         <AuthenticatedLayout
@@ -21,76 +52,61 @@ export default function Index({ auth, services }) {
                     <div className="flex">
                         <Link
                             href={route("service.create")}
-                            className="bg-black mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
+                            className="bg-blue-500 mr-4 text-xs font-bold text-white uppercase px-2 h-10 w-32 rounded-md flex items-center justify-center mb-5"
                         >
                             Issue
                         </Link>
+                        <div className="w-full mr-4">
+                            <select
+                                id="client"
+                                name="client"
+                                className="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                value={filteredService}
+                                onChange={handleServiceChange}
+                            >
+                                <option value="" disabled>
+                                    Select Service
+                                </option>
+                                <option value="All">All</option>
+                                <option value="Visa">Visa</option>
+                            </select>
+                        </div>
+                        <div className="w-full mr-4">
+                            <select
+                                id="client"
+                                name="client"
+                                className="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                value={filteredStatus}
+                                onChange={handleStatusChange}
+                            >
+                                <option value="" disabled>
+                                    Select Status
+                                </option>
+                                <option value="All">All</option>
+                                <option value="PENDING">PENDING</option>
+                                <option value="APPROVED">APPROVED</option>
+                                <option value="REJECTED">REJECTED</option>
+                            </select>
+                        </div>
                         <div className="w-full">
                             <TextInput
                                 id="searchKeyword"
                                 type="text"
                                 name="searchKeyword"
-                                // value={searchKeyword}
-                                className="h-9 block w-full"
+                                value={searchKeyword}
+                                className="block w-full"
                                 autoComplete="searchKeyword"
                                 placeholder="Search"
-                                // onChange={handleSearchChange}
+                                onChange={handleSearchChange}
                                 required
                             />
                         </div>
                     </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            <div className="overflow-x-auto">
+                            <div className="overflow-x-auto h-dvh">
                                 <table className="w-full bg-white border border-gray-300 table-auto">
                                     <thead>
-                                        {/* <tr>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                ID
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Issue Date
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Client
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Passport No
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Passport Type
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Country
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Visa Type
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Vendor
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Cost
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Sale
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Vendor Paid Amount
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Client Paid Amount
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Profit
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Status
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Action
-                                            </th>
-                                        </tr> */}
                                         <tr>
                                             <th className="py-2 px-4 border-b text-center">
                                                 ID
@@ -113,71 +129,117 @@ export default function Index({ auth, services }) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {services.map((service, index) => (
-                                            <tr>
-                                                <td className="py-2 px-4 border-b text-center">
-                                                    {service.id}
-                                                </td>
-                                                <td className="py-2 px-4 border-b text-center">
-                                                    {service.client.name}
-                                                </td>
-                                                <td className="py-2 px-4 border-b text-center">
-                                                    {service.service}
-                                                </td>
-                                                <td className="py-2 px-4 border-b text-center">
-                                                    {service.issueDate}
-                                                </td>
-                                                <td className="py-2 px-4 border-b text-center">
-                                                    <div
-                                                        className={`inline-block ${
-                                                            service.status ===
-                                                            "APPROVED"
-                                                                ? "bg-green-500"
-                                                                : service.status ===
-                                                                  "REJECTED"
-                                                                ? "bg-red-500"
-                                                                : "bg-yellow-500"
-                                                        } text-sm text-white rounded-full px-4`}
-                                                    >
-                                                        {service.status}
-                                                    </div>
-                                                </td>
-
-                                                <td className="py-2 px-4 border-b text-center">
-                                                    <Link
-                                                        href={route(
-                                                            "service.edit",
-                                                            { id: 1 }
-                                                        )}
-                                                        className="bg-black text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                    >
-                                                        Details
-                                                    </Link>
-                                                    <Link
-                                                        href={route(
-                                                            "service.edit",
-                                                            { id: 1 }
-                                                        )}
-                                                        className="bg-black text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                    >
-                                                        Delete
-                                                    </Link>
-                                                    {service.status ===
-                                                        "PENDING" && (
-                                                        <Link
-                                                            href={route(
-                                                                "service.edit",
-                                                                { id: 1 }
-                                                            )}
-                                                            className="bg-black text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                        {filteredServices.map(
+                                            (service, index) => (
+                                                <tr>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {service.id}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {service.client.name}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {service.service}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {service.issueDate}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <div
+                                                            className={`inline-block ${
+                                                                service.status ===
+                                                                "APPROVED"
+                                                                    ? "bg-green-500"
+                                                                    : service.status ===
+                                                                      "REJECTED"
+                                                                    ? "bg-red-500"
+                                                                    : "bg-yellow-500"
+                                                            } text-sm text-white rounded-full px-4`}
                                                         >
-                                                            Edit
-                                                        </Link>
-                                                    )}
-                                                    {/*<Link href={route('service.edit', {id:1})} className="bg-black text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2">Delete</Link>*/}
-                                                </td>
-                                            </tr>
-                                        ))}
+                                                            {service.status}
+                                                        </div>
+                                                    </td>
+
+                                                    <td className="py-2 px-4 border-b text-right">
+                                                        <div className="hidden sm:flex sm:items-center sm:ms-6">
+                                                            <div className="ms-3 relative">
+                                                                <Dropdown>
+                                                                    <Dropdown.Trigger>
+                                                                        <span className="inline-flex rounded-md">
+                                                                            <button
+                                                                                type="button"
+                                                                                className=" text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150"
+                                                                            >
+                                                                                <span className="mr-1 text-lg font-bold">
+                                                                                    &#8942;
+                                                                                </span>
+                                                                            </button>
+                                                                        </span>
+                                                                    </Dropdown.Trigger>
+
+                                                                    <Dropdown.Content>
+                                                                        <Dropdown.Link
+                                                                            href={route(
+                                                                                "service.edit",
+                                                                                {
+                                                                                    id: 1,
+                                                                                }
+                                                                            )}
+                                                                        >
+                                                                            View
+                                                                        </Dropdown.Link>
+                                                                        <Dropdown.Link
+                                                                            href={route(
+                                                                                "service.edit",
+                                                                                {
+                                                                                    id: 1,
+                                                                                }
+                                                                            )}
+                                                                            as="button"
+                                                                        >
+                                                                            Edit
+                                                                        </Dropdown.Link>
+                                                                        <Dropdown.Link
+                                                                            href={route(
+                                                                                "service.edit",
+                                                                                {
+                                                                                    id: 1,
+                                                                                }
+                                                                            )}
+                                                                            as="button"
+                                                                        >
+                                                                            Approve
+                                                                        </Dropdown.Link>
+                                                                        <Dropdown.Link
+                                                                            href={route(
+                                                                                "service.edit",
+                                                                                {
+                                                                                    id: 1,
+                                                                                }
+                                                                            )}
+                                                                            as="button"
+                                                                        >
+                                                                            Reject
+                                                                        </Dropdown.Link>
+                                                                        <Dropdown.Link
+                                                                            href={route(
+                                                                                "service.edit",
+                                                                                {
+                                                                                    id: 1,
+                                                                                }
+                                                                            )}
+                                                                            as="button"
+                                                                        >
+                                                                            Delete
+                                                                        </Dropdown.Link>
+                                                                    </Dropdown.Content>
+                                                                </Dropdown>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            )
+                                        )}
                                     </tbody>
                                 </table>
                             </div>
