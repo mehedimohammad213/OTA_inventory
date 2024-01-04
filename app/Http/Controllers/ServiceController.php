@@ -189,8 +189,26 @@ class ServiceController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request)
     {
-        //
+        try {
+            // Retrieve the client ID from the request
+            $id = $request->input('serviceId');
+
+            // Find the client by ID
+            $service = Service::findOrFail($id);
+
+            // Check if the user has permission to delete the client
+            // Example: You might want to implement a policy or other authorization logic here
+
+            // Delete the client
+            $service->delete();
+
+            // You can also return a success message or redirect as needed
+            return redirect()->route('service.index')->with('success', 'Service deleted successfully');
+        } catch (\Exception $e) {
+            // Handle exceptions or errors, you might want to log them
+            return redirect()->route('service.index')->with('error', 'Failed to delete service');
+        }
     }
 }

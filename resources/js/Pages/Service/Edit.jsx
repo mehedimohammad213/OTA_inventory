@@ -1092,7 +1092,7 @@ export default function Edit({
                                     href={`${route("service.edit", {
                                         id: service.id,
                                     })}?type=edit`}
-                                    className="bg-yellow-500 mt-4 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center"
+                                    className="bg-yellow-500 mt-4 ml-auto text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center"
                                 >
                                     Edit
                                 </Link>

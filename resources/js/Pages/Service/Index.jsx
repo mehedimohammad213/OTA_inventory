@@ -1,13 +1,29 @@
 import { useState } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
-import { Head, Link } from "@inertiajs/react";
+import { Head, Link, useForm } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
+import DangerButton from "@/Components/DangerButton.jsx";
+import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Dropdown from "@/Components/Dropdown";
+import Modal from "@/Components/Modal.jsx";
 
 export default function Index({ auth, services }) {
+    const {
+        data,
+        setData,
+        delete: destroy,
+        processing,
+        reset,
+        errors,
+    } = useForm({
+        serviceId: "",
+    });
+
     const [searchKeyword, setSearchKeyword] = useState("");
     const [filteredStatus, setFilteredStatus] = useState("All");
     const [filteredService, setFilteredService] = useState("All");
+    const [confirmingServiceDeletion, setConfirmingServiceDeletion] =
+        useState(false);
 
     const handleSearchChange = (e) => {
         setSearchKeyword(e.target.value);
@@ -35,6 +51,27 @@ export default function Index({ auth, services }) {
                     .toLowerCase()
                     .includes(filteredService.toLowerCase()))
     );
+
+    const confirmServiceDeletion = (event, id) => {
+        event.preventDefault();
+        setConfirmingServiceDeletion(true);
+        setData("serviceId", id);
+    };
+
+    const closeModal = () => {
+        setConfirmingServiceDeletion(false);
+        reset();
+    };
+
+    const deleteService = (e) => {
+        e.preventDefault();
+
+        destroy(route("service.destroy"), {
+            preserveScroll: true,
+            onSuccess: () => closeModal(),
+            onFinish: () => reset(),
+        });
+    };
 
     return (
         <AuthenticatedLayout
@@ -263,13 +300,14 @@ export default function Index({ auth, services }) {
                                                                             service.status ===
                                                                                 "PENDING" && (
                                                                                 <Dropdown.Link
-                                                                                    href={route(
-                                                                                        "service.edit",
-                                                                                        {
-                                                                                            id: 1,
-                                                                                        }
-                                                                                    )}
-                                                                                    as="button"
+                                                                                    onClick={(
+                                                                                        event
+                                                                                    ) =>
+                                                                                        confirmServiceDeletion(
+                                                                                            event,
+                                                                                            service.id
+                                                                                        )
+                                                                                    }
                                                                                     className="text-red-500"
                                                                                 >
                                                                                     Delete
@@ -292,6 +330,40 @@ export default function Index({ auth, services }) {
                     </div>
                 </div>
             </div>
+            <Modal show={confirmingServiceDeletion} onClose={closeModal}>
+                <form onSubmit={deleteService} className="p-6">
+                    <h2 className="text-lg font-medium text-gray-900">
+                        Are you sure you want to delete the client?
+                    </h2>
+
+                    <p className="mt-1 text-sm text-gray-600">
+                        Once the client is deleted, all of its resources and
+                        data will be permanently deleted. Please confirm you
+                        would like to permanently delete the client.
+                    </p>
+
+                    <div className="mt-6">
+                        <TextInput
+                            id="serviceId"
+                            type="text"
+                            name="serviceId"
+                            value={data.serviceId}
+                            className="mt-1 block w-3/4 hidden"
+                            placeholder="Service Id"
+                            disabled
+                        />
+                    </div>
+
+                    <div className="mt-6 flex justify-end">
+                        <SecondaryButton onClick={closeModal}>
+                            Cancel
+                        </SecondaryButton>
+                        <DangerButton className="ms-3" disabled={processing}>
+                            Delete Service
+                        </DangerButton>
+                    </div>
+                </form>
+            </Modal>
         </AuthenticatedLayout>
     );
 }
