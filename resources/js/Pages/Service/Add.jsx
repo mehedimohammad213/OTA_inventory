@@ -101,7 +101,7 @@ export default function Add({ auth, clients, vendors, countryList }) {
                         Back
                     </Link>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                        <div className="p-6 text-gray-900">
+                        <div className="p-6 text-gray-900 overflow-y-auto h-77vh">
                             <h2 className="mb-5">Issue service</h2>
                             <form onSubmit={submit}>
                                 <div className="flex space-x-4">

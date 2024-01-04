@@ -19,7 +19,12 @@ class ServiceController extends Controller
      */
     public function index()
     {
-        $services=Service::with('client')->get();
+        $user=Auth::user();
+        if ($user->role === 'USER') {
+            $services = Service::where('addedBy', Auth::id())->with('client')->get();
+        } else {
+            $services = Service::with('client', 'addedBy')->get();
+        }
         return Inertia::render('Service/Index',[
             'services'=>$services,
         ]);
@@ -76,6 +81,7 @@ class ServiceController extends Controller
             $service->details = json_encode($request->input('details'));
             $service->note = $request->input('note');
             $service->totalClientPay = $request->input('totalClientPay');
+            $service->totalVendorPay = $request->input('totalVendorPay');
             $service->totalProfit = $request->input('totalProfit');
             $service->previousDue = $request->input('previousDue');
             $service->paidAmount = $request->input('paidAmount');
@@ -104,7 +110,35 @@ class ServiceController extends Controller
      */
     public function edit(string $id)
     {
-        return Inertia::render('Service/Edit', ['id'=> $id]);
+        $type = request('type', 'default');
+        if($type!='show' && $type!='edit'){
+            // Handle the case where the client with the given ID is not found
+            abort(404, 'Vendor not found');
+        }
+        else{
+            $clients=Client::all();
+            $vendors=Vendor::all();
+            $countryNames = [];
+            try {
+                $response = Http::get('https://navigatortourism.com:3000/visa/document');
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $countryList=$data['body'];
+                    $countryNames = collect($countryList)->unique('country_name')->map(function ($entry) {
+                        return ['countryName' => $entry['country_name']];
+                    })->values()->toArray();
+                } else {
+                    $countryNames=[];
+                }
+            } catch (\Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
+            $service = Service::find($id);
+            if (!$service) {
+                abort(404, 'Service not found');
+            }
+            return Inertia::render('Service/Edit', ['service'=> $service, 'clients'=>$clients, 'vendors'=> $vendors, 'countryList'=>$countryNames, 'type'=>$type]);
+        }
     }
 
     /**
@@ -112,7 +146,44 @@ class ServiceController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        try {
+            $request->validate([
+                'service' => 'required|string',
+                'client' => 'required|exists:clients,id',
+                'issueDate' => 'required|date',
+                'note' => 'nullable|string',
+                'totalClientPay' => 'required|numeric',
+                'totalProfit' => 'required|numeric',
+                'previousDue' => 'required|numeric',
+                'paidAmount' => 'required|numeric',
+                'paymentMethod' => 'required|string',
+                'present' => 'required|numeric',
+            ]);
+    
+            $service = Service::findOrFail($id);
+    
+            // Update the service attributes
+            $service->service = $request->input('service');
+            $service->client = $request->input('client');
+            $service->issueDate = $request->input('issueDate');
+            $service->details = json_encode($request->input('details'));
+            $service->note = $request->input('note');
+            $service->totalClientPay = $request->input('totalClientPay');
+            $service->totalVendorPay = $request->input('totalVendorPay');
+            $service->totalProfit = $request->input('totalProfit');
+            $service->previousDue = $request->input('previousDue');
+            $service->paidAmount = $request->input('paidAmount');
+            $service->paymentMethod = $request->input('paymentMethod');
+            $service->present = $request->input('present');
+    
+            // Save the updated service
+            $service->save();
+    
+            return redirect()->route('service.index')->with('success', 'Service updated successfully');
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            return redirect()->route('service.edit', ['id' => $id])->with('errors', $errors);
+        }
     }
 
     /**

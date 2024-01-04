@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.jsx';
-import {Head, Link, useForm} from '@inertiajs/react';
+import { useState } from "react";
+import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
+import { Head, Link, useForm } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
 import DangerButton from "@/Components/DangerButton.jsx";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
@@ -8,7 +8,7 @@ import Modal from "@/Components/Modal.jsx";
 
 export default function Index({ auth, clients }) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
-    const [searchKeyword, setSearchKeyword] = useState('');
+    const [searchKeyword, setSearchKeyword] = useState("");
 
     const {
         data,
@@ -18,12 +18,12 @@ export default function Index({ auth, clients }) {
         reset,
         errors,
     } = useForm({
-        clientId: '',
+        clientId: "",
     });
 
     const confirmUserDeletion = (id) => {
         setConfirmingUserDeletion(true);
-        setData('clientId', id)
+        setData("clientId", id);
     };
 
     const closeModal = () => {
@@ -34,7 +34,7 @@ export default function Index({ auth, clients }) {
     const deleteClient = (e) => {
         e.preventDefault();
 
-        destroy(route('client.destroy'), {
+        destroy(route("client.destroy"), {
             preserveScroll: true,
             onSuccess: () => closeModal(),
             onFinish: () => reset(),
@@ -45,22 +45,25 @@ export default function Index({ auth, clients }) {
         setSearchKeyword(e.target.value);
     };
 
-    const filteredClients = clients.filter(client =>
+    const filteredClients = clients.filter((client) =>
         client.name.toLowerCase().includes(searchKeyword.toLowerCase())
     );
 
     return (
         <AuthenticatedLayout
             user={auth.user}
-            header={<h2 className="font-semibold text-xl text-gray-800 leading-tight">Client</h2>}
+            header={
+                <h2 className="font-semibold text-xl text-gray-800 leading-tight">
+                    Client
+                </h2>
+            }
         >
             <Head title="Client" />
 
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className='flex'>
-                        <Link href={route('client.create')} className="bg-blue-500 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5">Add client</Link>
-                        <div className='w-full'>
+                    <div className="flex">
+                        <div className="w-full">
                             <TextInput
                                 id="searchKeyword"
                                 type="text"
@@ -68,41 +71,95 @@ export default function Index({ auth, clients }) {
                                 value={searchKeyword}
                                 className="h-9 block w-full"
                                 autoComplete="searchKeyword"
-                                placeholder='Search'
+                                placeholder="Search"
                                 onChange={handleSearchChange}
                                 required
                             />
                         </div>
+                        <Link
+                            href={route("client.create")}
+                            className="bg-blue-500 ml-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
+                        >
+                            Add client
+                        </Link>
                     </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            {filteredClients.length>0?<table className="w-full bg-white border border-gray-300">
-                                <thead>
-                                <tr>
-                                    <th className="py-2 px-4 border-b text-center">ID</th>
-                                    <th className="py-2 px-4 border-b text-center">Name</th>
-                                    <th className="py-2 px-4 border-b text-center">Email</th>
-                                    <th className="py-2 px-4 border-b text-center">Balance (BDT)</th>
-                                    <th className="py-2 px-4 border-b text-center">Closing Balance Date</th>
-                                    <th className="py-2 px-4 border-b text-center">Actions</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                    {filteredClients.map(client => (
-                                        <tr key={client.id}>
-                                            <td className="py-2 px-4 border-b text-center">{client.id}</td>
-                                            <td className="py-2 px-4 border-b text-center">{client.name}</td>
-                                            <td className="py-2 px-4 border-b text-center">{client.email}</td>
-                                            <td className="py-2 px-4 border-b text-center">{client.closingBalance}</td>
-                                            <td className="py-2 px-4 border-b text-center">{client.closingBalanceDate}</td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                <Link href={route('client.edit', { id: client.id })} className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2">Edit</Link>
-                                                <DangerButton onClick={()=>confirmUserDeletion(client.id)}>Delete</DangerButton>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>:<h3 className='text-center'>No data</h3>}
+                            {filteredClients.length > 0 ? (
+                                <div className="overflow-x-auto overflow-y-auto h-70vh">
+                                    <table className="w-full bg-white border border-gray-300">
+                                        <thead>
+                                            <tr>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    ID
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Name
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Email
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Balance (BDT)
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Closing Balance Date
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Actions
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {filteredClients.map((client) => (
+                                                <tr key={client.id}>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {client.id}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {client.name}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {client.email}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {client.closingBalance}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {
+                                                            client.closingBalanceDate
+                                                        }
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <Link
+                                                            href={route(
+                                                                "client.edit",
+                                                                {
+                                                                    id: client.id,
+                                                                }
+                                                            )}
+                                                            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                        >
+                                                            Edit
+                                                        </Link>
+                                                        <DangerButton
+                                                            onClick={() =>
+                                                                confirmUserDeletion(
+                                                                    client.id
+                                                                )
+                                                            }
+                                                        >
+                                                            Delete
+                                                        </DangerButton>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ) : (
+                                <h3 className="text-center">No data</h3>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -114,7 +171,9 @@ export default function Index({ auth, clients }) {
                     </h2>
 
                     <p className="mt-1 text-sm text-gray-600">
-                        Once the client is deleted, all of its resources and data will be permanently deleted. Please confirm you would like to permanently delete the client.
+                        Once the client is deleted, all of its resources and
+                        data will be permanently deleted. Please confirm you
+                        would like to permanently delete the client.
                     </p>
 
                     <div className="mt-6">
@@ -130,7 +189,9 @@ export default function Index({ auth, clients }) {
                     </div>
 
                     <div className="mt-6 flex justify-end">
-                        <SecondaryButton onClick={closeModal}>Cancel</SecondaryButton>
+                        <SecondaryButton onClick={closeModal}>
+                            Cancel
+                        </SecondaryButton>
                         <DangerButton className="ms-3" disabled={processing}>
                             Delete Client
                         </DangerButton>

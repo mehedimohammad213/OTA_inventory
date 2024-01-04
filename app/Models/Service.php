@@ -17,7 +17,12 @@ class Service extends Model
         return $this->belongsTo(Vendor::class, 'details->vendor', 'id');;
     }
 
-    public function user(){
+    public function addedBy(){
         return $this->belongsTo(User::class, 'addedBy', 'id');;
+    }
+
+    public function reviewer()
+    {
+        return $this->belongsTo(User::class, 'reviewedBy', 'id');
     }
 }

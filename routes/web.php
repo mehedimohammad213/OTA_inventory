@@ -55,6 +55,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () 
         Route::get('/add', [ServiceController::class, 'create'])->name('service.create');
         Route::post('/add', [ServiceController::class, 'store'])->name('service.store');
         Route::get('/edit/{id}', [ServiceController::class, 'edit'])->name('service.edit');
+        Route::patch('/edit/{id}', [ServiceController::class, 'update'])->name('service.update');
     });
 });
 

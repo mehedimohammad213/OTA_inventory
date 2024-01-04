@@ -1,6 +1,6 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.jsx';
-import {Head, Link, useForm} from '@inertiajs/react';
-import {useEffect} from "react";
+import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
+import { Head, Link, useForm } from "@inertiajs/react";
+import { useEffect } from "react";
 import InputLabel from "@/Components/InputLabel.jsx";
 import TextInput from "@/Components/TextInput.jsx";
 import InputError from "@/Components/InputError.jsx";
@@ -8,16 +8,16 @@ import PrimaryButton from "@/Components/PrimaryButton.jsx";
 
 export default function Add({ auth }) {
     const { data, setData, post, processing, errors, reset } = useForm({
-        name: '',
+        name: "",
         closingBalance: null,
-        email:'',
-        phone:'',
-        officePhone:'',
-        city:'',
-        state:'',
-        postalCode:'',
-        address:'',
-        closingBalanceDate: '',
+        email: "",
+        phone: "",
+        officePhone: "",
+        city: "",
+        state: "",
+        postalCode: "",
+        address: "",
+        closingBalanceDate: "",
     });
 
     useEffect(() => {
@@ -28,26 +28,67 @@ export default function Add({ auth }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('client.store'));
+        post(route("client.store"));
     };
 
     return (
         <AuthenticatedLayout
             user={auth.user}
-            header={<h2 className="font-semibold text-xl text-gray-800 leading-tight">Client</h2>}
+            header={
+                <h2 className="font-semibold text-xl text-gray-800 leading-tight">
+                    Client
+                </h2>
+            }
         >
             <Head title="Client" />
-
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <Link href={route('client.index')} className="bg-blue-500 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5">Back</Link>
+                    <Link
+                        href={route("client.index")}
+                        className="bg-blue-500 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
+                    >
+                        Back
+                    </Link>
+                    {/* <nav className="mb-5">
+                        <ol className="list-none p-0 inline-flex">
+                            <li className="flex items-center">
+                                <Link
+                                    href={route("dashboard")}
+                                    className="text-blue-500 hover:underline"
+                                >
+                                    Dashboard
+                                </Link>
+                                <span className="mx-2 text-gray-500">
+                                    &#8594;
+                                </span>
+                            </li>
+                            <li className="flex items-center">
+                                <Link
+                                    href={route("client.index")}
+                                    className="text-blue-500 hover:underline"
+                                >
+                                    Client
+                                </Link>
+                                <span className="mx-2 text-gray-500">
+                                    &#8594;
+                                </span>
+                            </li>
+                            <li className="flex items-center font-bold">
+                                Add Client
+                            </li>
+                        </ol>
+                    </nav> */}
+
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
                             <h2 className="mb-5">Add client</h2>
                             <form onSubmit={submit}>
                                 <div className="flex space-x-4">
                                     <div className="w-1/3">
-                                        <InputLabel htmlFor="name" value="Name" />
+                                        <InputLabel
+                                            htmlFor="name"
+                                            value="Name"
+                                        />
                                         <TextInput
                                             id="name"
                                             type="text"
@@ -57,12 +98,20 @@ export default function Add({ auth }) {
                                             autoComplete="name"
                                             isFocused={true}
                                             required
-                                            onChange={(e) => setData('name', e.target.value)}
+                                            onChange={(e) =>
+                                                setData("name", e.target.value)
+                                            }
                                         />
-                                        <InputError message={errors.name} className="mt-2" />
+                                        <InputError
+                                            message={errors.name}
+                                            className="mt-2"
+                                        />
                                     </div>
                                     <div className="w-1/3">
-                                        <InputLabel htmlFor="closingBalance" value="Closing Balance" />
+                                        <InputLabel
+                                            htmlFor="closingBalance"
+                                            value="Closing Balance"
+                                        />
                                         <TextInput
                                             id="closingBalance"
                                             type="number"
@@ -71,12 +120,23 @@ export default function Add({ auth }) {
                                             className="mt-1 block w-full"
                                             autoComplete="closingBalance"
                                             required
-                                            onChange={(e) => setData('closingBalance', e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "closingBalance",
+                                                    e.target.value
+                                                )
+                                            }
                                         />
-                                        <InputError message={errors.closingBalance} className="mt-2" />
+                                        <InputError
+                                            message={errors.closingBalance}
+                                            className="mt-2"
+                                        />
                                     </div>
                                     <div className="w-1/3">
-                                        <InputLabel htmlFor="closingBalanceDate" value="Closing Balance Date" />
+                                        <InputLabel
+                                            htmlFor="closingBalanceDate"
+                                            value="Closing Balance Date"
+                                        />
                                         <TextInput
                                             id="closingBalanceDate"
                                             type="date"
@@ -85,14 +145,25 @@ export default function Add({ auth }) {
                                             className="mt-1 block w-full"
                                             autoComplete="closingBalanceDate"
                                             required
-                                            onChange={(e) => setData('closingBalanceDate', e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "closingBalanceDate",
+                                                    e.target.value
+                                                )
+                                            }
                                         />
-                                        <InputError message={errors.closingBalanceDate} className="mt-2" />
+                                        <InputError
+                                            message={errors.closingBalanceDate}
+                                            className="mt-2"
+                                        />
                                     </div>
                                 </div>
                                 <div className="flex space-x-4 mt-4">
                                     <div className="w-1/4">
-                                        <InputLabel htmlFor="phone" value="Phone" />
+                                        <InputLabel
+                                            htmlFor="phone"
+                                            value="Phone"
+                                        />
                                         <TextInput
                                             id="phone"
                                             type="tel"
@@ -100,12 +171,20 @@ export default function Add({ auth }) {
                                             value={data.phone}
                                             className="mt-1 block w-full"
                                             autoComplete="phone"
-                                            onChange={(e) => setData('phone', e.target.value)}
+                                            onChange={(e) =>
+                                                setData("phone", e.target.value)
+                                            }
                                         />
-                                        <InputError message={errors.phone} className="mt-2" />
+                                        <InputError
+                                            message={errors.phone}
+                                            className="mt-2"
+                                        />
                                     </div>
                                     <div className="w-1/4">
-                                        <InputLabel htmlFor="officePhone" value="Office Phone" />
+                                        <InputLabel
+                                            htmlFor="officePhone"
+                                            value="Office Phone"
+                                        />
                                         <TextInput
                                             id="officePhone"
                                             type="tel"
@@ -113,12 +192,23 @@ export default function Add({ auth }) {
                                             value={data.officePhone}
                                             className="mt-1 block w-full"
                                             autoComplete="officePhone"
-                                            onChange={(e) => setData('officePhone', e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "officePhone",
+                                                    e.target.value
+                                                )
+                                            }
                                         />
-                                        <InputError message={errors.officePhone} className="mt-2" />
+                                        <InputError
+                                            message={errors.officePhone}
+                                            className="mt-2"
+                                        />
                                     </div>
                                     <div className="w-1/4">
-                                        <InputLabel htmlFor="city" value="City" />
+                                        <InputLabel
+                                            htmlFor="city"
+                                            value="City"
+                                        />
                                         <TextInput
                                             id="city"
                                             type="text"
@@ -126,12 +216,20 @@ export default function Add({ auth }) {
                                             value={data.city}
                                             className="mt-1 block w-full"
                                             autoComplete="city"
-                                            onChange={(e) => setData('city', e.target.value)}
+                                            onChange={(e) =>
+                                                setData("city", e.target.value)
+                                            }
                                         />
-                                        <InputError message={errors.city} className="mt-2" />
+                                        <InputError
+                                            message={errors.city}
+                                            className="mt-2"
+                                        />
                                     </div>
                                     <div className="w-1/4">
-                                        <InputLabel htmlFor="state" value="State" />
+                                        <InputLabel
+                                            htmlFor="state"
+                                            value="State"
+                                        />
                                         <TextInput
                                             id="state"
                                             type="text"
@@ -139,14 +237,22 @@ export default function Add({ auth }) {
                                             value={data.state}
                                             className="mt-1 block w-full"
                                             autoComplete="state"
-                                            onChange={(e) => setData('state', e.target.value)}
+                                            onChange={(e) =>
+                                                setData("state", e.target.value)
+                                            }
                                         />
-                                        <InputError message={errors.state} className="mt-2" />
+                                        <InputError
+                                            message={errors.state}
+                                            className="mt-2"
+                                        />
                                     </div>
                                 </div>
                                 <div className="flex space-x-4 mt-4">
                                     <div className="w-1/3">
-                                        <InputLabel htmlFor="email" value="Email" />
+                                        <InputLabel
+                                            htmlFor="email"
+                                            value="Email"
+                                        />
                                         <TextInput
                                             id="email"
                                             type="email"
@@ -154,12 +260,20 @@ export default function Add({ auth }) {
                                             value={data.email}
                                             className="mt-1 block w-full"
                                             autoComplete="email"
-                                            onChange={(e) => setData('email', e.target.value)}
+                                            onChange={(e) =>
+                                                setData("email", e.target.value)
+                                            }
                                         />
-                                        <InputError message={errors.email} className="mt-2" />
+                                        <InputError
+                                            message={errors.email}
+                                            className="mt-2"
+                                        />
                                     </div>
                                     <div className="w-1/3">
-                                        <InputLabel htmlFor="postalCode" value="Postal Code" />
+                                        <InputLabel
+                                            htmlFor="postalCode"
+                                            value="Postal Code"
+                                        />
                                         <TextInput
                                             id="postalCode"
                                             type="text"
@@ -167,12 +281,23 @@ export default function Add({ auth }) {
                                             value={data.postalCode}
                                             className="mt-1 block w-full"
                                             autoComplete="postalCode"
-                                            onChange={(e) => setData('postalCode', e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "postalCode",
+                                                    e.target.value
+                                                )
+                                            }
                                         />
-                                        <InputError message={errors.postalCode} className="mt-2" />
+                                        <InputError
+                                            message={errors.postalCode}
+                                            className="mt-2"
+                                        />
                                     </div>
                                     <div className="w-1/3">
-                                        <InputLabel htmlFor="address" value="Address" />
+                                        <InputLabel
+                                            htmlFor="address"
+                                            value="Address"
+                                        />
                                         <TextInput
                                             id="address"
                                             type="text"
@@ -180,13 +305,24 @@ export default function Add({ auth }) {
                                             value={data.address}
                                             className="mt-1 block w-full"
                                             autoComplete="address"
-                                            onChange={(e) => setData('address', e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "address",
+                                                    e.target.value
+                                                )
+                                            }
                                         />
-                                        <InputError message={errors.address} className="mt-2" />
+                                        <InputError
+                                            message={errors.address}
+                                            className="mt-2"
+                                        />
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-end mt-4">
-                                    <PrimaryButton className="ms-4 bg-green-500" disabled={processing}>
+                                    <PrimaryButton
+                                        className="ms-4 bg-green-500"
+                                        disabled={processing}
+                                    >
                                         Add
                                     </PrimaryButton>
                                 </div>
