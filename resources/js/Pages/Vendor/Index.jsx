@@ -5,6 +5,7 @@ import DangerButton from "@/Components/DangerButton.jsx";
 import { useState } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
+import PrimaryButton from "@/Components/PrimaryButton";
 
 export default function Index({ auth, vendors }) {
     const [confirmingVendorDeletion, setConfirmingVendorDeletion] =
@@ -138,6 +139,17 @@ export default function Index({ auth, vendors }) {
                                                         }
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
+                                                        <Link
+                                                            href={route(
+                                                                "vendor.edit",
+                                                                {
+                                                                    id: vendor.id,
+                                                                }
+                                                            )}
+                                                            className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                        >
+                                                            Statement
+                                                        </Link>
                                                         <Link
                                                             href={route(
                                                                 "vendor.edit",

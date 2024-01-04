@@ -5,6 +5,7 @@ import TextInput from "@/Components/TextInput.jsx";
 import DangerButton from "@/Components/DangerButton.jsx";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
+import PrimaryButton from "@/Components/PrimaryButton";
 
 export default function Index({ auth, clients }) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
@@ -131,6 +132,17 @@ export default function Index({ auth, clients }) {
                                                         }
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
+                                                        <Link
+                                                            href={route(
+                                                                "client.edit",
+                                                                {
+                                                                    id: client.id,
+                                                                }
+                                                            )}
+                                                            className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                        >
+                                                            Statement
+                                                        </Link>
                                                         <Link
                                                             href={route(
                                                                 "client.edit",
