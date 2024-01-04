@@ -108,7 +108,9 @@ export default function Edit({
                     </Link>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900 overflow-y-auto h-77vh">
-                            <h2 className="mb-5">Edit service</h2>
+                            <h2 className="mb-5">
+                                {type === "show" ? "View" : "Edit"} service
+                            </h2>
                             <form onSubmit={submit}>
                                 <div className="flex space-x-4">
                                     <div className="w-1/4">
@@ -196,29 +198,38 @@ export default function Edit({
                                         />
                                     </div>
                                 </div>
-                                <div className="flex items-center justify-end mt-5">
-                                    <div
-                                        className="rounded-full bg-green-500 p-2"
-                                        onClick={() => tableRowHandler("add")}
-                                    >
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                            className="h-5 w-5 text-white cursor-pointer"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth="2"
-                                                d="M12 4v16m8-8H4"
-                                            />
-                                        </svg>
-                                    </div>
-                                </div>
+                                {type === "edit" &&
+                                    service.status === "PENDING" && (
+                                        <div className="flex items-center justify-end mt-5">
+                                            <div
+                                                className="rounded-full bg-green-500 p-2"
+                                                onClick={() =>
+                                                    tableRowHandler("add")
+                                                }
+                                            >
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    stroke="currentColor"
+                                                    className="h-5 w-5 text-white cursor-pointer"
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        strokeWidth="2"
+                                                        d="M12 4v16m8-8H4"
+                                                    />
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    )}
 
-                                <div className="overflow-x-auto mt-2">
+                                <div
+                                    className={`overflow-x-auto ${
+                                        type === "show" ? "mt-4" : "mt-2"
+                                    }`}
+                                >
                                     <table className="w-full bg-white border border-gray-300 table-auto">
                                         <thead>
                                             <tr>
@@ -832,32 +843,36 @@ export default function Edit({
                                                         />
                                                     </td>
 
-                                                    <td className="py-2 px-6 border-b text-center">
-                                                        <div
-                                                            className="rounded-full bg-red-500 p-2"
-                                                            onClick={() =>
-                                                                tableRowHandler(
-                                                                    "remove",
-                                                                    index
-                                                                )
-                                                            }
-                                                        >
-                                                            <svg
-                                                                xmlns="http://www.w3.org/2000/svg"
-                                                                fill="none"
-                                                                viewBox="0 0 24 24"
-                                                                stroke="currentColor"
-                                                                className="h-5 w-5 text-white cursor-pointer"
-                                                            >
-                                                                <path
-                                                                    strokeLinecap="round"
-                                                                    strokeLinejoin="round"
-                                                                    strokeWidth="2"
-                                                                    d="M20 12H4"
-                                                                />
-                                                            </svg>
-                                                        </div>
-                                                    </td>
+                                                    {type === "edit" &&
+                                                        service.status ===
+                                                            "PENDING" && (
+                                                            <td className="py-2 px-6 border-b text-center">
+                                                                <div
+                                                                    className="rounded-full bg-red-500 p-2"
+                                                                    onClick={() =>
+                                                                        tableRowHandler(
+                                                                            "remove",
+                                                                            index
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <svg
+                                                                        xmlns="http://www.w3.org/2000/svg"
+                                                                        fill="none"
+                                                                        viewBox="0 0 24 24"
+                                                                        stroke="currentColor"
+                                                                        className="h-5 w-5 text-white cursor-pointer"
+                                                                    >
+                                                                        <path
+                                                                            strokeLinecap="round"
+                                                                            strokeLinejoin="round"
+                                                                            strokeWidth="2"
+                                                                            d="M20 12H4"
+                                                                        />
+                                                                    </svg>
+                                                                </div>
+                                                            </td>
+                                                        )}
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -1087,16 +1102,17 @@ export default function Edit({
                                     </div>
                                 )}
                             </form>
-                            {type === "show" && (
-                                <Link
-                                    href={`${route("service.edit", {
-                                        id: service.id,
-                                    })}?type=edit`}
-                                    className="bg-yellow-500 mt-4 ml-auto text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center"
-                                >
-                                    Edit
-                                </Link>
-                            )}
+                            {type === "show" &&
+                                service.status === "PENDING" && (
+                                    <Link
+                                        href={`${route("service.edit", {
+                                            id: service.id,
+                                        })}?type=edit`}
+                                        className="bg-yellow-500 mt-4 ml-auto text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center"
+                                    >
+                                        Edit
+                                    </Link>
+                                )}
                         </div>
                     </div>
                 </div>

@@ -211,4 +211,46 @@ class ServiceController extends Controller
             return redirect()->route('service.index')->with('error', 'Failed to delete service');
         }
     }
+
+    public function approve(Request $request)
+    {
+        try {
+            // Retrieve the client ID from the request
+            $id = $request->input('serviceId');
+
+            // Find the client by ID
+            $service = Service::findOrFail($id);
+
+            $service->status='APPROVED';
+            $service->reviewedBy=Auth::id();
+            $service->save();
+
+            // You can also return a success message or redirect as needed
+            return redirect()->route('service.index')->with('success', 'Service approved successfully');
+        } catch (\Exception $e) {
+            // Handle exceptions or errors, you might want to log them
+            return redirect()->route('service.index')->with('error', 'Failed to approve service');
+        }
+    }
+
+    public function reject(Request $request)
+    {
+        try {
+            // Retrieve the client ID from the request
+            $id = $request->input('serviceId');
+            
+            // Find the client by ID
+            $service = Service::findOrFail($id);
+
+            $service->status='REJECTED';
+            $service->reviewedBy=Auth::id();
+            $service->save();
+
+            // You can also return a success message or redirect as needed
+            return redirect()->route('service.index')->with('success', 'Service rejected successfully');
+        } catch (\Exception $e) {
+            // Handle exceptions or errors, you might want to log them
+            return redirect()->route('service.index')->with('error', 'Failed to reject service');
+        }
+    }
 }

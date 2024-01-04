@@ -6,12 +6,14 @@ import DangerButton from "@/Components/DangerButton.jsx";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Dropdown from "@/Components/Dropdown";
 import Modal from "@/Components/Modal.jsx";
+import PrimaryButton from "@/Components/PrimaryButton";
 
 export default function Index({ auth, services }) {
     const {
         data,
         setData,
         delete: destroy,
+        patch,
         processing,
         reset,
         errors,
@@ -23,6 +25,10 @@ export default function Index({ auth, services }) {
     const [filteredStatus, setFilteredStatus] = useState("All");
     const [filteredService, setFilteredService] = useState("All");
     const [confirmingServiceDeletion, setConfirmingServiceDeletion] =
+        useState(false);
+    const [confirmingServiceApproval, setConfirmingServiceApproval] =
+        useState(false);
+    const [confirmingServiceRejection, setConfirmingServiceRejection] =
         useState(false);
 
     const handleSearchChange = (e) => {
@@ -61,8 +67,30 @@ export default function Index({ auth, services }) {
         setData("serviceId", id);
     };
 
+    const confirmServiceApproval = (event, id) => {
+        event.preventDefault();
+        setConfirmingServiceApproval(true);
+        setData("serviceId", id);
+    };
+
+    const confirmServiceRejection = (event, id) => {
+        event.preventDefault();
+        setConfirmingServiceRejection(true);
+        setData("serviceId", id);
+    };
+
     const closeModal = () => {
         setConfirmingServiceDeletion(false);
+        reset();
+    };
+
+    const closeApproveModal = () => {
+        setConfirmingServiceApproval(false);
+        reset();
+    };
+
+    const closeRejectModal = () => {
+        setConfirmingServiceRejection(false);
         reset();
     };
 
@@ -72,6 +100,26 @@ export default function Index({ auth, services }) {
         destroy(route("service.destroy"), {
             preserveScroll: true,
             onSuccess: () => closeModal(),
+            onFinish: () => reset(),
+        });
+    };
+
+    const approveService = (e) => {
+        e.preventDefault();
+
+        patch(route("service.approve"), {
+            preserveScroll: true,
+            onSuccess: () => closeApproveModal(),
+            onFinish: () => reset(),
+        });
+    };
+
+    const rejectService = (e) => {
+        e.preventDefault();
+
+        patch(route("service.reject"), {
+            preserveScroll: true,
+            onSuccess: () => closeRejectModal(),
             onFinish: () => reset(),
         });
     };
@@ -286,25 +334,27 @@ export default function Index({ auth, services }) {
                                                                                 "PENDING" && (
                                                                                 <>
                                                                                     <Dropdown.Link
-                                                                                        href={route(
-                                                                                            "service.edit",
-                                                                                            {
-                                                                                                id: 1,
-                                                                                            }
-                                                                                        )}
-                                                                                        as="button"
+                                                                                        onClick={(
+                                                                                            event
+                                                                                        ) =>
+                                                                                            confirmServiceApproval(
+                                                                                                event,
+                                                                                                service.id
+                                                                                            )
+                                                                                        }
                                                                                         className="text-green-500"
                                                                                     >
                                                                                         Approve
                                                                                     </Dropdown.Link>
                                                                                     <Dropdown.Link
-                                                                                        href={route(
-                                                                                            "service.edit",
-                                                                                            {
-                                                                                                id: 1,
-                                                                                            }
-                                                                                        )}
-                                                                                        as="button"
+                                                                                        onClick={(
+                                                                                            event
+                                                                                        ) =>
+                                                                                            confirmServiceRejection(
+                                                                                                event,
+                                                                                                service.id
+                                                                                            )
+                                                                                        }
                                                                                         className="text-red-500"
                                                                                     >
                                                                                         Reject
@@ -351,13 +401,13 @@ export default function Index({ auth, services }) {
             <Modal show={confirmingServiceDeletion} onClose={closeModal}>
                 <form onSubmit={deleteService} className="p-6">
                     <h2 className="text-lg font-medium text-gray-900">
-                        Are you sure you want to delete the client?
+                        Are you sure you want to delete the service?
                     </h2>
 
                     <p className="mt-1 text-sm text-gray-600">
-                        Once the client is deleted, all of its resources and
+                        Once the service is deleted, all of its resources and
                         data will be permanently deleted. Please confirm you
-                        would like to permanently delete the client.
+                        would like to permanently delete the service.
                     </p>
 
                     <div className="mt-6">
@@ -378,6 +428,79 @@ export default function Index({ auth, services }) {
                         </SecondaryButton>
                         <DangerButton className="ms-3" disabled={processing}>
                             Delete Service
+                        </DangerButton>
+                    </div>
+                </form>
+            </Modal>
+            <Modal show={confirmingServiceApproval} onClose={closeApproveModal}>
+                <form onSubmit={approveService} className="p-6">
+                    <h2 className="text-lg font-medium text-gray-900">
+                        Are you sure you want to approve the service?
+                    </h2>
+
+                    <p className="mt-1 text-sm text-gray-600">
+                        Once the service is approved, it can't be undone. Please
+                        confirm you would like to approve the service.
+                    </p>
+
+                    <div className="mt-6">
+                        <TextInput
+                            id="serviceId"
+                            type="text"
+                            name="serviceId"
+                            value={data.serviceId}
+                            className="mt-1 block w-3/4 hidden"
+                            placeholder="Service Id"
+                            disabled
+                        />
+                    </div>
+
+                    <div className="mt-6 flex justify-end">
+                        <SecondaryButton onClick={closeApproveModal}>
+                            Cancel
+                        </SecondaryButton>
+                        <PrimaryButton
+                            className="ms-3 bg-green-500"
+                            disabled={processing}
+                        >
+                            Approve
+                        </PrimaryButton>
+                    </div>
+                </form>
+            </Modal>
+
+            <Modal show={confirmingServiceRejection} onClose={closeRejectModal}>
+                <form onSubmit={rejectService} className="p-6">
+                    <h2 className="text-lg font-medium text-gray-900">
+                        Are you sure you want to reject the service?
+                    </h2>
+
+                    <p className="mt-1 text-sm text-gray-600">
+                        Once the service is rejected, it can't be undone. Please
+                        confirm you would like to reject the service.
+                    </p>
+
+                    <div className="mt-6">
+                        <TextInput
+                            id="serviceId"
+                            type="text"
+                            name="serviceId"
+                            value={data.serviceId}
+                            className="mt-1 block w-3/4 hidden"
+                            placeholder="Service Id"
+                            disabled
+                        />
+                    </div>
+
+                    <div className="mt-6 flex justify-end">
+                        <SecondaryButton onClick={closeApproveModal}>
+                            Cancel
+                        </SecondaryButton>
+                        <DangerButton
+                            className="ms-3 bg-green-500"
+                            disabled={processing}
+                        >
+                            Reject
                         </DangerButton>
                     </div>
                 </form>
