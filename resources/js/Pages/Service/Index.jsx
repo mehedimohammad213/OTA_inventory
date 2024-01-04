@@ -167,6 +167,11 @@ export default function Index({ auth, services }) {
                                                         Added By
                                                     </th>
                                                 )}
+                                                {auth.user.role === "USER" && (
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Reviewed By
+                                                    </th>
+                                                )}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Status
                                                 </th>
@@ -202,6 +207,16 @@ export default function Index({ auth, services }) {
                                                                         .added_by
                                                                         .name
                                                                 }
+                                                            </td>
+                                                        )}
+                                                        {auth.user.role ===
+                                                            "USER" && (
+                                                            <td className="py-2 px-4 border-b text-center">
+                                                                {service.reviewer
+                                                                    ? service
+                                                                          .reviewer
+                                                                          .name
+                                                                    : "N/A"}
                                                             </td>
                                                         )}
                                                         <td className="py-2 px-4 border-b text-center">

@@ -21,7 +21,7 @@ class ServiceController extends Controller
     {
         $user=Auth::user();
         if ($user->role === 'USER') {
-            $services = Service::where('addedBy', Auth::id())->with('client')->get();
+            $services = Service::where('addedBy', Auth::id())->with('client', 'reviewer')->get();
         } else {
             $services = Service::with('client', 'addedBy')->get();
         }
