@@ -39,9 +39,12 @@ export default function Index({ auth, services }) {
 
     const filteredServices = services.filter(
         (service) =>
-            service.client.name
+            (service.client.name
                 .toLowerCase()
-                .includes(searchKeyword.toLowerCase()) &&
+                .includes(searchKeyword.toLowerCase()) ||
+                service.added_by.name
+                    .toLowerCase()
+                    .includes(searchKeyword.toLowerCase())) &&
             (filteredStatus === "All" ||
                 service.status
                     .toLowerCase()
