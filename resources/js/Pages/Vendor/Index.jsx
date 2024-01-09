@@ -5,7 +5,6 @@ import DangerButton from "@/Components/DangerButton.jsx";
 import { useState } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
-import PrimaryButton from "@/Components/PrimaryButton";
 
 export default function Index({ auth, vendors }) {
     const [confirmingVendorDeletion, setConfirmingVendorDeletion] =

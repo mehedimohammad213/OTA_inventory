@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\PaymentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -60,6 +61,15 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () 
 
         Route::patch('/approve', [ServiceController::class, 'approve'])->name('service.approve');
         Route::patch('/reject', [ServiceController::class, 'reject'])->name('service.reject');
+    });
+
+    Route::prefix('payment')->group(function () {
+        Route::get('/', [PaymentController::class, 'index'])->name('payment.index');
+        Route::get('/add', [PaymentController::class, 'create'])->name('payment.create');
+        Route::post('/add', [PaymentController::class, 'store'])->name('payment.store');
+        Route::get('/edit/{id}', [PaymentController::class, 'edit'])->name('payment.edit');
+        Route::patch('/edit/{id}', [PaymentController::class, 'update'])->name('payment.update');
+        Route::delete('/delete', [PaymentController::class, 'destroy'])->name('payment.destroy');
     });
 });
 
