@@ -672,14 +672,34 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                             autoComplete={`cost_${index}`}
                                                             required
                                                             onChange={(e) => {
+                                                                const cost =
+                                                                    parseFloat(
+                                                                        e.target
+                                                                            .value
+                                                                    );
+                                                                const sale =
+                                                                    parseFloat(
+                                                                        data
+                                                                            .details[
+                                                                            index
+                                                                        ].sale
+                                                                    ) || 0;
                                                                 const updatedDetails =
                                                                     [
                                                                         ...data.details,
                                                                     ];
                                                                 updatedDetails[
                                                                     index
-                                                                ].cost =
-                                                                    e.target.value;
+                                                                ] = {
+                                                                    ...updatedDetails[
+                                                                        index
+                                                                    ],
+                                                                    cost,
+                                                                    sale,
+                                                                    profit:
+                                                                        cost -
+                                                                        sale,
+                                                                };
                                                                 setData(
                                                                     "details",
                                                                     updatedDetails
@@ -712,14 +732,34 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                             autoComplete={`sale_${index}`}
                                                             required
                                                             onChange={(e) => {
+                                                                const sale =
+                                                                    parseFloat(
+                                                                        e.target
+                                                                            .value
+                                                                    );
+                                                                const cost =
+                                                                    parseFloat(
+                                                                        data
+                                                                            .details[
+                                                                            index
+                                                                        ].cost
+                                                                    ) || 0;
                                                                 const updatedDetails =
                                                                     [
                                                                         ...data.details,
                                                                     ];
                                                                 updatedDetails[
                                                                     index
-                                                                ].sale =
-                                                                    e.target.value;
+                                                                ] = {
+                                                                    ...updatedDetails[
+                                                                        index
+                                                                    ],
+                                                                    cost,
+                                                                    sale,
+                                                                    profit:
+                                                                        cost -
+                                                                        sale,
+                                                                };
                                                                 setData(
                                                                     "details",
                                                                     updatedDetails
@@ -751,7 +791,7 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                             className="mt-1 block w-100"
                                                             autoComplete={`profit_${index}`}
                                                             required
-                                                            // disabled
+                                                            disabled
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [

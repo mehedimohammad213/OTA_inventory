@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vendor;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Client;
@@ -206,20 +207,48 @@ class ServiceController extends Controller
     public function approve(Request $request)
     {
         try {
-            // Retrieve the client ID from the request
+            DB::beginTransaction();
             $id = $request->input('serviceId');
 
-            // Find the client by ID
             $service = Service::findOrFail($id);
-
             $service->status='APPROVED';
             $service->reviewedBy=Auth::id();
             $service->save();
 
-            // You can also return a success message or redirect as needed
+            
+            $client = Client::findOrFail($service->client);
+            $clientBalance=$client->closingBalance+($service->sale);
+            $client->closingBalance=$clientBalance;
+            $client->save();
+
+            $transactionOne=new Transaction();
+            $transactionOne->type='Client Service';
+            $transactionOne->status='APPROVED';
+            $transactionOne->debitAmount=$service->sale;
+            $transactionOne->creditAmount=0.00;
+            $transactionOne->balance=$clientBalance;
+            $transactionOne->service=$service->id;
+            $transactionOne->save();
+
+            $vendor = Vendor::findOrFail($service->vendor);
+            $vendorBalance=$vendor->closingBalance+($service->cost);
+            $vendor->closingBalance=$vendorBalance;
+            $vendor->save();
+
+            $transactionTwo=new Transaction();
+            $transactionTwo->type='Vendor Service';
+            $transactionTwo->status='APPROVED';
+            $transactionTwo->debitAmount=0.00;
+            $transactionTwo->creditAmount=$service->cost;
+            $transactionTwo->balance=$vendorBalance;
+            $transactionTwo->service=$service->id;
+            $transactionTwo->save();
+
+            DB::commit();
+
             return redirect()->route('service.index')->with('success', 'Service approved successfully');
         } catch (\Exception $e) {
-            // Handle exceptions or errors, you might want to log them
+            DB::rollback();
             return redirect()->route('service.index')->with('error', 'Failed to approve service');
         }
     }

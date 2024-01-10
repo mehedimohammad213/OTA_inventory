@@ -25,4 +25,8 @@ class Service extends Model
     {
         return $this->belongsTo(User::class, 'reviewedBy', 'id');
     }
+
+    public function transactions() {
+        return $this->hasMany(Transaction::class);
+    }
 }

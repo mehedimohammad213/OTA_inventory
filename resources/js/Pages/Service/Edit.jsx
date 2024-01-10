@@ -706,14 +706,34 @@ export default function Edit({
                                                             autoComplete={`cost_${index}`}
                                                             required
                                                             onChange={(e) => {
+                                                                const cost =
+                                                                    parseFloat(
+                                                                        e.target
+                                                                            .value
+                                                                    );
+                                                                const sale =
+                                                                    parseFloat(
+                                                                        data
+                                                                            .details[
+                                                                            index
+                                                                        ].sale
+                                                                    ) || 0;
                                                                 const updatedDetails =
                                                                     [
                                                                         ...data.details,
                                                                     ];
                                                                 updatedDetails[
                                                                     index
-                                                                ].cost =
-                                                                    e.target.value;
+                                                                ] = {
+                                                                    ...updatedDetails[
+                                                                        index
+                                                                    ],
+                                                                    cost,
+                                                                    sale,
+                                                                    profit:
+                                                                        cost -
+                                                                        sale,
+                                                                };
                                                                 setData(
                                                                     "details",
                                                                     updatedDetails
@@ -746,14 +766,34 @@ export default function Edit({
                                                             autoComplete={`sale_${index}`}
                                                             required
                                                             onChange={(e) => {
+                                                                const sale =
+                                                                    parseFloat(
+                                                                        e.target
+                                                                            .value
+                                                                    );
+                                                                const cost =
+                                                                    parseFloat(
+                                                                        data
+                                                                            .details[
+                                                                            index
+                                                                        ].cost
+                                                                    ) || 0;
                                                                 const updatedDetails =
                                                                     [
                                                                         ...data.details,
                                                                     ];
                                                                 updatedDetails[
                                                                     index
-                                                                ].sale =
-                                                                    e.target.value;
+                                                                ] = {
+                                                                    ...updatedDetails[
+                                                                        index
+                                                                    ],
+                                                                    cost,
+                                                                    sale,
+                                                                    profit:
+                                                                        cost -
+                                                                        sale,
+                                                                };
                                                                 setData(
                                                                     "details",
                                                                     updatedDetails
