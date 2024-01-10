@@ -201,13 +201,22 @@ export default function Index({ auth, services }) {
                                                     ID
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Client
+                                                    Client/Company Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Service
+                                                    Pax Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Issue Date
+                                                    Service Type
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Cost
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Sale
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Profit
                                                 </th>
                                                 {auth.user.role ===
                                                     "ACCOUNTANT" && (
@@ -220,6 +229,9 @@ export default function Index({ auth, services }) {
                                                         Reviewed By
                                                     </th>
                                                 )}
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Ledger Status
+                                                </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Status
                                                 </th>
@@ -242,7 +254,21 @@ export default function Index({ auth, services }) {
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                                service.customerName
+                                                            }
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
                                                             {service.service}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.cost}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.sale}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.profit}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {service.issueDate}

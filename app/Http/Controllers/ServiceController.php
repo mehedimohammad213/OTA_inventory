@@ -63,32 +63,25 @@ class ServiceController extends Controller
         try{
             $request->validate([
                 'service' => 'required|string',
-                'client' => 'required|exists:clients,id',
-                'issueDate' => 'required|date',
-                'note' => 'nullable|string',
-                'totalClientPay' => 'required|numeric',
-                'totalProfit' => 'required|numeric',
-                'previousDue' => 'required|numeric',
-                'paidAmount' => 'required|numeric',
-                'paymentMethod' => 'required|string',
-                'present' => 'required|numeric',
+                'details' => 'required|array',
+                'details.*.passportNo' => 'required|string',
+                'details.*.passportExpiryDate' => 'required|date',
+                'details.*.passportType' => 'required|string',
             ]);
     
-            $service = new Service();
-            $service->service = $request->input('service');
-            $service->client = $request->input('client');
-            $service->issueDate = $request->input('issueDate');
-            $service->details = json_encode($request->input('details'));
-            $service->note = $request->input('note');
-            $service->totalClientPay = $request->input('totalClientPay');
-            $service->totalVendorPay = $request->input('totalVendorPay');
-            $service->totalProfit = $request->input('totalProfit');
-            $service->previousDue = $request->input('previousDue');
-            $service->paidAmount = $request->input('paidAmount');
-            $service->paymentMethod = $request->input('paymentMethod');
-            $service->present = $request->input('present');
-            $service->addedBy = Auth::id();
-            $service->save();
+            $serviceData = [
+                'service' => $request->input('service'),
+                'addedBy' => Auth::id(),
+            ];
+    
+            $details = $request->input('details');
+    
+            $services = [];
+            foreach ($details as $detail) {
+                $services[] = array_merge($serviceData, $detail);
+            }
+    
+            Service::insert($services);
 
             return redirect()->route('service.index')->with('success', 'Service created successfully');
         } catch (ValidationException $e) {
@@ -149,34 +142,32 @@ class ServiceController extends Controller
         try {
             $request->validate([
                 'service' => 'required|string',
-                'client' => 'required|exists:clients,id',
-                'issueDate' => 'required|date',
-                'note' => 'nullable|string',
-                'totalClientPay' => 'required|numeric',
-                'totalProfit' => 'required|numeric',
-                'previousDue' => 'required|numeric',
-                'paidAmount' => 'required|numeric',
-                'paymentMethod' => 'required|string',
-                'present' => 'required|numeric',
+                'details' => 'required|array',
+                'details.*.passportNo' => 'required|string',
+                'details.*.passportExpiryDate' => 'required|date',
+                'details.*.passportType' => 'required|string',
             ]);
     
             $service = Service::findOrFail($id);
     
-            // Update the service attributes
+            $details = $request->input('details')[0];
+
+            // dd($details);
+
             $service->service = $request->input('service');
-            $service->client = $request->input('client');
-            $service->issueDate = $request->input('issueDate');
-            $service->details = json_encode($request->input('details'));
-            $service->note = $request->input('note');
-            $service->totalClientPay = $request->input('totalClientPay');
-            $service->totalVendorPay = $request->input('totalVendorPay');
-            $service->totalProfit = $request->input('totalProfit');
-            $service->previousDue = $request->input('previousDue');
-            $service->paidAmount = $request->input('paidAmount');
-            $service->paymentMethod = $request->input('paymentMethod');
-            $service->present = $request->input('present');
+            $service->passportExpiryDate = $details['passportExpiryDate'];
+            $service->passportType = $details['passportType'];
+            $service->customerName = $details['customerName'];
+            $service->visaCountry = $details['visaCountry'];
+            $service->vendor = $details['vendor'];
+            $service->cost = $details['cost'];
+            $service->sale = $details['sale'];
+            $service->profit = $details['profit'];
+            $service->remarks = $details['remarks'];
+            $service->client = $details['client'];
+            $service->issueDate = $details['issueDate'];
+            $service->visaType = $details['visaType'];
     
-            // Save the updated service
             $service->save();
     
             return redirect()->route('service.index')->with('success', 'Service updated successfully');

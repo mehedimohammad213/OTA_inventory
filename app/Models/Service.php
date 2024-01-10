@@ -14,7 +14,7 @@ class Service extends Model
     }
 
     public function vendor() {
-        return $this->belongsTo(Vendor::class, 'details->vendor', 'id');;
+        return $this->belongsTo(Vendor::class, 'vendor', 'id');;
     }
 
     public function addedBy(){
