@@ -217,8 +217,8 @@ class ServiceController extends Controller
 
             
             $client = Client::findOrFail($service->client);
-            $clientBalance=$client->closingBalance+($service->sale);
-            $client->closingBalance=$clientBalance;
+            $clientBalance=$client->balance+($service->sale);
+            $client->balance=$clientBalance;
             $client->save();
 
             $transactionOne=new Transaction();

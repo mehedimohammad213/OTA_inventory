@@ -45,8 +45,6 @@ export default function Add({ auth, clients, vendors, countryList }) {
                 vendor: "",
                 cost: "",
                 sale: "",
-                // clientSale: "",
-                // vendorPay: "",
                 profit: "",
                 remarks: "",
                 client: "",

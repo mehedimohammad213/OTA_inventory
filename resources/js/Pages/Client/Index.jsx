@@ -95,16 +95,16 @@ export default function Index({ auth, clients }) {
                                                     ID
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Name
+                                                    Client / Company Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Email
+                                                    Debit (BDT)
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Credit (BDT)
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Balance (BDT)
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Closing Balance Date
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Actions
@@ -121,15 +121,13 @@ export default function Index({ auth, clients }) {
                                                         {client.name}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {client.email}
+                                                        {client.balance}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {client.closingBalance}
+                                                        {client.balance}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {
-                                                            client.closingBalanceDate
-                                                        }
+                                                        {client.balance}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <Link
