@@ -95,19 +95,19 @@ export default function Index({ auth, vendors }) {
                                                     ID
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Name
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Email
+                                                    Company Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Category
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Balance (BDT)
+                                                    Debit (BDT)
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Closing Balance Date
+                                                    Credit (BDT)
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Balance (BDT)
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Actions
@@ -124,18 +124,16 @@ export default function Index({ auth, vendors }) {
                                                         {vendor.name}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {vendor.email}
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
                                                         {vendor.category}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {vendor.closingBalance}
+                                                        {vendor.balance}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {
-                                                            vendor.closingBalanceDate
-                                                        }
+                                                        {vendor.balance}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {vendor.balance}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <Link

@@ -214,7 +214,6 @@ class ServiceController extends Controller
             $service->status='APPROVED';
             $service->reviewedBy=Auth::id();
             $service->save();
-
             
             $client = Client::findOrFail($service->client);
             $clientBalance=$client->balance+($service->sale);
@@ -231,8 +230,8 @@ class ServiceController extends Controller
             $transactionOne->save();
 
             $vendor = Vendor::findOrFail($service->vendor);
-            $vendorBalance=$vendor->closingBalance+($service->cost);
-            $vendor->closingBalance=$vendorBalance;
+            $vendorBalance=$vendor->balance+($service->cost);
+            $vendor->balance=$vendorBalance;
             $vendor->save();
 
             $transactionTwo=new Transaction();

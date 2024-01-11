@@ -93,16 +93,16 @@ export default function Edit({ auth, client }) {
                                     </div>
                                     <div className="w-1/2">
                                         <InputLabel
-                                            htmlFor="closingBalance"
+                                            htmlFor="balance"
                                             value="Opening Balance"
                                         />
                                         <TextInput
-                                            id="closingBalance"
+                                            id="balance"
                                             type="number"
-                                            name="closingBalance"
+                                            name="balance"
                                             value={data.balance}
                                             className="mt-1 block w-full"
-                                            autoComplete="closingBalance"
+                                            autoComplete="balance"
                                             required
                                             onChange={(e) =>
                                                 setData(

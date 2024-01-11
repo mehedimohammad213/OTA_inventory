@@ -37,19 +37,15 @@ class VendorController extends Controller
         try {
             $request->validate([
                 'name' => 'required',
-                'email' => 'required|email|unique:vendors,email|max:255',
+                'balance' => 'required',
+                'category' => 'required',
+                'address' => 'required',
             ]);
 
             $vendor = new Vendor();
             $vendor->name = $request->input('name');
-            $vendor->email = $request->input('email');
-            $vendor->closingBalance = $request->input('closingBalance');
-            $vendor->closingBalanceDate = $request->input('closingBalanceDate');
-            $vendor->phone = $request->input('phone');
-            $vendor->officePhone = $request->input('officePhone');
-            $vendor->city = $request->input('city');
-            $vendor->state = $request->input('state');
-            $vendor->postalCode = $request->input('postalCode');
+            $vendor->balance = $request->input('balance');
+            $vendor->contactPerson=json_encode($request->input('contactPerson'));
             $vendor->address = $request->input('address');
             $vendor->category = $request->input('category');
             $vendor->addedBy = Auth::id();
@@ -92,39 +88,23 @@ class VendorController extends Controller
         try {
             $request->validate([
                 'name' => 'required',
-                'email' => [
-                    'required',
-                    'email',
-                    Rule::unique('clients', 'email')->ignore($id),
-                    'max:255',
-                ],
+                'balance' => 'required',
+                'category' => 'required',
+                'address' => 'required',
             ]);
 
-            // Find the client by ID
             $vendor = Vendor::find($id);
 
-            // If the client is not found, return an error response
             if (!$vendor) {
                 return response()->json(['error' => 'Vendor not found'], 404);
             }
 
-            // Update client data
             $vendor->name = $request->input('name');
-            $vendor->email = $request->input('email');
-            $vendor->closingBalance = $request->input('closingBalance');
-            $vendor->closingBalanceDate = $request->input('closingBalanceDate');
-            $vendor->phone = $request->input('phone');
-            $vendor->officePhone = $request->input('officePhone');
-            $vendor->city = $request->input('city');
-            $vendor->state = $request->input('state');
-            $vendor->postalCode = $request->input('postalCode');
+            $vendor->balance = $request->input('balance');
+            $vendor->contactPerson=json_encode($request->input('contactPerson'));
             $vendor->address = $request->input('address');
             $vendor->category = $request->input('category');
 
-            // Check if the user has permission to update the client
-            // Example: You might want to implement a policy or other authorization logic here
-
-            // Save the updated client
             $vendor->save();
 
             return redirect()->route('vendor.index')->with('success', 'Vendor updated successfully');
