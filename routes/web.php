@@ -38,6 +38,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () 
         Route::get('/add', [ClientController::class, 'create'])->name('client.create');
         Route::post('/add', [ClientController::class, 'store'])->name('client.store');
         Route::get('/edit/{id}', [ClientController::class, 'edit'])->name('client.edit');
+        Route::get('/statement/{id}', [VendorController::class, 'statement'])->name('client.statement');
         Route::patch('/edit/{id}', [ClientController::class, 'update'])->name('client.update');
         Route::delete('/delete', [ClientController::class, 'destroy'])->name('client.destroy');
     });
@@ -47,6 +48,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () 
         Route::get('/add', [VendorController::class, 'create'])->name('vendor.create');
         Route::post('/add', [VendorController::class, 'store'])->name('vendor.store');
         Route::get('/edit/{id}', [VendorController::class, 'edit'])->name('vendor.edit');
+        Route::get('/statement/{id}', [VendorController::class, 'statement'])->name('vendor.statement');
         Route::patch('/edit/{id}', [VendorController::class, 'update'])->name('vendor.update');
         Route::delete('/delete', [VendorController::class, 'destroy'])->name('vendor.destroy');
     });

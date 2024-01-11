@@ -127,4 +127,8 @@ class ClientController extends Controller
             return redirect()->route('client.index')->with('error', 'Failed to delete client');
         }
     }
+
+    public function statement(string $id){
+        return Inertia::Render('Vendor/Statement', ['statement'=>$id]);
+    }
 }

@@ -138,7 +138,7 @@ export default function Index({ auth, vendors }) {
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <Link
                                                             href={route(
-                                                                "vendor.edit",
+                                                                "vendor.statement",
                                                                 {
                                                                     id: vendor.id,
                                                                 }

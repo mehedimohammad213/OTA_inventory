@@ -132,7 +132,7 @@ export default function Index({ auth, clients }) {
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <Link
                                                             href={route(
-                                                                "client.edit",
+                                                                "client.statement",
                                                                 {
                                                                     id: client.id,
                                                                 }

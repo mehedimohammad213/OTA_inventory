@@ -141,4 +141,8 @@ class VendorController extends Controller
             }
         }
     }
+
+    public function statement(string $id){
+        return Inertia::Render('Vendor/Statement', ['statement'=>$id]);
+    }
 }
