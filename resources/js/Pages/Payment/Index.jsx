@@ -1,6 +1,8 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
 import { Head, Link, useForm } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
+import InputLabel from "@/Components/InputLabel.jsx";
+import InputError from "@/Components/InputError.jsx";
 import DangerButton from "@/Components/DangerButton.jsx";
 import { useState } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
@@ -20,32 +22,39 @@ export default function Index({ auth }) {
 
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="flex">
-                        <div className="w-full">
-                            <TextInput
-                                id="searchKeyword"
-                                type="text"
-                                name="searchKeyword"
-                                // value={searchKeyword}
-                                className="h-9 block w-full"
-                                autoComplete="searchKeyword"
-                                placeholder="Search"
-                                // onChange={handleSearchChange}
-                                required
-                            />
-                        </div>
-                        <Link
-                            href={route("payment.create")}
-                            className="bg-blue-500 ml-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
-                        >
-                            Add Payment
-                        </Link>
-                    </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            <h3 className="text-center">
-                                i am payment showing
-                            </h3>
+                            <h3>Make Payment</h3>
+                            <div className="w-full mt-3">
+                                <InputLabel
+                                    htmlFor="paymentType"
+                                    value="Payment Mode"
+                                />
+                                <select
+                                    id="paymentType"
+                                    name="paymentType"
+                                    className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                    // value={data.category}
+                                    required
+                                    // onChange={(e) =>
+                                    //     setData("category", e.target.value)
+                                    // }
+                                >
+                                    <option value="">Select</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="bkash">bkash</option>
+                                    <option value="UCB">UCB</option>
+                                    <option value="Prime Bank">
+                                        Prime Bank
+                                    </option>
+                                    <option value="SCB">SCB</option>
+                                    <option value="DBBL">DBBL</option>
+                                </select>
+                                <InputError
+                                    // message={errors.category}
+                                    className="mt-2"
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>

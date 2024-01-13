@@ -124,6 +124,14 @@ export default function Index({ auth, services }) {
         });
     };
 
+    const prettifyDate = (date) => {
+        return new Date(date).toLocaleString("en-US", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "2-digit",
+        });
+    };
+
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -201,7 +209,7 @@ export default function Index({ auth, services }) {
                                                     ID
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Client/Company Name
+                                                    Client / Company Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Pax Name
@@ -218,6 +226,9 @@ export default function Index({ auth, services }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Profit
                                                 </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Issue Date
+                                                </th>
                                                 {auth.user.role ===
                                                     "ACCOUNTANT" && (
                                                     <th className="py-2 px-4 border-b text-center">
@@ -231,9 +242,6 @@ export default function Index({ auth, services }) {
                                                 )}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Ledger Status
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Status
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-right">
                                                     Action
@@ -271,7 +279,9 @@ export default function Index({ auth, services }) {
                                                             {service.profit}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
-                                                            {service.issueDate}
+                                                            {prettifyDate(
+                                                                service.issueDate
+                                                            )}
                                                         </td>
                                                         {auth.user.role ===
                                                             "ACCOUNTANT" && (
