@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Client;
 use App\Models\Vendor;
+use App\Models\Account;
 
 class PaymentController extends Controller
 {
@@ -16,7 +17,8 @@ class PaymentController extends Controller
     {
         $clients=Client::all();
         $vendors=Vendor::all();
-        return Inertia::render('Payment/Index',['clients'=>$clients, 'vendors'=>$vendors]);
+        $accounts=Account::all();
+        return Inertia::render('Payment/Index',['clients'=>$clients, 'vendors'=>$vendors, 'accounts'=> $accounts]);
     }
 
     /**

@@ -682,10 +682,14 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                             index
                                                                         ].sale
                                                                     ) || 0;
+
+                                                                // Create a copy of the details array to avoid mutating the state directly
                                                                 const updatedDetails =
                                                                     [
                                                                         ...data.details,
                                                                     ];
+
+                                                                // Update the details for the specific index
                                                                 updatedDetails[
                                                                     index
                                                                 ] = {
@@ -695,9 +699,11 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                     cost,
                                                                     sale,
                                                                     profit:
-                                                                        cost -
-                                                                        sale,
+                                                                        sale -
+                                                                        cost, // Calculate the profit
                                                                 };
+
+                                                                // Update the state with the modified details array
                                                                 setData(
                                                                     "details",
                                                                     updatedDetails
@@ -742,10 +748,14 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                             index
                                                                         ].cost
                                                                     ) || 0;
+
+                                                                // Create a copy of the details array to avoid mutating the state directly
                                                                 const updatedDetails =
                                                                     [
                                                                         ...data.details,
                                                                     ];
+
+                                                                // Update the details for the specific index
                                                                 updatedDetails[
                                                                     index
                                                                 ] = {
@@ -755,9 +765,11 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                     cost,
                                                                     sale,
                                                                     profit:
-                                                                        cost -
-                                                                        sale,
+                                                                        sale -
+                                                                        cost, // Calculate the profit
                                                                 };
+
+                                                                // Update the state with the modified details array
                                                                 setData(
                                                                     "details",
                                                                     updatedDetails

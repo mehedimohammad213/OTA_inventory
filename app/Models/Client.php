@@ -16,4 +16,8 @@ class Client extends Model
     public function services(){
         return $this->hasMany(Service::class);
     }
+
+    public function transactions(){
+        return $this->hasMany(Transaction::class);
+    }
 }

@@ -8,16 +8,17 @@ import { useState, useEffect } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 
-export default function Index({ auth, clients, vendors }) {
+export default function Index({ auth, clients, vendors, accounts }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         mode: "",
         details: [
             {
                 issueDate: "",
                 transactionDetails: "",
-                debit: "",
-                credit: "",
-                balance: "",
+                // debit: "",
+                // credit: "",
+                // balance: "",
+                amount: "",
                 transactionCategory: "",
                 transactionSubCategory: "",
                 invoiceNo: "",
@@ -25,7 +26,7 @@ export default function Index({ auth, clients, vendors }) {
             },
         ],
     });
-    const [filteredVendors, setFilteredVendors] = useState([]);
+    const [subCategories, setSubCategories] = useState([]);
 
     const submit = async (e) => {
         e.preventDefault();
@@ -37,9 +38,10 @@ export default function Index({ auth, clients, vendors }) {
             const tempObj = {
                 issueDate: "",
                 transactionDetails: "",
-                debit: "",
-                credit: "",
-                balance: "",
+                // debit: "",
+                // credit: "",
+                // balance: "",
+                amount: "",
                 transactionCategory: "",
                 transactionSubCategory: "",
                 invoiceNo: "",
@@ -54,19 +56,22 @@ export default function Index({ auth, clients, vendors }) {
         }
     };
 
-    useEffect(() => {
-        const filteredVendors = vendors.filter(
-            (vendor) => vendor.category === data.service
-        );
-        setFilteredVendors(filteredVendors);
-    }, []);
-
-    useEffect(() => {
-        const filteredVendors = vendors.filter(
-            (vendor) => vendor.category === data.service
-        );
-        setFilteredVendors(filteredVendors);
-    }, [data.service]);
+    const generateSubCategory = (index) => {
+        if (data.details[index].transactionCategory === "1") {
+            setSubCategories(clients);
+        } else if (data.details[index].transactionCategory === "2") {
+            setSubCategories(vendors);
+        } else if (data.details[index].transactionCategory === "3") {
+            setSubCategories(
+                accounts.filter((account) => account.type === "Primary")
+            );
+        } else if (data.details[index].transactionCategory === "5") {
+            const subNames = accounts.filter((account) => account.id === 5);
+            setSubCategories(JSON.parse(subNames[0].subNames));
+        } else {
+            setSubCategories([]);
+        }
+    };
 
     return (
         <AuthenticatedLayout
@@ -105,14 +110,18 @@ export default function Index({ auth, clients, vendors }) {
                                             }
                                         >
                                             <option value="">Select</option>
-                                            <option value="Cash">Cash</option>
-                                            <option value="bkash">bkash</option>
-                                            <option value="UCB">UCB</option>
-                                            <option value="Prime Bank">
-                                                Prime Bank
-                                            </option>
-                                            <option value="SCB">SCB</option>
-                                            <option value="DBBL">DBBL</option>
+                                            {accounts.map(
+                                                (account, index) =>
+                                                    account.type ===
+                                                        "Primary" && (
+                                                        <option
+                                                            value={account.id}
+                                                            key={index}
+                                                        >
+                                                            {account.name}
+                                                        </option>
+                                                    )
+                                            )}
                                         </select>
                                         <InputError
                                             message={errors.service}
@@ -155,7 +164,7 @@ export default function Index({ auth, clients, vendors }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Transaction Details
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                {/* <th className="py-2 px-4 border-b text-center">
                                                     Debit
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
@@ -163,6 +172,9 @@ export default function Index({ auth, clients, vendors }) {
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Balance
+                                                </th> */}
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Amount
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Transaction Category
@@ -230,64 +242,6 @@ export default function Index({ auth, clients, vendors }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    {/* <td className="py-2 px-4 border-b text-center">
-                                                        <select
-                                                            id={`client_${index}`}
-                                                            name="client"
-                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                                            value={item.client}
-                                                            required
-                                                            onChange={(e) => {
-                                                                const updatedDetails =
-                                                                    [
-                                                                        ...data.details,
-                                                                    ];
-                                                                updatedDetails[
-                                                                    index
-                                                                ].client =
-                                                                    e.target.value;
-                                                                setData(
-                                                                    "details",
-                                                                    updatedDetails
-                                                                );
-                                                            }}
-                                                        >
-                                                            <option value="">
-                                                                Select
-                                                            </option>
-                                                            {clients.map(
-                                                                (client) => (
-                                                                    <option
-                                                                        key={
-                                                                            client.id
-                                                                        }
-                                                                        value={
-                                                                            client.id
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            client.name
-                                                                        }
-                                                                    </option>
-                                                                )
-                                                            )}
-                                                        </select>
-                                                        <InputError
-                                                            message={
-                                                                errors &&
-                                                                errors.details &&
-                                                                errors.details[
-                                                                    index
-                                                                ]
-                                                                    ? errors
-                                                                          .details[
-                                                                          index
-                                                                      ].client
-                                                                    : ""
-                                                            }
-                                                            className="mt-2"
-                                                        />
-                                                    </td> */}
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
                                                             id={`transactionDetails_${index}`}
@@ -331,7 +285,7 @@ export default function Index({ auth, clients, vendors }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    {/* <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
                                                             id={`debit_${index}`}
                                                             type="number"
@@ -376,7 +330,7 @@ export default function Index({ auth, clients, vendors }) {
                                                             id={`credit_${index}`}
                                                             type="number"
                                                             name="credit"
-                                                            value={item.debit}
+                                                            value={item.credit}
                                                             className="mt-1 block w-100"
                                                             autoComplete={`credit_${index}`}
                                                             required
@@ -450,6 +404,46 @@ export default function Index({ auth, clients, vendors }) {
                                                             }
                                                             className="mt-2"
                                                         />
+                                                    </td> */}
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`amount_${index}`}
+                                                            type="number"
+                                                            name="amount"
+                                                            value={item.amount}
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`amount_${index}`}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].amount =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].amount
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <select
@@ -473,20 +467,38 @@ export default function Index({ auth, clients, vendors }) {
                                                                     "details",
                                                                     updatedDetails
                                                                 );
+                                                                generateSubCategory(
+                                                                    index
+                                                                );
                                                             }}
                                                         >
-                                                            <option value="">
+                                                            <option
+                                                                value=""
+                                                                disabled
+                                                            >
                                                                 Select
                                                             </option>
-                                                            <option value="A/C Receivable">
-                                                                A/C Receivable
-                                                            </option>
-                                                            <option value="A/C Payable">
-                                                                A/C Payable
-                                                            </option>
-                                                            <option value="Expense">
-                                                                Expense
-                                                            </option>
+                                                            {accounts.map(
+                                                                (
+                                                                    account,
+                                                                    index
+                                                                ) =>
+                                                                    account.type ===
+                                                                        "Secondary" && (
+                                                                        <option
+                                                                            value={
+                                                                                account.id
+                                                                            }
+                                                                            key={
+                                                                                index
+                                                                            }
+                                                                        >
+                                                                            {
+                                                                                account.name
+                                                                            }
+                                                                        </option>
+                                                                    )
+                                                            )}
                                                         </select>
                                                         <InputError
                                                             message={
@@ -529,18 +541,31 @@ export default function Index({ auth, clients, vendors }) {
                                                                 );
                                                             }}
                                                         >
-                                                            <option value="">
+                                                            <option
+                                                                value=""
+                                                                disabled
+                                                            >
                                                                 Select
                                                             </option>
-                                                            <option value="Regular">
-                                                                Regular
-                                                            </option>
-                                                            <option value="Official">
-                                                                Official
-                                                            </option>
-                                                            <option value="Diplomatic">
-                                                                Diplomatic
-                                                            </option>
+                                                            {subCategories.map(
+                                                                (
+                                                                    subcategory,
+                                                                    index
+                                                                ) => (
+                                                                    <option
+                                                                        key={
+                                                                            index
+                                                                        }
+                                                                        value={
+                                                                            subcategory.id
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            subcategory.name
+                                                                        }
+                                                                    </option>
+                                                                )
+                                                            )}
                                                         </select>
                                                         <InputError
                                                             message={
@@ -673,219 +698,6 @@ export default function Index({ auth, clients, vendors }) {
                                         </tbody>
                                     </table>
                                 </div>
-
-                                {/* <div className="flex space-x-4 mt-4">
-                                    <div className="w-1/2">
-                                        <InputLabel
-                                            htmlFor="note"
-                                            value="Note"
-                                        />
-                                        <textarea
-                                            id="note"
-                                            type="text"
-                                            name="note"
-                                            value={data.note}
-                                            className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                            autoComplete="note"
-                                            rows="12"
-                                            required
-                                            onChange={(e) =>
-                                                setData("note", e.target.value)
-                                            }
-                                        />
-                                        <InputError
-                                            message={errors.note}
-                                            className="mt-2"
-                                        />
-                                    </div>
-                                    <div className="w-1/2 mt-5">
-                                        <div className="flex space-x-4 justify-end">
-                                            <InputLabel
-                                                htmlFor="totalClientPay"
-                                                value="Total Client Pay"
-                                                className="mt-3"
-                                            />
-                                            <TextInput
-                                                id="totalClientPay"
-                                                type="number"
-                                                name="totalClientPay"
-                                                value={data.totalClientPay}
-                                                className="mt-1 block w-25"
-                                                autoComplete="totalClientPay"
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "totalClientPay",
-                                                        e.target.value
-                                                    )
-                                                }
-                                            />
-                                            <InputError
-                                                message={errors.totalClientPay}
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                        <div className="flex space-x-4 justify-end">
-                                            <InputLabel
-                                                htmlFor="totalVendorPay"
-                                                value="Total Vendor Pay"
-                                                className="mt-3"
-                                            />
-                                            <TextInput
-                                                id="totalVendorPay"
-                                                type="number"
-                                                name="totalVendorPay"
-                                                value={data.totalVendorPay}
-                                                className="mt-1 block w-25"
-                                                autoComplete="totalVendorPay"
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "totalVendorPay",
-                                                        e.target.value
-                                                    )
-                                                }
-                                            />
-                                            <InputError
-                                                message={errors.totalVendorPay}
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                        <div className="flex space-x-4 justify-end">
-                                            <InputLabel
-                                                htmlFor="totalProfit"
-                                                value="Total Profit"
-                                                className="mt-3"
-                                            />
-                                            <TextInput
-                                                id="totalProfit"
-                                                type="number"
-                                                name="totalProfit"
-                                                value={data.totalProfit}
-                                                className="mt-1 block w-25"
-                                                autoComplete="totalProfit"
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "totalProfit",
-                                                        e.target.value
-                                                    )
-                                                }
-                                            />
-                                            <InputError
-                                                message={errors.totalProfit}
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                        <div className="flex space-x-4 justify-end">
-                                            <InputLabel
-                                                htmlFor="previousDue"
-                                                value="Previous Due"
-                                                className="mt-3"
-                                            />
-                                            <TextInput
-                                                id="previousDue"
-                                                type="number"
-                                                name="previousDue"
-                                                value={data.previousDue}
-                                                className="mt-1 block w-25"
-                                                autoComplete="previousDue"
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "previousDue",
-                                                        e.target.value
-                                                    )
-                                                }
-                                            />
-                                            <InputError
-                                                message={errors.previousDue}
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                        <div className="flex space-x-4 justify-end">
-                                            <InputLabel
-                                                htmlFor="paidAmount"
-                                                value="Paid Amount"
-                                                className="mt-3"
-                                            />
-                                            <TextInput
-                                                id="paidAmount"
-                                                type="number"
-                                                name="paidAmount"
-                                                value={data.paidAmount}
-                                                className="mt-1 block w-25"
-                                                autoComplete="paidAmount"
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "paidAmount",
-                                                        e.target.value
-                                                    )
-                                                }
-                                            />
-                                            <InputError
-                                                message={errors.paidAmount}
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                        <div className="flex space-x-4 justify-end">
-                                            <InputLabel
-                                                htmlFor="paymentMethod"
-                                                value="Payment Method"
-                                                className="mt-3"
-                                            />
-                                            <select
-                                                id="paymentMethod"
-                                                name="paymentMethod"
-                                                className="mt-1 block w-25 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                                value={data.paymentMethod}
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "paymentMethod",
-                                                        e.target.value
-                                                    )
-                                                }
-                                            >
-                                                <option value="">Select</option>
-                                                <option value="Cash">
-                                                    Cash
-                                                </option>
-                                            </select>
-                                            <InputError
-                                                message={errors.paymentMethod}
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                        <div className="flex space-x-4 justify-end">
-                                            <InputLabel
-                                                htmlFor="present"
-                                                value="Present"
-                                                className="mt-3"
-                                            />
-                                            <TextInput
-                                                id="present"
-                                                type="number"
-                                                name="present"
-                                                value={data.present}
-                                                className="mt-1 block w-25"
-                                                autoComplete="present"
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "present",
-                                                        e.target.value
-                                                    )
-                                                }
-                                            />
-                                            <InputError
-                                                message={errors.present}
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                    </div>
-                                </div> */}
                                 <div className="flex items-center justify-end mt-4">
                                     <PrimaryButton
                                         className="ms-4 bg-green-500"

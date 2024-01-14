@@ -73,6 +73,8 @@ class ServiceController extends Controller
             $serviceData = [
                 'service' => $request->input('service'),
                 'addedBy' => Auth::id(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ];
     
             $details = $request->input('details');
@@ -227,6 +229,7 @@ class ServiceController extends Controller
             $transactionOne->creditAmount=0.00;
             $transactionOne->balance=$clientBalance;
             $transactionOne->service=$service->id;
+            $transactionOne->client=$service->client;
             $transactionOne->save();
 
             $vendor = Vendor::findOrFail($service->vendor);
@@ -241,12 +244,14 @@ class ServiceController extends Controller
             $transactionTwo->creditAmount=$service->cost;
             $transactionTwo->balance=$vendorBalance;
             $transactionTwo->service=$service->id;
+            $transactionTwo->vendor=$service->vendor;
             $transactionTwo->save();
 
             DB::commit();
 
             return redirect()->route('service.index')->with('success', 'Service approved successfully');
         } catch (\Exception $e) {
+            dd($e);
             DB::rollback();
             return redirect()->route('service.index')->with('error', 'Failed to approve service');
         }
