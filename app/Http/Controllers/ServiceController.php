@@ -251,7 +251,6 @@ class ServiceController extends Controller
 
             return redirect()->route('service.index')->with('success', 'Service approved successfully');
         } catch (\Exception $e) {
-            dd($e);
             DB::rollback();
             return redirect()->route('service.index')->with('error', 'Failed to approve service');
         }
