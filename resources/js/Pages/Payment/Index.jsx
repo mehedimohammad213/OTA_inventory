@@ -21,16 +21,16 @@ export default function Index({ auth, clients, vendors, accounts }) {
                 amount: "",
                 transactionCategory: "",
                 transactionSubCategory: "",
+                subCategories: [],
                 invoiceNo: "",
                 note: "",
             },
         ],
     });
-    const [subCategories, setSubCategories] = useState([]);
 
     const submit = async (e) => {
         e.preventDefault();
-        post(route("service.store"));
+        post(route("payment.store"));
     };
 
     const tableRowHandler = (purpose, index = "") => {
@@ -44,6 +44,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                 amount: "",
                 transactionCategory: "",
                 transactionSubCategory: "",
+                subCategories: [],
                 invoiceNo: "",
                 note: "",
             };
@@ -57,19 +58,27 @@ export default function Index({ auth, clients, vendors, accounts }) {
     };
 
     const generateSubCategory = (index) => {
+        const updatedDetails = [...data.details];
         if (data.details[index].transactionCategory === "1") {
-            setSubCategories(clients);
+            updatedDetails[index].subCategories = clients;
+            setData("details", updatedDetails);
         } else if (data.details[index].transactionCategory === "2") {
-            setSubCategories(vendors);
+            updatedDetails[index].subCategories = vendors;
+            setData("details", updatedDetails);
         } else if (data.details[index].transactionCategory === "3") {
-            setSubCategories(
-                accounts.filter((account) => account.type === "Primary")
+            updatedDetails[index].subCategories = accounts.filter(
+                (account) => account.type === "Primary"
             );
+            setData("details", updatedDetails);
         } else if (data.details[index].transactionCategory === "5") {
             const subNames = accounts.filter((account) => account.id === 5);
-            setSubCategories(JSON.parse(subNames[0].subNames));
+            updatedDetails[index].subCategories = JSON.parse(
+                subNames[0].subNames
+            );
+            setData("details", updatedDetails);
         } else {
-            setSubCategories([]);
+            updatedDetails[index].subCategories = [];
+            setData("details", updatedDetails);
         }
     };
 
@@ -93,20 +102,17 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                 <div className="flex space-x-4">
                                     <div className="w-full">
                                         <InputLabel
-                                            htmlFor="service"
+                                            htmlFor="mode"
                                             value="Payment Mode"
                                         />
                                         <select
-                                            id="service"
-                                            name="service"
+                                            id="mode"
+                                            name="mode"
                                             className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                            value={data.service}
+                                            value={data.mode}
                                             required
                                             onChange={(e) =>
-                                                setData(
-                                                    "service",
-                                                    e.target.value
-                                                )
+                                                setData("mode", e.target.value)
                                             }
                                         >
                                             <option value="">Select</option>
@@ -115,7 +121,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                     account.type ===
                                                         "Primary" && (
                                                         <option
-                                                            value={account.id}
+                                                            value={account.name}
                                                             key={index}
                                                         >
                                                             {account.name}
@@ -124,7 +130,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                             )}
                                         </select>
                                         <InputError
-                                            message={errors.service}
+                                            message={errors.mode}
                                             className="mt-2"
                                         />
                                     </div>
@@ -547,7 +553,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             >
                                                                 Select
                                                             </option>
-                                                            {subCategories.map(
+                                                            {item.subCategories.map(
                                                                 (
                                                                     subcategory,
                                                                     index
