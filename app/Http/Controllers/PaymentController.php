@@ -128,9 +128,8 @@ class PaymentController extends Controller
             Transaction::insert($transactions);
             DB::commit();
 
-            return redirect()->route('payment.index')->with('success', 'Payment created successfully');
+            return redirect()->route('client.index')->with('success', 'Payment created successfully');
         } catch (\Exception $e) {
-            dd($e);
             DB::rollback();
             return redirect()->route('payment.index')->with('error', 'Failed to approve service');
         }
