@@ -121,7 +121,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                     account.type ===
                                                         "Primary" && (
                                                         <option
-                                                            value={account.name}
+                                                            value={account.id}
                                                             key={index}
                                                         >
                                                             {account.name}

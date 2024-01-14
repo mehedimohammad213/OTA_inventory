@@ -7,6 +7,10 @@ use Inertia\Inertia;
 use App\Models\Client;
 use App\Models\Vendor;
 use App\Models\Account;
+use App\Models\Transaction;
+use App\Models\Service;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class PaymentController extends Controller
 {
@@ -34,7 +38,102 @@ class PaymentController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        try {
+            DB::beginTransaction();
+
+            $details=$request->input('details');
+            $transactions=[];
+            foreach($details as $detail){
+                $account = Account::findOrFail($request->input('mode'));
+                
+                $entryDetails=[
+                    'issueDate'=>$detail['issueDate'],
+                    'note'=>$detail['note'],
+                    'type'=>'Payment',
+                    'status'=>'APPROVED',
+                    'mode'=>$account->name,
+                    'note'=>$detail['note'],
+                    'transactionDetails'=>$detail['transactionDetails'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+                $methodEntryDetails=[
+                    'issueDate'=>$detail['issueDate'],
+                    'note'=>$detail['note'],
+                    'type'=>'Payment',
+                    'status'=>'APPROVED',
+                    'mode'=>$account->name,
+                    'note'=>$detail['note'],
+                    'transactionDetails'=>$detail['transactionDetails'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+                if($detail['transactionCategory']=='1'){
+                    $client = Client::findOrFail($detail['transactionSubCategory']);
+                    $clientBalance=$client->balance+($detail['amount']);
+                    $client->balance=$clientBalance;
+                    $client->save();
+
+                    $account = Account::findOrFail($request->input('mode'));
+                    $accountBalance=$account->balance+($detail['amount']);
+                    $account->balance=$accountBalance;
+                    $account->save();
+
+                    $entryDetails['creditAmount']=$detail['amount'];
+                    $entryDetails['debitAmount']=0.00;
+                    $entryDetails['balance']=$clientBalance;
+                    $entryDetails['client']=$client->id;
+                    $entryDetails['vendor']=null;
+                    $entryDetails['account']=null;
+
+                    $methodEntryDetails['debitAmount']=$detail['amount'];
+                    $methodEntryDetails['creditAmount']=0.00;
+                    $methodEntryDetails['balance']=$accountBalance;
+                    $methodEntryDetails['account']=$account->id;
+                    $methodEntryDetails['client']=null;
+                    $methodEntryDetails['vendor']=null;
+
+                    $transactions[] = $entryDetails;
+                    $transactions[] = $methodEntryDetails;
+                }
+                if($detail['transactionCategory']=='2'){
+                    $vendor = Vendor::findOrFail($detail['transactionSubCategory']);
+                    $vendorBalance=$vendor->balance+($detail['amount']);
+                    $vendor->balance=$vendorBalance;
+                    $vendor->save();
+
+                    $account = Account::findOrFail($request->input('mode'));
+                    $accountBalance=$account->balance+($detail['amount']);
+                    $account->balance=$accountBalance;
+                    $account->save();
+
+                    $entryDetails['creditAmount']=0.00;
+                    $entryDetails['debitAmount']=$detail['amount'];
+                    $entryDetails['balance']=$vendorBalance;
+                    $entryDetails['vendor']=$vendor->id;
+                    $entryDetails['account']=null;
+                    $entryDetails['client']=null;
+
+                    $methodEntryDetails['debitAmount']=0.00;
+                    $methodEntryDetails['creditAmount']=$detail['amount'];
+                    $methodEntryDetails['balance']=$accountBalance;
+                    $methodEntryDetails['account']=$account->id;
+                    $methodEntryDetails['vendor']=null;
+                    $methodEntryDetails['client']=null;
+
+                    $transactions[] = $entryDetails;
+                    $transactions[] = $methodEntryDetails;
+                }
+            }
+            Transaction::insert($transactions);
+            DB::commit();
+
+            return redirect()->route('payment.index')->with('success', 'Payment created successfully');
+        } catch (\Exception $e) {
+            dd($e);
+            DB::rollback();
+            return redirect()->route('payment.index')->with('error', 'Failed to approve service');
+        }
     }
 
     /**
