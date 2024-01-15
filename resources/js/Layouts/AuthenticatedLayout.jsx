@@ -57,6 +57,18 @@ export default function Authenticated({ user, header, children }) {
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink
+                                    href={route("account.index")}
+                                    active={
+                                        route().current("account") ||
+                                        route().current("account.*")
+                                    }
+                                >
+                                    Account
+                                </NavLink>
+                            </div>
+
+                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                <NavLink
                                     href={route("service.index")}
                                     active={
                                         route().current("service") ||
@@ -75,18 +87,7 @@ export default function Authenticated({ user, header, children }) {
                                         route().current("payment.*")
                                     }
                                 >
-                                    Payment
-                                </NavLink>
-                            </div>
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route("payment.index")}
-                                    active={
-                                        route().current("payment") ||
-                                        route().current("payment.*")
-                                    }
-                                >
-                                    Account
+                                    Transaction
                                 </NavLink>
                             </div>
                         </div>

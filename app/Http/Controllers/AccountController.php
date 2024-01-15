@@ -1,7 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Inertia\Inertia;
+use App\Models\Account;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 
 class AccountController extends Controller
@@ -11,7 +13,25 @@ class AccountController extends Controller
      */
     public function index()
     {
-        //
+        $accounts = Account::with('transactions')->get();
+
+        $accountsData = $accounts->map(function ($account) {
+            $totalDebit = $account->transactions->sum('debitAmount');
+            $totalCredit = $account->transactions->sum('creditAmount');
+            $balance = $totalDebit - $totalCredit;
+    
+            return [
+                'id' => $account->id,
+                'name' => $account->name,
+                'debit' => $totalDebit,
+                'credit' => $totalCredit,
+                'balance' => $account->balance+$balance,
+            ];
+        });
+
+        return Inertia::render('Account/Index', [
+            'accounts' => $accountsData,
+        ]);
     }
 
     /**
@@ -60,5 +80,14 @@ class AccountController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function statement(string $id){
+        $transactions = Transaction::where('account', $id)->with('service', 'service')->get();
+        if (!$transactions) {
+            abort(404, 'Transactions not found');
+        }
+
+        return Inertia::Render('Account/Statement', ['statements'=>$transactions]);
     }
 }

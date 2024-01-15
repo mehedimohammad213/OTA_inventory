@@ -10,6 +10,10 @@ class Account extends Model
     use HasFactory;
 
     public function transactions(){
-        return $this->hasMany(Transaction::class);
+        return $this->hasMany(Transaction::class, 'account', 'id');
+    }
+
+    public function services(){
+        return $this->hasMany(Service::class);
     }
 }

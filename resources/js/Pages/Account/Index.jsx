@@ -7,8 +7,9 @@ import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 import PrimaryButton from "@/Components/PrimaryButton";
 
-export default function Index({ auth, clients }) {
-    const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
+export default function Index({ auth, accounts }) {
+    const [confirmingAccountDeletion, setConfirmingAccountDeletion] =
+        useState(false);
     const [searchKeyword, setSearchKeyword] = useState("");
 
     const {
@@ -19,23 +20,23 @@ export default function Index({ auth, clients }) {
         reset,
         errors,
     } = useForm({
-        clientId: "",
+        accountId: "",
     });
 
-    const confirmUserDeletion = (id) => {
-        setConfirmingUserDeletion(true);
-        setData("clientId", id);
+    const confirmAccountDeletion = (id) => {
+        setConfirmingAccountDeletion(true);
+        setData("accountId", id);
     };
 
     const closeModal = () => {
-        setConfirmingUserDeletion(false);
+        setConfirmingAccountDeletion(false);
         reset();
     };
 
-    const deleteClient = (e) => {
+    const deleteAccount = (e) => {
         e.preventDefault();
 
-        destroy(route("client.destroy"), {
+        destroy(route("account.destroy"), {
             preserveScroll: true,
             onSuccess: () => closeModal(),
             onFinish: () => reset(),
@@ -46,8 +47,8 @@ export default function Index({ auth, clients }) {
         setSearchKeyword(e.target.value);
     };
 
-    const filteredClients = clients.filter((client) =>
-        client.name.toLowerCase().includes(searchKeyword.toLowerCase())
+    const filteredAccounts = accounts.filter((account) =>
+        account.name.toLowerCase().includes(searchKeyword.toLowerCase())
     );
 
     return (
@@ -55,15 +56,15 @@ export default function Index({ auth, clients }) {
             user={auth.user}
             header={
                 <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Client
+                    Account
                 </h2>
             }
         >
-            <Head title="Client" />
+            <Head title="Account" />
 
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="flex">
+                    <div className="flex mb-5">
                         <div className="w-full">
                             <TextInput
                                 id="searchKeyword"
@@ -77,16 +78,16 @@ export default function Index({ auth, clients }) {
                                 required
                             />
                         </div>
-                        <Link
-                            href={route("client.create")}
-                            className="bg-blue-500 ml-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
+                        {/* <Link
+                            href={route("account.create")}
+                            className="bg-blue-500 ml-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center"
                         >
-                            Add client
-                        </Link>
+                            Add Account
+                        </Link> */}
                     </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            {filteredClients.length > 0 ? (
+                            {filteredAccounts.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
                                     <table className="w-full bg-white border border-gray-300">
                                         <thead>
@@ -95,7 +96,7 @@ export default function Index({ auth, clients }) {
                                                     ID
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Client / Company Name
+                                                    Account Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Debit (BDT)
@@ -112,58 +113,72 @@ export default function Index({ auth, clients }) {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {filteredClients.map((client) => (
-                                                <tr key={client.id}>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {client.id}
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {client.name}
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {client.balance}
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {client.balance}
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {client.balance}
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        <Link
-                                                            href={route(
-                                                                "client.statement",
+                                            {filteredAccounts.map(
+                                                (account) =>
+                                                    account.id !== 1 &&
+                                                    account.id !== 2 &&
+                                                    account.id !== 3 && (
+                                                        <tr key={account.id}>
+                                                            <td className="py-2 px-4 border-b text-center">
+                                                                {account.id}
+                                                            </td>
+                                                            <td className="py-2 px-4 border-b text-center">
+                                                                {account.name}
+                                                            </td>
+                                                            <td className="py-2 px-4 border-b text-center">
                                                                 {
-                                                                    id: client.id,
+                                                                    account.balance
                                                                 }
-                                                            )}
-                                                            className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                        >
-                                                            Statement
-                                                        </Link>
-                                                        <Link
-                                                            href={route(
-                                                                "client.edit",
+                                                            </td>
+                                                            <td className="py-2 px-4 border-b text-center">
                                                                 {
-                                                                    id: client.id,
+                                                                    account.balance
                                                                 }
-                                                            )}
-                                                            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                        >
-                                                            Edit
-                                                        </Link>
-                                                        <DangerButton
-                                                            onClick={() =>
-                                                                confirmUserDeletion(
-                                                                    client.id
-                                                                )
-                                                            }
-                                                        >
-                                                            Delete
-                                                        </DangerButton>
-                                                    </td>
-                                                </tr>
-                                            ))}
+                                                            </td>
+                                                            <td className="py-2 px-4 border-b text-center">
+                                                                {
+                                                                    account.balance
+                                                                }
+                                                            </td>
+                                                            <td className="py-2 px-4 border-b text-center">
+                                                                <Link
+                                                                    href={route(
+                                                                        "account.statement",
+                                                                        {
+                                                                            id: account.id,
+                                                                        }
+                                                                    )}
+                                                                    className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                                >
+                                                                    Statement
+                                                                </Link>
+                                                                {account.id ===
+                                                                    5 && (
+                                                                    <Link
+                                                                        href={route(
+                                                                            "account.edit",
+                                                                            {
+                                                                                id: account.id,
+                                                                            }
+                                                                        )}
+                                                                        className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                                    >
+                                                                        Edit
+                                                                    </Link>
+                                                                )}
+                                                                {/* <DangerButton
+                                                                    onClick={() =>
+                                                                        confirmAccountDeletion(
+                                                                            account.id
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Delete
+                                                                </DangerButton> */}
+                                                            </td>
+                                                        </tr>
+                                                    )
+                                            )}
                                         </tbody>
                                     </table>
                                 </div>
@@ -174,26 +189,26 @@ export default function Index({ auth, clients }) {
                     </div>
                 </div>
             </div>
-            <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteClient} className="p-6">
+            <Modal show={confirmingAccountDeletion} onClose={closeModal}>
+                <form onSubmit={deleteAccount} className="p-6">
                     <h2 className="text-lg font-medium text-gray-900">
-                        Are you sure you want to delete the client?
+                        Are you sure you want to delete the account?
                     </h2>
 
                     <p className="mt-1 text-sm text-gray-600">
-                        Once the client is deleted, all of its resources and
+                        Once the account is deleted, all of its resources and
                         data will be permanently deleted. Please confirm you
-                        would like to permanently delete the client.
+                        would like to permanently delete the account.
                     </p>
 
                     <div className="mt-6">
                         <TextInput
-                            id="clientId"
+                            id="accountId"
                             type="text"
-                            name="clientId"
-                            value={data.clientId}
+                            name="accountId"
+                            value={data.accountId}
                             className="mt-1 block w-3/4 hidden"
-                            placeholder="Client Id"
+                            placeholder="Account Id"
                             disabled
                         />
                     </div>
@@ -203,7 +218,7 @@ export default function Index({ auth, clients }) {
                             Cancel
                         </SecondaryButton>
                         <DangerButton className="ms-3" disabled={processing}>
-                            Delete Client
+                            Delete Account
                         </DangerButton>
                     </div>
                 </form>

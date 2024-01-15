@@ -10,15 +10,19 @@ class Service extends Model
     use HasFactory;
 
     public function client() {
-        return $this->belongsTo(Client::class, 'client', 'id');;
+        return $this->belongsTo(Client::class, 'client', 'id');
     }
 
     public function vendor() {
-        return $this->belongsTo(Vendor::class, 'vendor', 'id');;
+        return $this->belongsTo(Vendor::class, 'vendor', 'id');
+    }
+
+    public function account() {
+        return $this->belongsTo(Account::class, 'account', 'id');
     }
 
     public function addedBy(){
-        return $this->belongsTo(User::class, 'addedBy', 'id');;
+        return $this->belongsTo(User::class, 'addedBy', 'id');
     }
 
     public function reviewer()

@@ -57,12 +57,12 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () 
 
     Route::prefix('account')->group(function () {
         Route::get('/', [AccountController::class, 'index'])->name('account.index');
-        // Route::get('/add', [AccountController::class, 'create'])->name('client.create');
-        // Route::post('/add', [AccountController::class, 'store'])->name('client.store');
-        // Route::get('/edit/{id}', [AccountController::class, 'edit'])->name('client.edit');
-        // Route::get('/statement/{id}', [AccountController::class, 'statement'])->name('client.statement');
-        // Route::patch('/edit/{id}', [AccountController::class, 'update'])->name('client.update');
-        // Route::delete('/delete', [AccountController::class, 'destroy'])->name('client.destroy');
+        Route::get('/add', [AccountController::class, 'create'])->name('account.create');
+        Route::post('/add', [AccountController::class, 'store'])->name('account.store');
+        Route::get('/edit/{id}', [AccountController::class, 'edit'])->name('account.edit');
+        Route::get('/statement/{id}', [AccountController::class, 'statement'])->name('account.statement');
+        Route::patch('/edit/{id}', [AccountController::class, 'update'])->name('account.update');
+        Route::delete('/delete', [AccountController::class, 'destroy'])->name('account.destroy');
     });
 
     Route::prefix('service')->group(function () {

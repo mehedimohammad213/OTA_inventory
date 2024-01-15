@@ -87,23 +87,23 @@ export default function Index({ auth, clients, vendors, accounts }) {
             user={auth.user}
             header={
                 <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Payment
+                    Transaction
                 </h2>
             }
         >
-            <Head title="Payment" />
+            <Head title="Transaction" />
 
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900 overflow-y-auto h-77vh">
-                            <h2 className="mb-5">Issue payment</h2>
+                            <h2 className="mb-5">Create transaction</h2>
                             <form onSubmit={submit}>
                                 <div className="flex space-x-4">
                                     <div className="w-full">
                                         <InputLabel
                                             htmlFor="mode"
-                                            value="Payment Mode"
+                                            value="Mode"
                                         />
                                         <select
                                             id="mode"
