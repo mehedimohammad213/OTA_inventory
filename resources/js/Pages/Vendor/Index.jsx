@@ -127,10 +127,10 @@ export default function Index({ auth, vendors }) {
                                                         {vendor.category}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {vendor.balance}
+                                                        {vendor.debit}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {vendor.balance}
+                                                        {vendor.credit}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {vendor.balance}

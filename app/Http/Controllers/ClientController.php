@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use App\Models\Client;
+use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -15,9 +16,25 @@ class ClientController extends Controller
      */
     public function index()
     {
-        $clients = Client::all();
+        $clients = Client::with('transactions')->get();
+    
+        // Calculate totals for each client
+        $clientsData = $clients->map(function ($client) {
+            $totalDebit = $client->transactions->sum('debitAmount');
+            $totalCredit = $client->transactions->sum('creditAmount');
+            $balance = $totalDebit - $totalCredit;
+    
+            return [
+                'id' => $client->id,
+                'name' => $client->name,
+                'debit' => $totalDebit,
+                'credit' => $totalCredit,
+                'balance' => $client->balance+$balance,
+            ];
+        });
+    
         return Inertia::render('Client/Index', [
-            'clients' => $clients,
+            'clients' => $clientsData,
         ]);
     }
 
@@ -129,6 +146,11 @@ class ClientController extends Controller
     }
 
     public function statement(string $id){
-        return Inertia::Render('Vendor/Statement', ['statement'=>$id]);
+        $transactions = Transaction::where('client', $id)->with('service', 'service')->get();
+        if (!$transactions) {
+            abort(404, 'Transactions not found');
+        }
+
+        return Inertia::Render('Client/Statement', ['statements'=>$transactions]);
     }
 }

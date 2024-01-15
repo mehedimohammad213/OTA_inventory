@@ -6,7 +6,7 @@ import { useState } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 
-export default function Statement({ auth, statement }) {
+export default function Statement({ auth, statements }) {
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -28,78 +28,97 @@ export default function Statement({ auth, statement }) {
                     </Link>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            <div className="overflow-x-auto overflow-y-auto h-70vh">
-                                <table className="w-full bg-white border border-gray-300">
-                                    <thead>
-                                        <tr>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Issue Date
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Service Type
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Service Details
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Pax Name
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Debit (BDT)
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Credit (BDT)
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Balance (BDT)
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Invoice No
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
-                                                Note
-                                            </th>
-                                            <th className="py-2 px-4 border-b text-center">
+                            {statements.length > 0 ? (
+                                <div className="overflow-x-auto overflow-y-auto h-70vh">
+                                    <table className="w-full bg-white border border-gray-300">
+                                        <thead>
+                                            <tr>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Issue Date
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Service Type
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Service Details
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Pax Name
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Debit (BDT)
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Credit (BDT)
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Balance (BDT)
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Invoice No
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Note
+                                                </th>
+                                                {/* <th className="py-2 px-4 border-b text-center">
                                                 Actions
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                            <td className="py-2 px-4 border-b text-center">
-                                                {statement}
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                                            </th> */}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {statements.map((statement) => (
+                                                <tr>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {statement.issueDate
+                                                            ? statement.issueDate
+                                                            : statement.service
+                                                                  .issueDate}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {statement.service
+                                                            ? statement.service
+                                                                  .service
+                                                            : "N/A"}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {statement.service
+                                                            ? statement.service
+                                                                  .customerName
+                                                            : "N/A"}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {statement.service
+                                                            ? statement.service
+                                                                  .remarks
+                                                            : "N/A"}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {statement.debitAmount}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {statement.creditAmount}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {statement.balance}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {statement.refNo
+                                                            ? statement.refNo
+                                                            : "N/A"}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {statement.note
+                                                            ? statement.note
+                                                            : "N/A"}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ) : (
+                                <h3 className="text-center">No data</h3>
+                            )}
                         </div>
                     </div>
                 </div>

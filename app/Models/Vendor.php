@@ -9,11 +9,15 @@ class Vendor extends Model
 {
     use HasFactory;
 
+    public function user(){
+        return $this->belongsTo(User::class, 'addedBy', 'id');
+    }
+    
     public function services() {
         return $this->hasMany(Service::class);
     }
 
     public function transactions(){
-        return $this->hasMany(Transaction::class);
+        return $this->hasMany(Transaction::class, 'vendor', 'id');
     }
 }

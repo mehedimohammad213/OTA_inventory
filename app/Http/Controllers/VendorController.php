@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\Models\Vendor;
+use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
@@ -15,9 +16,25 @@ class VendorController extends Controller
      */
     public function index()
     {
-        $vendors = Vendor::all();
+        $vendors = Vendor::with('transactions')->get();
+    
+        // Calculate totals for each client
+        $vendorsData = $vendors->map(function ($vendor) {
+            $totalDebit = $vendor->transactions->sum('debitAmount');
+            $totalCredit = $vendor->transactions->sum('creditAmount');
+            $balance = $totalDebit - $totalCredit;
+    
+            return [
+                'id' => $vendor->id,
+                'name' => $vendor->name,
+                'category' => $vendor->category,
+                'debit' => $totalDebit,
+                'credit' => $totalCredit,
+                'balance' => $vendor->balance+$balance,
+            ];
+        });
         return Inertia::render('Vendor/Index', [
-            'vendors' => $vendors,
+            'vendors' => $vendorsData,
         ]);
     }
 
@@ -143,6 +160,11 @@ class VendorController extends Controller
     }
 
     public function statement(string $id){
-        return Inertia::Render('Vendor/Statement', ['statement'=>$id]);
+        $transactions = Transaction::where('vendor', $id)->with('service', 'service')->get();
+        if (!$transactions) {
+            abort(404, 'Transactions not found');
+        }
+
+        return Inertia::Render('Vendor/Statement', ['statements'=>$transactions]);
     }
 }
