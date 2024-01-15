@@ -213,7 +213,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['account']=$expense->id;
                     $methodEntryDetails['vendor']=null;
                     $methodEntryDetails['client']=null;
-                    $methodEntryDetails['subType']=$detail['subType'];
+                    $methodEntryDetails['subType']=$detail['transactionSubCategory'];
 
                     $transactions[] = $entryDetails;
                     $transactions[] = $methodEntryDetails;
@@ -224,6 +224,7 @@ class PaymentController extends Controller
 
             return redirect()->route('client.index')->with('success', 'Transaction created successfully');
         } catch (\Exception $e) {
+            dd($e);
             DB::rollback();
             return redirect()->route('payment.index')->with('error', 'Failed to create transaction');
         }
