@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Inertia\Inertia;
 use App\Models\Client;
 use App\Models\Vendor;
+use App\Models\Service;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -15,7 +16,9 @@ class DashboardController extends Controller
     {
         $totalClientCount = Client::count();
         $totalVendorCount = Vendor::count();
-        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount]);
+        $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
+
+        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'totalProfit'=>$totalProfit]);
     }
 
     /**
