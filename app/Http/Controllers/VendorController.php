@@ -18,21 +18,29 @@ class VendorController extends Controller
     {
         $vendors = Vendor::with('transactions')->get();
     
-        // Calculate totals for each client
-        $vendorsData = $vendors->map(function ($vendor) {
-            $totalDebit = $vendor->transactions->sum('debitAmount');
-            $totalCredit = $vendor->transactions->sum('creditAmount');
-            $balance = $totalDebit - $totalCredit;
+        // $vendorsData = $vendors->map(function ($vendor) {
+        //     $totalDebit = $vendor->transactions->sum('debitAmount');
+        //     $totalCredit = $vendor->transactions->sum('creditAmount');
+        //     $balance = $totalDebit - $totalCredit;
     
-            return [
-                'id' => $vendor->id,
-                'name' => $vendor->name,
-                'category' => $vendor->category,
-                'debit' => $totalDebit,
-                'credit' => $totalCredit,
-                'balance' => $vendor->balance+$balance,
-            ];
-        });
+        //     return [
+        //         'id' => $vendor->id,
+        //         'name' => $vendor->name,
+        //         'category' => $vendor->category,
+        //         'debit' => $totalDebit,
+        //         'credit' => $totalCredit,
+        //         'balance' => $vendor->balance+$balance,
+        //     ];
+        // });
+
+        $vendorsData = Vendor::select('vendors.id', 'vendors.name as name')
+        ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
+        ->groupBy('vendors.id', 'vendors.name')
+        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
+        ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
+        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+        ->get();
+
         return Inertia::render('Vendor/Index', [
             'vendors' => $vendorsData,
         ]);

@@ -16,19 +16,27 @@ class AccountController extends Controller
     {
         $accounts = Account::with('transactions')->get();
 
-        $accountsData = $accounts->map(function ($account) {
-            $totalDebit = $account->transactions->sum('debitAmount');
-            $totalCredit = $account->transactions->sum('creditAmount');
-            $balance = $totalDebit - $totalCredit;
+        // $accountsData = $accounts->map(function ($account) {
+        //     $totalDebit = $account->transactions->sum('debitAmount');
+        //     $totalCredit = $account->transactions->sum('creditAmount');
+        //     $balance = $totalDebit - $totalCredit;
     
-            return [
-                'id' => $account->id,
-                'name' => $account->name,
-                'debit' => $totalDebit,
-                'credit' => $totalCredit,
-                'balance' => $account->balance+$balance,
-            ];
-        });
+        //     return [
+        //         'id' => $account->id,
+        //         'name' => $account->name,
+        //         'debit' => $totalDebit,
+        //         'credit' => $totalCredit,
+        //         'balance' => $account->balance+$balance,
+        //     ];
+        // });
+
+        $accountsData = Account::select('accounts.id', 'accounts.name as name')
+        ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
+        ->groupBy('accounts.id', 'accounts.name')
+        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
+        ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
+        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+        ->get();
 
         return Inertia::render('Account/Index', [
             'accounts' => $accountsData,

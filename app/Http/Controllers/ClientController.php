@@ -16,22 +16,30 @@ class ClientController extends Controller
      */
     public function index()
     {
-        $clients = Client::with('transactions')->get();
+        // $clients = Client::with('transactions')->get();
     
-        // Calculate totals for each client
-        $clientsData = $clients->map(function ($client) {
-            $totalDebit = $client->transactions->sum('debitAmount');
-            $totalCredit = $client->transactions->sum('creditAmount');
-            $balance = $totalDebit - $totalCredit;
+        // // Calculate totals for each client
+        // $clientsData = $clients->map(function ($client) {
+        //     $totalDebit = $client->transactions->sum('debitAmount');
+        //     $totalCredit = $client->transactions->sum('creditAmount');
+        //     $balance = $totalDebit - $totalCredit;
     
-            return [
-                'id' => $client->id,
-                'name' => $client->name,
-                'debit' => $totalDebit,
-                'credit' => $totalCredit,
-                'balance' => $client->balance+$balance,
-            ];
-        });
+        //     return [
+        //         'id' => $client->id,
+        //         'name' => $client->name,
+        //         'debit' => $totalDebit,
+        //         'credit' => $totalCredit,
+        //         'balance' => $client->balance+$balance,
+        //     ];
+        // });
+
+        $clientsData = Client::select('clients.id', 'clients.name as name')
+            ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
+            ->groupBy('clients.id', 'clients.name')
+            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
+            ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
+            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+            ->get();
     
         return Inertia::render('Client/Index', [
             'clients' => $clientsData,
