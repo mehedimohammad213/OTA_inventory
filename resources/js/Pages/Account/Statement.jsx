@@ -8,6 +8,13 @@ import Modal from "@/Components/Modal.jsx";
 
 export default function Statement({ auth, statements, id }) {
     console.log(statements);
+    const prettifyDate = (date) => {
+        return new Date(date).toLocaleString("en-US", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "2-digit",
+        });
+    };
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -75,10 +82,13 @@ export default function Statement({ auth, statements, id }) {
                                             {statements.map((statement) => (
                                                 <tr>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {statement.issueDate
+                                                    {prettifyDate(
+                                                                statement.issueDate
+                                                            )}
+                                                        {/* {statement.issueDate
                                                             ? statement.issueDate
                                                             : statement.service
-                                                                  .issueDate}
+                                                                  .issueDate} */}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {statement.service

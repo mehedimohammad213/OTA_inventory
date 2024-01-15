@@ -329,7 +329,7 @@ export default function Edit({ auth, vendor }) {
                                         </div>
 
                                         <div
-                                            className="rounded-full bg-red-500 p-2"
+                                            className="rounded-full bg-red-500 p-2 m-6"
                                             onClick={() =>
                                                 contactPersonHandler(
                                                     "remove",
