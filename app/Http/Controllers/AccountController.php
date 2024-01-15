@@ -80,7 +80,6 @@ class AccountController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        // dd($request);
         try {
             $request->validate([
                 'subNames' => 'required'
