@@ -126,14 +126,10 @@ export default function Index({ auth, accounts }) {
                                                                 {account.name}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {
-                                                                    account.balance
-                                                                }
+                                                                {account.debit}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {
-                                                                    account.balance
-                                                                }
+                                                                {account.credit}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
                                                                 {

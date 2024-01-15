@@ -55,17 +55,19 @@ export default function Authenticated({ user, header, children }) {
                                 </NavLink>
                             </div>
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route("account.index")}
-                                    active={
-                                        route().current("account") ||
-                                        route().current("account.*")
-                                    }
-                                >
-                                    Account
-                                </NavLink>
-                            </div>
+                            {user.role === "ACCOUNTANT" && (
+                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                    <NavLink
+                                        href={route("account.index")}
+                                        active={
+                                            route().current("account") ||
+                                            route().current("account.*")
+                                        }
+                                    >
+                                        Account
+                                    </NavLink>
+                                </div>
+                            )}
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink
@@ -79,17 +81,19 @@ export default function Authenticated({ user, header, children }) {
                                 </NavLink>
                             </div>
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route("payment.index")}
-                                    active={
-                                        route().current("payment") ||
-                                        route().current("payment.*")
-                                    }
-                                >
-                                    Transaction
-                                </NavLink>
-                            </div>
+                            {user.role === "ACCOUNTANT" && (
+                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                    <NavLink
+                                        href={route("payment.index")}
+                                        active={
+                                            route().current("payment") ||
+                                            route().current("payment.*")
+                                        }
+                                    >
+                                        Transaction
+                                    </NavLink>
+                                </div>
+                            )}
                         </div>
 
                         <div className="hidden sm:flex sm:items-center sm:ms-6">

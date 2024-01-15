@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Account;
 use App\Models\Vendor;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
@@ -246,6 +247,22 @@ class ServiceController extends Controller
             $transactionTwo->service=$service->id;
             $transactionTwo->vendor=$service->vendor;
             $transactionTwo->save();
+
+            $capitalAccountId=4;
+            $capital = Account::findOrFail($capitalAccountId);
+            $capitalBalance=$capital->balance+($service->profit);
+            $capital->balance=$capitalBalance;
+            $capital->save();
+
+            $transactionThree=new Transaction();
+            $transactionThree->type='Service Profit';
+            $transactionThree->status='APPROVED';
+            $transactionThree->debitAmount=0.00;
+            $transactionThree->creditAmount=$service->profit;
+            $transactionThree->balance=$capitalBalance;
+            $transactionThree->service=$service->id;
+            $transactionThree->account=$capitalAccountId;
+            $transactionThree->save();
 
             DB::commit();
 
