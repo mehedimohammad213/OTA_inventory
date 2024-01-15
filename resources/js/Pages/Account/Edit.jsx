@@ -22,7 +22,7 @@ export default function Edit({ auth, account }) {
 
     const subNameHandler = (purpose, index = "") => {
         if (purpose === "add") {
-            const oneDigit = Math.floor(Math.random() * 10);
+            const oneDigit = Math.floor(Math.random() * 10000);
             const tempObj = {
                 id: oneDigit,
                 name: "",

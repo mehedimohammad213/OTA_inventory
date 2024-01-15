@@ -83,13 +83,13 @@ export default function Statement({ auth, statements }) {
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {statement.service
                                                             ? statement.service
-                                                                  .customerName
+                                                                  .remarks
                                                             : "N/A"}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {statement.service
                                                             ? statement.service
-                                                                  .remarks
+                                                                  .customerName
                                                             : "N/A"}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
