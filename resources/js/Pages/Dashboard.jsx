@@ -38,7 +38,7 @@ export default function Dashboard({
                         </div>
                         {auth.user.role === "ACCOUNTANT" && (
                             <div className="flex p-6 pb-0">
-                                <div className="w-full p-4 bg-blue-500 text-white rounded-lg">
+                                <div className="w-full p-4 bg-blue-500 text-white rounded-lg text-center">
                                     <p>Total Profit:</p>
                                     <p className="text-3xl font-bold">
                                         {totalProfit}
