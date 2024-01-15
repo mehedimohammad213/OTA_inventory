@@ -6,12 +6,12 @@ import TextInput from "@/Components/TextInput.jsx";
 import InputError from "@/Components/InputError.jsx";
 import PrimaryButton from "@/Components/PrimaryButton.jsx";
 
-export default function Edit({ auth, client }) {
+export default function Edit({ auth, account }) {
     const { data, setData, patch, processing, errors, reset } = useForm({
-        name: client.name,
-        balance: client.balance,
-        contactPerson: JSON.parse(client.contactPerson),
-        address: client.address,
+        name: account.name,
+        subNames: JSON.parse(account.subNames),
+        balance: account.balance,
+        type: account.type,
     });
 
     useEffect(() => {
@@ -20,26 +20,25 @@ export default function Edit({ auth, client }) {
         // };
     }, []);
 
-    const contactPersonHandler = (purpose, index = "") => {
+    const subNameHandler = (purpose, index = "") => {
         if (purpose === "add") {
+            const oneDigit = Math.floor(Math.random() * 10);
             const tempObj = {
+                id: oneDigit,
                 name: "",
-                designation: "",
-                email: "",
-                phone: "",
             };
 
-            setData("contactPerson", [...data.contactPerson, tempObj]);
+            setData("subNames", [...data.subNames, tempObj]);
         } else if (purpose === "remove") {
-            const updatedDetails = [...data.contactPerson];
+            const updatedDetails = [...data.subNames];
             updatedDetails.splice(index, 1);
-            setData("contactPerson", updatedDetails);
+            setData("subNames", updatedDetails);
         }
     };
 
     const submit = (e) => {
         e.preventDefault();
-        patch(route("client.update", { id: client.id }));
+        patch(route("account.update", { id: account.id }));
     };
 
     return (
@@ -47,16 +46,16 @@ export default function Edit({ auth, client }) {
             user={auth.user}
             header={
                 <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Client
+                    Account
                 </h2>
             }
         >
-            <Head title="Client" />
+            <Head title="Account" />
 
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <Link
-                        href={route("client.index")}
+                        href={route("account.index")}
                         className="bg-blue-500 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
                     >
                         Back
@@ -64,14 +63,14 @@ export default function Edit({ auth, client }) {
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
                             <h2 className="mb-5 font-semibold">
-                                Edit client #{client.id}
+                                Edit account #{account.id}
                             </h2>
                             <form onSubmit={submit}>
                                 <div className="flex space-x-4">
-                                    <div className="w-1/2">
+                                    <div className="w-1/3">
                                         <InputLabel
                                             htmlFor="name"
-                                            value="Company / Customer Name"
+                                            value="Account Name"
                                         />
                                         <TextInput
                                             id="name"
@@ -82,6 +81,7 @@ export default function Edit({ auth, client }) {
                                             autoComplete="name"
                                             isFocused={true}
                                             required
+                                            disabled
                                             onChange={(e) =>
                                                 setData("name", e.target.value)
                                             }
@@ -91,7 +91,30 @@ export default function Edit({ auth, client }) {
                                             className="mt-2"
                                         />
                                     </div>
-                                    <div className="w-1/2">
+                                    <div className="w-1/3">
+                                        <InputLabel
+                                            htmlFor="type"
+                                            value="Type"
+                                        />
+                                        <TextInput
+                                            id="type"
+                                            type="text"
+                                            name="type"
+                                            value={data.type}
+                                            className="mt-1 block w-full"
+                                            autoComplete="type"
+                                            required
+                                            disabled
+                                            onChange={(e) =>
+                                                setData("type", e.target.value)
+                                            }
+                                        />
+                                        <InputError
+                                            message={errors.type}
+                                            className="mt-2"
+                                        />
+                                    </div>
+                                    <div className="w-1/3">
                                         <InputLabel
                                             htmlFor="balance"
                                             value="Opening Balance"
@@ -104,6 +127,7 @@ export default function Edit({ auth, client }) {
                                             className="mt-1 block w-full"
                                             autoComplete="balance"
                                             required
+                                            disabled
                                             onChange={(e) =>
                                                 setData(
                                                     "balance",
@@ -118,12 +142,10 @@ export default function Edit({ auth, client }) {
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-start mt-4">
-                                    <h2>Contact person</h2>
+                                    <h2>Sub Category</h2>
                                     <div
                                         className="rounded-full bg-green-500 p-2 mx-2"
-                                        onClick={() =>
-                                            contactPersonHandler("add")
-                                        }
+                                        onClick={() => subNameHandler("add")}
                                     >
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
@@ -141,9 +163,9 @@ export default function Edit({ auth, client }) {
                                         </svg>
                                     </div>
                                 </div>
-                                {data.contactPerson.map((contact, index) => (
+                                {data.subNames.map((subName, index) => (
                                     <div className="flex space-x-4 mt-1">
-                                        <div className="w-1/4">
+                                        <div className="w-full">
                                             <InputLabel
                                                 htmlFor={`name_${index}`}
                                                 value="Name"
@@ -152,149 +174,28 @@ export default function Edit({ auth, client }) {
                                                 id={`name_${index}`}
                                                 type="text"
                                                 name={`name_${index}`}
-                                                value={contact.name}
+                                                value={subName.name}
                                                 className="mt-1 block w-full"
                                                 autoComplete={`name_${index}`}
                                                 onChange={(e) => {
-                                                    const newContactPerson = [
-                                                        ...data.contactPerson,
+                                                    const newSubName = [
+                                                        ...data.subNames,
                                                     ];
-                                                    newContactPerson[
-                                                        index
-                                                    ].name = e.target.value;
-                                                    setData((prevData) => ({
-                                                        ...prevData,
-                                                        contactPerson:
-                                                            newContactPerson,
-                                                    }));
-                                                }}
-                                            />
-                                            <InputError
-                                                message={
-                                                    errors &&
-                                                    errors.contactPerson &&
-                                                    errors.contactPerson[index]
-                                                        ? errors.contactPerson[
-                                                              index
-                                                          ].name
-                                                        : ""
-                                                }
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                        <div className="w-1/4">
-                                            <InputLabel
-                                                htmlFor={`designation_${index}`}
-                                                value="Designation"
-                                            />
-                                            <TextInput
-                                                id={`designation_${index}`}
-                                                type="text"
-                                                name={`designation_${index}`}
-                                                value={contact.designation}
-                                                className="mt-1 block w-full"
-                                                autoComplete={`designation_${index}`}
-                                                onChange={(e) => {
-                                                    const newContactPerson = [
-                                                        ...data.contactPerson,
-                                                    ];
-                                                    newContactPerson[
-                                                        index
-                                                    ].designation =
+                                                    newSubName[index].name =
                                                         e.target.value;
                                                     setData((prevData) => ({
                                                         ...prevData,
-                                                        contactPerson:
-                                                            newContactPerson,
+                                                        subNames: newSubName,
                                                     }));
                                                 }}
                                             />
                                             <InputError
                                                 message={
                                                     errors &&
-                                                    errors.contactPerson &&
-                                                    errors.contactPerson[index]
-                                                        ? errors.contactPerson[
-                                                              index
-                                                          ].designation
-                                                        : ""
-                                                }
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                        <div className="w-1/4">
-                                            <InputLabel
-                                                htmlFor={`email_${index}`}
-                                                value="Email"
-                                            />
-                                            <TextInput
-                                                id={`email_${index}`}
-                                                type="email"
-                                                name={`email_${index}`}
-                                                value={contact.email}
-                                                className="mt-1 block w-full"
-                                                autoComplete={`email_${index}`}
-                                                onChange={(e) => {
-                                                    const newContactPerson = [
-                                                        ...data.contactPerson,
-                                                    ];
-                                                    newContactPerson[
-                                                        index
-                                                    ].email = e.target.value;
-                                                    setData((prevData) => ({
-                                                        ...prevData,
-                                                        contactPerson:
-                                                            newContactPerson,
-                                                    }));
-                                                }}
-                                            />
-                                            <InputError
-                                                message={
-                                                    errors &&
-                                                    errors.contactPerson &&
-                                                    errors.contactPerson[index]
-                                                        ? errors.contactPerson[
-                                                              index
-                                                          ].email
-                                                        : ""
-                                                }
-                                                className="mt-2"
-                                            />
-                                        </div>
-                                        <div className="w-1/4">
-                                            <InputLabel
-                                                htmlFor={`phone_${index}`}
-                                                value="Phone"
-                                            />
-                                            <TextInput
-                                                id={`phone_${index}`}
-                                                type="tel"
-                                                name={`phone_${index}`}
-                                                value={contact.phone}
-                                                className="mt-1 block w-full"
-                                                autoComplete={`phone_${index}`}
-                                                onChange={(e) => {
-                                                    const newContactPerson = [
-                                                        ...data.contactPerson,
-                                                    ];
-                                                    newContactPerson[
-                                                        index
-                                                    ].phone = e.target.value;
-                                                    setData((prevData) => ({
-                                                        ...prevData,
-                                                        contactPerson:
-                                                            newContactPerson,
-                                                    }));
-                                                }}
-                                            />
-                                            <InputError
-                                                message={
-                                                    errors &&
-                                                    errors.contactPerson &&
-                                                    errors.contactPerson[index]
-                                                        ? errors.contactPerson[
-                                                              index
-                                                          ].phone
+                                                    errors.subNames &&
+                                                    errors.subNames[index]
+                                                        ? errors.subNames[index]
+                                                              .name
                                                         : ""
                                                 }
                                                 className="mt-2"
@@ -304,10 +205,7 @@ export default function Edit({ auth, client }) {
                                         <div
                                             className="rounded-full bg-red-500 p-2"
                                             onClick={() =>
-                                                contactPersonHandler(
-                                                    "remove",
-                                                    index
-                                                )
+                                                subNameHandler("remove", index)
                                             }
                                         >
                                             <svg
@@ -327,32 +225,6 @@ export default function Edit({ auth, client }) {
                                         </div>
                                     </div>
                                 ))}
-                                <div className="flex space-x-4 mt-4">
-                                    <div className="w-full">
-                                        <InputLabel
-                                            htmlFor="address"
-                                            value="Billing Address"
-                                        />
-                                        <TextInput
-                                            id="address"
-                                            type="text"
-                                            name="address"
-                                            value={data.address}
-                                            className="mt-1 block w-full"
-                                            autoComplete="address"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "address",
-                                                    e.target.value
-                                                )
-                                            }
-                                        />
-                                        <InputError
-                                            message={errors.address}
-                                            className="mt-2"
-                                        />
-                                    </div>
-                                </div>
                                 <div className="flex items-center justify-end mt-4">
                                     <PrimaryButton
                                         className="ms-4 bg-green-500"

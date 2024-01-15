@@ -5,6 +5,7 @@ use Inertia\Inertia;
 use App\Models\Account;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class AccountController extends Controller
 {
@@ -63,7 +64,15 @@ class AccountController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $account = Account::find($id);
+        if($id!=5){
+            abort(404, 'Account not found');
+        }
+        if (!$account) {
+            abort(404, 'Account not found');
+        }
+
+        return Inertia::Render('Account/Edit', ['account' => $account]);
     }
 
     /**
@@ -71,7 +80,26 @@ class AccountController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        // dd($request);
+        try {
+            $request->validate([
+                'subNames' => 'required'
+            ]);
+
+            $account = Account::find($id);
+
+            if (!$account) {
+                return response()->json(['error' => 'Account not found'], 404);
+            }
+
+            $account->subNames = json_encode($request->input('subNames'));
+            $account->save();
+
+            return redirect()->route('account.index')->with('success', 'Account updated successfully');
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            return redirect()->route('account.edit', ['id' => $id])->with('errors', $errors);
+        }
     }
 
     /**
