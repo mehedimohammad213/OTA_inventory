@@ -110,11 +110,11 @@ class AccountController extends Controller
     }
 
     public function statement(string $id){
-        $transactions = Transaction::where('account', $id)->with('service', 'service')->get();
+        $transactions = Transaction::where('account', $id)->with('service', 'service')->with('account', 'account')->get();
         if (!$transactions) {
             abort(404, 'Transactions not found');
         }
 
-        return Inertia::Render('Account/Statement', ['statements'=>$transactions]);
+        return Inertia::Render('Account/Statement', ['statements'=>$transactions, 'id'=>$id]);
     }
 }

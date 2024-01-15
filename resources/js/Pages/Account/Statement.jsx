@@ -6,7 +6,8 @@ import { useState } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 
-export default function Statement({ auth, statements }) {
+export default function Statement({ auth, statements, id }) {
+    console.log(statements);
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -39,6 +40,11 @@ export default function Statement({ auth, statements }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Service Type
                                                 </th>
+                                                {id === "5" && (
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Service Sub Type
+                                                    </th>
+                                                )}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Service Details
                                                 </th>
@@ -80,6 +86,27 @@ export default function Statement({ auth, statements }) {
                                                                   .service
                                                             : "N/A"}
                                                     </td>
+                                                    {id === "5" && (
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {statement.subType
+                                                                ? (
+                                                                      JSON.parse(
+                                                                          statement
+                                                                              .account
+                                                                              .subNames
+                                                                      ).find(
+                                                                          (
+                                                                              item
+                                                                          ) =>
+                                                                              item.id ===
+                                                                              parseInt(
+                                                                                  statement.subType
+                                                                              )
+                                                                      ) || {}
+                                                                  ).name
+                                                                : "N/A"}
+                                                        </td>
+                                                    )}
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {statement.service
                                                             ? statement.service
