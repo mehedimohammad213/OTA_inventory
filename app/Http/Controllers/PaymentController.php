@@ -86,6 +86,7 @@ class PaymentController extends Controller
                     $entryDetails['vendor']=null;
                     $entryDetails['account']=null;
                     $entryDetails['subType']=null;
+                    $entryDetails['refNo']=$detail['invoiceNo'];
 
                     $methodEntryDetails['debitAmount']=$detail['amount'];
                     $methodEntryDetails['creditAmount']=0.00;
@@ -94,6 +95,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['client']=null;
                     $methodEntryDetails['vendor']=null;
                     $methodEntryDetails['subType']=null;
+                    $methodEntryDetails['refNo']=$detail['invoiceNo'];
 
                     $transactions[] = $entryDetails;
                     $transactions[] = $methodEntryDetails;
@@ -116,6 +118,7 @@ class PaymentController extends Controller
                     $entryDetails['account']=null;
                     $entryDetails['client']=null;
                     $entryDetails['subType']=null;
+                    $entryDetails['refNo']=$detail['invoiceNo'];
 
                     $methodEntryDetails['debitAmount']=0.00;
                     $methodEntryDetails['creditAmount']=$detail['amount'];
@@ -124,6 +127,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['vendor']=null;
                     $methodEntryDetails['client']=null;
                     $methodEntryDetails['subType']=null;
+                    $methodEntryDetails['refNo']=$detail['invoiceNo'];
 
                     $transactions[] = $entryDetails;
                     $transactions[] = $methodEntryDetails;
@@ -146,6 +150,7 @@ class PaymentController extends Controller
                     $entryDetails['vendor']=null;
                     $entryDetails['client']=null;
                     $entryDetails['subType']=null;
+                    $entryDetails['refNo']=$detail['invoiceNo'];
 
                     $methodEntryDetails['debitAmount']=0.00;
                     $methodEntryDetails['creditAmount']=$detail['amount'];
@@ -154,6 +159,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['vendor']=null;
                     $methodEntryDetails['client']=null;
                     $methodEntryDetails['subType']=null;
+                    $methodEntryDetails['refNo']=$detail['invoiceNo'];
 
                     $transactions[] = $entryDetails;
                     $transactions[] = $methodEntryDetails;
@@ -176,6 +182,7 @@ class PaymentController extends Controller
                     $entryDetails['vendor']=null;
                     $entryDetails['client']=null;
                     $entryDetails['subType']=null;
+                    $entryDetails['refNo']=$detail['invoiceNo'];
 
                     $methodEntryDetails['debitAmount']=0.00;
                     $methodEntryDetails['creditAmount']=$detail['amount'];
@@ -184,6 +191,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['vendor']=null;
                     $methodEntryDetails['client']=null;
                     $methodEntryDetails['subType']=null;
+                    $methodEntryDetails['refNo']=$detail['invoiceNo'];
 
                     $transactions[] = $entryDetails;
                     $transactions[] = $methodEntryDetails;
@@ -206,6 +214,7 @@ class PaymentController extends Controller
                     $entryDetails['vendor']=null;
                     $entryDetails['client']=null;
                     $entryDetails['subType']=null;
+                    $entryDetails['refNo']=$detail['invoiceNo'];
 
                     $methodEntryDetails['debitAmount']=0.00;
                     $methodEntryDetails['creditAmount']=$detail['amount'];
@@ -214,6 +223,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['vendor']=null;
                     $methodEntryDetails['client']=null;
                     $methodEntryDetails['subType']=$detail['transactionSubCategory'];
+                    $methodEntryDetails['refNo']=$detail['invoiceNo'];
 
                     $transactions[] = $entryDetails;
                     $transactions[] = $methodEntryDetails;
@@ -222,7 +232,7 @@ class PaymentController extends Controller
             Transaction::insert($transactions);
             DB::commit();
 
-            return redirect()->route('client.index')->with('success', 'Transaction created successfully');
+            return redirect()->route('account.index')->with('success', 'Transaction created successfully');
         } catch (\Exception $e) {
             dd($e);
             DB::rollback();
