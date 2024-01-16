@@ -17,13 +17,13 @@ class ClientController extends Controller
     public function index()
     {
         // $clients = Client::with('transactions')->get();
-    
+
         // // Calculate totals for each client
         // $clientsData = $clients->map(function ($client) {
         //     $totalDebit = $client->transactions->sum('debitAmount');
         //     $totalCredit = $client->transactions->sum('creditAmount');
         //     $balance = $totalDebit - $totalCredit;
-    
+
         //     return [
         //         'id' => $client->id,
         //         'name' => $client->name,
@@ -40,7 +40,7 @@ class ClientController extends Controller
             ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
             ->get();
-    
+
         return Inertia::render('Client/Index', [
             'clients' => $clientsData,
         ]);
@@ -63,7 +63,7 @@ class ClientController extends Controller
             $request->validate([
                 'name' => 'required',
                 'balance' => 'required',
-                'address' => 'required',
+
             ]);
 
             $client = new Client();
@@ -111,7 +111,7 @@ class ClientController extends Controller
             $request->validate([
                 'name' => 'required',
                 'balance' => 'required',
-                'address' => 'required',
+               
             ]);
 
             $client = Client::find($id);

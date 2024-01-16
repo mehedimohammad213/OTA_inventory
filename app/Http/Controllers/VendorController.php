@@ -17,12 +17,12 @@ class VendorController extends Controller
     public function index()
     {
         $vendors = Vendor::with('transactions')->get();
-    
+
         // $vendorsData = $vendors->map(function ($vendor) {
         //     $totalDebit = $vendor->transactions->sum('debitAmount');
         //     $totalCredit = $vendor->transactions->sum('creditAmount');
         //     $balance = $totalDebit - $totalCredit;
-    
+
         //     return [
         //         'id' => $vendor->id,
         //         'name' => $vendor->name,
@@ -64,7 +64,7 @@ class VendorController extends Controller
                 'name' => 'required',
                 'balance' => 'required',
                 'category' => 'required',
-                'address' => 'required',
+
             ]);
 
             $vendor = new Vendor();
@@ -115,7 +115,7 @@ class VendorController extends Controller
                 'name' => 'required',
                 'balance' => 'required',
                 'category' => 'required',
-                'address' => 'required',
+                
             ]);
 
             $vendor = Vendor::find($id);

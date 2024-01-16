@@ -77,7 +77,7 @@ export default function Add({ auth }) {
                                     <div className="w-1/3">
                                         <InputLabel
                                             htmlFor="name"
-                                            value="Company Name"
+                                            value={<>Company Name<span className="text-red-400"> *</span></>}
                                         />
                                         <TextInput
                                             id="name"
@@ -100,7 +100,7 @@ export default function Add({ auth }) {
                                     <div className="w-1/3">
                                         <InputLabel
                                             htmlFor="balance"
-                                            value="Opening Balance"
+                                            value={<>Opening Balance<span className="text-red-400"> *</span></>}
                                         />
                                         <TextInput
                                             id="balance"
@@ -125,7 +125,7 @@ export default function Add({ auth }) {
                                     <div className="w-1/3">
                                         <InputLabel
                                             htmlFor="category"
-                                            value="Category"
+                                            value={<>Category<span className="text-red-400"> *</span></>}
                                         />
                                         <select
                                             id="category"
@@ -178,11 +178,12 @@ export default function Add({ auth }) {
                                         <div className="w-1/4">
                                             <InputLabel
                                                 htmlFor={`name_${index}`}
-                                                value="Name"
+                                                value={<>Name<span className="text-red-400"> *</span></>}
                                             />
                                             <TextInput
                                                 id={`name_${index}`}
                                                 type="text"
+                                                required
                                                 name={`name_${index}`}
                                                 value={contact.name}
                                                 className="mt-1 block w-full"
@@ -296,11 +297,12 @@ export default function Add({ auth }) {
                                         <div className="w-1/4">
                                             <InputLabel
                                                 htmlFor={`phone_${index}`}
-                                                value="Phone"
+                                                value={<>Phone<span className="text-red-400"> *</span></>}
                                             />
                                             <TextInput
                                                 id={`phone_${index}`}
                                                 type="tel"
+                                                required
                                                 name={`phone_${index}`}
                                                 value={contact.phone}
                                                 className="mt-1 block w-full"
