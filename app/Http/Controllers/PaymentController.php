@@ -209,20 +209,20 @@ class PaymentController extends Controller
 
                     $entryDetails['creditAmount']=0.00;
                     $entryDetails['debitAmount']=$detail['amount'];
-                    $entryDetails['balance']=$accountFromBalance;
-                    $entryDetails['account']=$accountFrom->id;
+                    $entryDetails['balance']=$expenseBalance;
+                    $entryDetails['account']=$expense->id;
                     $entryDetails['vendor']=null;
                     $entryDetails['client']=null;
-                    $entryDetails['subType']=null;
+                    $entryDetails['subType']=$detail['transactionSubCategory'];
                     $entryDetails['refNo']=$detail['invoiceNo'];
 
                     $methodEntryDetails['debitAmount']=0.00;
                     $methodEntryDetails['creditAmount']=$detail['amount'];
-                    $methodEntryDetails['balance']=$expenseBalance;
-                    $methodEntryDetails['account']=$expense->id;
+                    $methodEntryDetails['balance']=$accountFromBalance;
+                    $methodEntryDetails['account']=$accountFrom->id;
                     $methodEntryDetails['vendor']=null;
                     $methodEntryDetails['client']=null;
-                    $methodEntryDetails['subType']=$detail['transactionSubCategory'];
+                    $methodEntryDetails['subType']=null;
                     $methodEntryDetails['refNo']=$detail['invoiceNo'];
 
                     $transactions[] = $entryDetails;
