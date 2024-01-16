@@ -55,7 +55,8 @@ export default function Authenticated({ user, header, children }) {
                                 </NavLink>
                             </div>
 
-                            {user.role === "ACCOUNTANT" && (
+                            {(user.role === "ACCOUNTANT" ||
+                                user.role === "ADMIN") && (
                                 <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                     <NavLink
                                         href={route("account.index")}
@@ -81,7 +82,8 @@ export default function Authenticated({ user, header, children }) {
                                 </NavLink>
                             </div>
 
-                            {user.role === "ACCOUNTANT" && (
+                            {(user.role === "ACCOUNTANT" ||
+                                user.role === "ADMIN") && (
                                 <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                     <NavLink
                                         href={route("payment.index")}

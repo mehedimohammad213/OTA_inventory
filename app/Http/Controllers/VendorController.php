@@ -16,8 +16,6 @@ class VendorController extends Controller
      */
     public function index()
     {
-        $vendors = Vendor::with('transactions')->get();
-
         // $vendorsData = $vendors->map(function ($vendor) {
         //     $totalDebit = $vendor->transactions->sum('debitAmount');
         //     $totalCredit = $vendor->transactions->sum('creditAmount');
