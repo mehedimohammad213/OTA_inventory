@@ -43,17 +43,20 @@ export default function Authenticated({ user, header, children }) {
                                 </NavLink>
                             </div>
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route("vendor.index")}
-                                    active={
-                                        route().current("vendor") ||
-                                        route().current("vendor.*")
-                                    }
-                                >
-                                    Vendor
-                                </NavLink>
-                            </div>
+                            {(user.role === "ACCOUNTANT" ||
+                                user.role === "ADMIN") && (
+                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                    <NavLink
+                                        href={route("vendor.index")}
+                                        active={
+                                            route().current("vendor") ||
+                                            route().current("vendor.*")
+                                        }
+                                    >
+                                        Vendor
+                                    </NavLink>
+                                </div>
+                            )}
 
                             {(user.role === "ACCOUNTANT" ||
                                 user.role === "ADMIN") && (

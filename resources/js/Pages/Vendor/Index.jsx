@@ -147,32 +147,27 @@ export default function Index({ auth, vendors }) {
                                                         >
                                                             Statement
                                                         </Link>
-                                                        {auth.user.role ===
-                                                            "ADMIN" && (
-                                                            <Link
-                                                                href={route(
-                                                                    "vendor.edit",
-                                                                    {
-                                                                        id: vendor.id,
-                                                                    }
-                                                                )}
-                                                                className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                            >
-                                                                Edit
-                                                            </Link>
-                                                        )}
-                                                        {auth.user.role ===
-                                                            "ADMIN" && (
-                                                            <DangerButton
-                                                                onClick={() =>
-                                                                    confirmVendorDeletion(
-                                                                        vendor.id
-                                                                    )
+                                                        <Link
+                                                            href={route(
+                                                                "vendor.edit",
+                                                                {
+                                                                    id: vendor.id,
                                                                 }
-                                                            >
-                                                                Delete
-                                                            </DangerButton>
-                                                        )}
+                                                            )}
+                                                            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                        >
+                                                            Edit
+                                                        </Link>
+
+                                                        <DangerButton
+                                                            onClick={() =>
+                                                                confirmVendorDeletion(
+                                                                    vendor.id
+                                                                )
+                                                            }
+                                                        >
+                                                            Delete
+                                                        </DangerButton>
                                                     </td>
                                                 </tr>
                                             ))}

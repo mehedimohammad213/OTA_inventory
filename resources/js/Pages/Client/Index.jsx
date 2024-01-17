@@ -141,32 +141,27 @@ export default function Index({ auth, clients }) {
                                                         >
                                                             Statement
                                                         </Link>
-                                                        {auth.user.role ===
-                                                            "ADMIN" && (
-                                                            <Link
-                                                                href={route(
-                                                                    "client.edit",
-                                                                    {
-                                                                        id: client.id,
-                                                                    }
-                                                                )}
-                                                                className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                            >
-                                                                Edit
-                                                            </Link>
-                                                        )}
-                                                        {auth.user.role ===
-                                                            "ADMIN" && (
-                                                            <DangerButton
-                                                                onClick={() =>
-                                                                    confirmUserDeletion(
-                                                                        client.id
-                                                                    )
+                                                        <Link
+                                                            href={route(
+                                                                "client.edit",
+                                                                {
+                                                                    id: client.id,
                                                                 }
-                                                            >
-                                                                Delete
-                                                            </DangerButton>
-                                                        )}
+                                                            )}
+                                                            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                        >
+                                                            Edit
+                                                        </Link>
+
+                                                        <DangerButton
+                                                            onClick={() =>
+                                                                confirmUserDeletion(
+                                                                    client.id
+                                                                )
+                                                            }
+                                                        >
+                                                            Delete
+                                                        </DangerButton>
                                                     </td>
                                                 </tr>
                                             ))}

@@ -71,7 +71,15 @@ export default function Edit({ auth, client }) {
                                     <div className="w-1/2">
                                         <InputLabel
                                             htmlFor="name"
-                                            value={<>Company / Customer Name<span className="text-red-400"> *</span></>}
+                                            value={
+                                                <>
+                                                    Company / Customer Name
+                                                    <span className="text-red-400">
+                                                        {" "}
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
                                         />
                                         <TextInput
                                             id="name"
@@ -94,7 +102,15 @@ export default function Edit({ auth, client }) {
                                     <div className="w-1/2">
                                         <InputLabel
                                             htmlFor="balance"
-                                            value={<>Opening Balance<span className="text-red-400"> *</span></>}
+                                            value={
+                                                <>
+                                                    Opening Balance
+                                                    <span className="text-red-400">
+                                                        {" "}
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
                                         />
                                         <TextInput
                                             id="balance"
@@ -104,6 +120,11 @@ export default function Edit({ auth, client }) {
                                             className="mt-1 block w-full"
                                             autoComplete="balance"
                                             required
+                                            disabled={
+                                                auth.user.role === "USER"
+                                                    ? true
+                                                    : false
+                                            }
                                             onChange={(e) =>
                                                 setData(
                                                     "balance",
@@ -146,7 +167,15 @@ export default function Edit({ auth, client }) {
                                         <div className="w-1/4">
                                             <InputLabel
                                                 htmlFor={`name_${index}`}
-                                                value={<>Name<span className="text-red-400"> *</span></>}
+                                                value={
+                                                    <>
+                                                        Name
+                                                        <span className="text-red-400">
+                                                            {" "}
+                                                            *
+                                                        </span>
+                                                    </>
+                                                }
                                             />
                                             <TextInput
                                                 id={`name_${index}`}
@@ -265,7 +294,15 @@ export default function Edit({ auth, client }) {
                                         <div className="w-1/4">
                                             <InputLabel
                                                 htmlFor={`phone_${index}`}
-                                                value={<>Phone<span className="text-red-400"> *</span></>}
+                                                value={
+                                                    <>
+                                                        Phone
+                                                        <span className="text-red-400">
+                                                            {" "}
+                                                            *
+                                                        </span>
+                                                    </>
+                                                }
                                             />
                                             <TextInput
                                                 id={`phone_${index}`}
