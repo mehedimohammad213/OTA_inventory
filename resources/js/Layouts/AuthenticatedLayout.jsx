@@ -78,7 +78,7 @@ export default function Authenticated({ user, header, children }) {
                                         route().current("service.*")
                                     }
                                 >
-                                    Service
+                                    Service Request
                                 </NavLink>
                             </div>
 

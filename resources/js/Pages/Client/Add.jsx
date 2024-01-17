@@ -190,7 +190,7 @@ export default function Add({ auth }) {
                                         <div className="w-1/4">
                                             <InputLabel
                                                 htmlFor={`designation_${index}`}
-                                                value="Designation"
+                                                value="Profession"
                                             />
                                             <TextInput
                                                 id={`designation_${index}`}

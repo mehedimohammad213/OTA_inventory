@@ -345,7 +345,7 @@ export default function Index({ auth, services }) {
                                                                             )}?type=show`}
                                                                             className="text-blue-500"
                                                                         >
-                                                                            View
+                                                                            View Details
                                                                         </Dropdown.Link>
                                                                         {service.status ===
                                                                             "PENDING" && (

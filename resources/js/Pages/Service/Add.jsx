@@ -155,7 +155,7 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                     No
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Issue Date
+                                                    Receive Date
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Client
