@@ -669,6 +669,16 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                             className="mt-1 block w-100"
                                                             autoComplete={`cost_${index}`}
                                                             required
+                                                            disabled={
+                                                                auth.user
+                                                                    .role ===
+                                                                    "USER" ||
+                                                                auth.user
+                                                                    .role ===
+                                                                    "ACCOUNTANT"
+                                                                    ? true
+                                                                    : false
+                                                            }
                                                             onChange={(e) => {
                                                                 const cost =
                                                                     parseFloat(
@@ -683,13 +693,11 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                         ].sale
                                                                     ) || 0;
 
-                                                                // Create a copy of the details array to avoid mutating the state directly
                                                                 const updatedDetails =
                                                                     [
                                                                         ...data.details,
                                                                     ];
 
-                                                                // Update the details for the specific index
                                                                 updatedDetails[
                                                                     index
                                                                 ] = {
@@ -700,10 +708,9 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                     sale,
                                                                     profit:
                                                                         sale -
-                                                                        cost, // Calculate the profit
+                                                                        cost,
                                                                 };
 
-                                                                // Update the state with the modified details array
                                                                 setData(
                                                                     "details",
                                                                     updatedDetails
@@ -735,6 +742,16 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                             className="mt-1 block w-100"
                                                             autoComplete={`sale_${index}`}
                                                             required
+                                                            disabled={
+                                                                auth.user
+                                                                    .role ===
+                                                                    "USER" ||
+                                                                auth.user
+                                                                    .role ===
+                                                                    "ACCOUNTANT"
+                                                                    ? true
+                                                                    : false
+                                                            }
                                                             onChange={(e) => {
                                                                 const sale =
                                                                     parseFloat(
@@ -749,13 +766,11 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                         ].cost
                                                                     ) || 0;
 
-                                                                // Create a copy of the details array to avoid mutating the state directly
                                                                 const updatedDetails =
                                                                     [
                                                                         ...data.details,
                                                                     ];
 
-                                                                // Update the details for the specific index
                                                                 updatedDetails[
                                                                     index
                                                                 ] = {
@@ -766,10 +781,9 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                     sale,
                                                                     profit:
                                                                         sale -
-                                                                        cost, // Calculate the profit
+                                                                        cost,
                                                                 };
 
-                                                                // Update the state with the modified details array
                                                                 setData(
                                                                     "details",
                                                                     updatedDetails
@@ -801,7 +815,16 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                             className="mt-1 block w-100"
                                                             autoComplete={`profit_${index}`}
                                                             required
-                                                            disabled
+                                                            disabled={
+                                                                auth.user
+                                                                    .role ===
+                                                                    "USER" ||
+                                                                auth.user
+                                                                    .role ===
+                                                                    "ACCOUNTANT"
+                                                                    ? true
+                                                                    : false
+                                                            }
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [
