@@ -31,9 +31,9 @@ class VendorController extends Controller
         //     ];
         // });
 
-        $vendorsData = Vendor::select('vendors.id', 'vendors.name as name')
+        $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category')
         ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
-        ->groupBy('vendors.id', 'vendors.name')
+        ->groupBy('vendors.id', 'vendors.name', 'vendors.category')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
         ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
