@@ -191,14 +191,17 @@ export default function Index({ auth, services }) {
                                 required
                             />
                         </div>
-                        <Link
-                            href={route("service.create")}
-                            className="bg-blue-500 ml-4 text-xs font-bold text-white uppercase px-2 h-10 w-32 rounded-md flex items-center justify-center mb-5"
-                        >
-                            Issue
-                        </Link>
+                        {(auth.user.role === "USER" ||
+                            auth.user.role === "ADMIN") && (
+                            <Link
+                                href={route("service.create")}
+                                className="bg-blue-500 ml-4 text-xs font-bold text-white uppercase px-2 h-10 w-32 rounded-md flex items-center justify-center"
+                            >
+                                Issue
+                            </Link>
+                        )}
                     </div>
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-5">
                         <div className="p-6 text-gray-900">
                             {filteredServices.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
@@ -345,64 +348,86 @@ export default function Index({ auth, services }) {
                                                                             )}?type=show`}
                                                                             className="text-blue-500"
                                                                         >
-                                                                            View Details
+                                                                            View
+                                                                            Details
                                                                         </Dropdown.Link>
                                                                         {service.status ===
-                                                                            "PENDING" && (
-                                                                            <Dropdown.Link
-                                                                                href={`${route(
-                                                                                    "service.edit",
-                                                                                    {
-                                                                                        id: service.id,
-                                                                                    }
-                                                                                )}?type=edit`}
-                                                                                as="button"
-                                                                                className="text-yellow-500"
-                                                                            >
-                                                                                Edit
-                                                                            </Dropdown.Link>
-                                                                        )}
-                                                                        {auth
-                                                                            .user
-                                                                            .role ===
-                                                                            "ACCOUNTANT" &&
-                                                                            service.status ===
-                                                                                "PENDING" && (
-                                                                                <>
-                                                                                    <Dropdown.Link
-                                                                                        onClick={(
-                                                                                            event
-                                                                                        ) =>
-                                                                                            confirmServiceApproval(
-                                                                                                event,
-                                                                                                service.id
-                                                                                            )
+                                                                            "PENDING" &&
+                                                                            (auth
+                                                                                .user
+                                                                                .role ===
+                                                                                "USER" ||
+                                                                                auth
+                                                                                    .user
+                                                                                    .role ===
+                                                                                    "ADMIN") && (
+                                                                                <Dropdown.Link
+                                                                                    href={`${route(
+                                                                                        "service.edit",
+                                                                                        {
+                                                                                            id: service.id,
                                                                                         }
-                                                                                        className="text-green-500"
-                                                                                    >
-                                                                                        Approve
-                                                                                    </Dropdown.Link>
-                                                                                    <Dropdown.Link
-                                                                                        onClick={(
-                                                                                            event
-                                                                                        ) =>
-                                                                                            confirmServiceRejection(
-                                                                                                event,
-                                                                                                service.id
-                                                                                            )
-                                                                                        }
-                                                                                        className="text-red-500"
-                                                                                    >
-                                                                                        Reject
-                                                                                    </Dropdown.Link>
-                                                                                </>
+                                                                                    )}?type=edit`}
+                                                                                    as="button"
+                                                                                    className="text-yellow-500"
+                                                                                >
+                                                                                    Edit
+                                                                                </Dropdown.Link>
                                                                             )}
-                                                                        {auth
-                                                                            .user
-                                                                            .role ===
-                                                                            "USER" &&
-                                                                            service.status ===
-                                                                                "PENDING" && (
+                                                                        {service.status ===
+                                                                            "PENDING" &&
+                                                                            (auth
+                                                                                .user
+                                                                                .role ===
+                                                                                "ACCOUNTANT" ||
+                                                                                auth
+                                                                                    .user
+                                                                                    .role ===
+                                                                                    "ADMIN") && (
+                                                                                <Dropdown.Link
+                                                                                    onClick={(
+                                                                                        event
+                                                                                    ) =>
+                                                                                        confirmServiceApproval(
+                                                                                            event,
+                                                                                            service.id
+                                                                                        )
+                                                                                    }
+                                                                                    className="text-green-500"
+                                                                                >
+                                                                                    Approve
+                                                                                </Dropdown.Link>
+                                                                            )}
+                                                                        {service.status ===
+                                                                            "PENDING" &&
+                                                                            auth
+                                                                                .user
+                                                                                .role ===
+                                                                                "ADMIN" && (
+                                                                                <Dropdown.Link
+                                                                                    onClick={(
+                                                                                        event
+                                                                                    ) =>
+                                                                                        confirmServiceRejection(
+                                                                                            event,
+                                                                                            service.id
+                                                                                        )
+                                                                                    }
+                                                                                    className="text-red-400"
+                                                                                >
+                                                                                    Reject
+                                                                                </Dropdown.Link>
+                                                                            )}
+                                                                        {service.status ===
+                                                                            "PENDING" &&
+                                                                            (auth
+                                                                                .user
+                                                                                .role ===
+                                                                                "USER" ||
+                                                                                auth
+                                                                                    .user
+                                                                                    .role ===
+                                                                                    "ADMIN") && (
                                                                                 <Dropdown.Link
                                                                                     onClick={(
                                                                                         event

@@ -1267,7 +1267,9 @@ export default function Edit({
                                 )}
                             </form>
                             {type === "show" &&
-                                service.status === "PENDING" && (
+                                service.status === "PENDING" &&
+                                (auth.user.role === "USER" ||
+                                    auth.user.role === "ADMIN") && (
                                     <Link
                                         href={`${route("service.edit", {
                                             id: service.id,
