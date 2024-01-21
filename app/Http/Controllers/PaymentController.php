@@ -253,7 +253,7 @@ class PaymentController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        return Inertia::render('Payment/Edit');
     }
 
     /**
