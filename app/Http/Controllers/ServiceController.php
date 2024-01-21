@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Client;
 use App\Models\Service;
+use App\Models\VisaPrice;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
@@ -39,22 +40,23 @@ class ServiceController extends Controller
     {
         $clients=Client::all();
         $vendors=Vendor::all();
-        $countryNames = [];
-        try {
-            $response = Http::get('https://navigatortourism.com:3000/visa/document');
-            if ($response->successful()) {
-                $data = $response->json();
-                $countryList=$data['body'];
-                $countryNames = collect($countryList)->unique('country_name')->map(function ($entry) {
-                    return ['countryName' => $entry['country_name']];
-                })->values()->toArray();
-            } else {
-                $countryNames=[];
-            }
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
-        return Inertia::render('Service/Add', ['clients'=>$clients, 'vendors'=> $vendors, 'countryList'=>$countryNames]);
+        $visa_prices=VisaPrice::all();
+        // $countryNames = [];
+        // try {
+        //     $response = Http::get('https://navigatortourism.com:3000/visa/document');
+        //     if ($response->successful()) {
+        //         $data = $response->json();
+        //         $countryList=$data['body'];
+        //         $countryNames = collect($countryList)->unique('country_name')->map(function ($entry) {
+        //             return ['countryName' => $entry['country_name']];
+        //         })->values()->toArray();
+        //     } else {
+        //         $countryNames=[];
+        //     }
+        // } catch (\Exception $e) {
+        //     return response()->json(['error' => $e->getMessage()], 500);
+        // }
+        return Inertia::render('Service/Add', ['clients'=>$clients, 'vendors'=> $vendors, 'visa_prices'=>$visa_prices]);
     }
 
     /**
@@ -79,6 +81,11 @@ class ServiceController extends Controller
             ];
     
             $details = $request->input('details');
+
+            foreach($details as &$detail){
+                unset($detail['country_list']);
+                unset($detail['visa_type_list']);
+            }
     
             $services = [];
             foreach ($details as $detail) {
@@ -115,26 +122,27 @@ class ServiceController extends Controller
         else{
             $clients=Client::all();
             $vendors=Vendor::all();
-            $countryNames = [];
-            try {
-                $response = Http::get('https://navigatortourism.com:3000/visa/document');
-                if ($response->successful()) {
-                    $data = $response->json();
-                    $countryList=$data['body'];
-                    $countryNames = collect($countryList)->unique('country_name')->map(function ($entry) {
-                        return ['countryName' => $entry['country_name']];
-                    })->values()->toArray();
-                } else {
-                    $countryNames=[];
-                }
-            } catch (\Exception $e) {
-                return response()->json(['error' => $e->getMessage()], 500);
-            }
+            $visa_prices=VisaPrice::all();
+            // $countryNames = [];
+            // try {
+            //     $response = Http::get('https://navigatortourism.com:3000/visa/document');
+            //     if ($response->successful()) {
+            //         $data = $response->json();
+            //         $countryList=$data['body'];
+            //         $countryNames = collect($countryList)->unique('country_name')->map(function ($entry) {
+            //             return ['countryName' => $entry['country_name']];
+            //         })->values()->toArray();
+            //     } else {
+            //         $countryNames=[];
+            //     }
+            // } catch (\Exception $e) {
+            //     return response()->json(['error' => $e->getMessage()], 500);
+            // }
             $service = Service::find($id);
             if (!$service) {
                 abort(404, 'Service not found');
             }
-            return Inertia::render('Service/Edit', ['service'=> $service, 'clients'=>$clients, 'vendors'=> $vendors, 'countryList'=>$countryNames, 'type'=>$type]);
+            return Inertia::render('Service/Edit', ['service'=> $service, 'clients'=>$clients, 'vendors'=> $vendors, 'type'=>$type, 'visa_prices'=>$visa_prices]);
         }
     }
 

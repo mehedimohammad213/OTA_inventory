@@ -20,4 +20,8 @@ class Vendor extends Model
     public function transactions(){
         return $this->hasMany(Transaction::class, 'vendor', 'id');
     }
+
+    public function visa_prices(){
+        return $this->hasMany(VisaPrice::class, 'vendor', 'id');
+    }
 }

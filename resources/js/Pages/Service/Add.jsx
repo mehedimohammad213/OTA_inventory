@@ -6,7 +6,13 @@ import InputError from "@/Components/InputError.jsx";
 import PrimaryButton from "@/Components/PrimaryButton.jsx";
 import { useEffect, useState } from "react";
 
-export default function Add({ auth, clients, vendors, countryList }) {
+export default function Add({
+    auth,
+    clients,
+    vendors,
+    // countryList,
+    visa_prices,
+}) {
     const { data, setData, post, processing, errors, reset } = useForm({
         service: "",
         details: [
@@ -24,10 +30,64 @@ export default function Add({ auth, clients, vendors, countryList }) {
                 client: "",
                 issueDate: "",
                 visaType: "",
+                country_list: [],
+                visa_type_list: [],
             },
         ],
     });
     const [filteredVendors, setFilteredVendors] = useState([]);
+
+    const generateCountry = (index) => {
+        const updatedDetails = [...data.details];
+        const countries = visa_prices.filter(
+            (item) => item.vendor === parseInt(data.details[index].vendor)
+        );
+
+        const uniqueObjects = [
+            ...countries
+                .reduce((map, obj) => map.set(obj.country, obj), new Map())
+                .values(),
+        ];
+
+        updatedDetails[index].country_list = uniqueObjects;
+        // updatedDetails[index].visaCountry = "";
+        // updatedDetails[index].visaType = "";
+        setData("details", updatedDetails);
+        generateVisaType(index);
+    };
+
+    const generateVisaType = (index) => {
+        const updatedDetails = [...data.details];
+        const visa_types = visa_prices.filter(
+            (item) =>
+                item.vendor === parseInt(data.details[index].vendor) &&
+                item.country === data.details[index].visaCountry
+        );
+        updatedDetails[index].visa_type_list = visa_types;
+        // updatedDetails[index].visaType = "";
+        setData("details", updatedDetails);
+        calculate_pricing(index);
+    };
+
+    const calculate_pricing = (index) => {
+        const updatedDetails = [...data.details];
+        const pricing = visa_prices.filter(
+            (item) =>
+                item.vendor === parseInt(data.details[index].vendor) &&
+                item.country === data.details[index].visaCountry &&
+                item.type === data.details[index].visaType
+        );
+        if (pricing.length === 0) {
+            updatedDetails[index].cost = 0;
+            updatedDetails[index].sale = 0;
+            updatedDetails[index].profit = 0;
+        } else {
+            updatedDetails[index].cost = pricing[0].cost;
+            updatedDetails[index].sale = pricing[0].sale;
+            updatedDetails[index].profit = pricing[0].sale - pricing[0].cost;
+        }
+        setData("details", updatedDetails);
+    };
 
     const submit = async (e) => {
         e.preventDefault();
@@ -50,6 +110,8 @@ export default function Add({ auth, clients, vendors, countryList }) {
                 client: "",
                 issueDate: "",
                 visaType: "",
+                country_list: [],
+                visa_type_list: [],
             };
 
             setData("details", [...data.details, tempObj]);
@@ -164,12 +226,6 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                     Pax Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Visa Country
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Visa Type
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
                                                     Passport Type
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
@@ -180,6 +236,12 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Vendor
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Visa Country
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Visa Type
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Cost
@@ -350,120 +412,6 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <select
-                                                            id={`visaCountry_${index}`}
-                                                            name="visaCountry"
-                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                                            value={
-                                                                item.visaCountry
-                                                            }
-                                                            required
-                                                            onChange={(e) => {
-                                                                const updatedDetails =
-                                                                    [
-                                                                        ...data.details,
-                                                                    ];
-                                                                updatedDetails[
-                                                                    index
-                                                                ].visaCountry =
-                                                                    e.target.value;
-                                                                setData(
-                                                                    "details",
-                                                                    updatedDetails
-                                                                );
-                                                            }}
-                                                        >
-                                                            <option value="">
-                                                                Select
-                                                            </option>
-                                                            {countryList.map(
-                                                                (
-                                                                    country,
-                                                                    index
-                                                                ) => (
-                                                                    <option
-                                                                        key={
-                                                                            index
-                                                                        }
-                                                                        value={
-                                                                            country.countryName
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            country.countryName
-                                                                        }
-                                                                    </option>
-                                                                )
-                                                            )}
-                                                        </select>
-                                                        <InputError
-                                                            message={
-                                                                errors &&
-                                                                errors.details &&
-                                                                errors.details[
-                                                                    index
-                                                                ]
-                                                                    ? errors
-                                                                          .details[
-                                                                          index
-                                                                      ]
-                                                                          .visaCountry
-                                                                    : ""
-                                                            }
-                                                            className="mt-2"
-                                                        />
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        <select
-                                                            id={`visaType_${index}`}
-                                                            name="visaType"
-                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                                            value={
-                                                                item.visaType
-                                                            }
-                                                            required
-                                                            onChange={(e) => {
-                                                                const updatedDetails =
-                                                                    [
-                                                                        ...data.details,
-                                                                    ];
-                                                                updatedDetails[
-                                                                    index
-                                                                ].visaType =
-                                                                    e.target.value;
-                                                                setData(
-                                                                    "details",
-                                                                    updatedDetails
-                                                                );
-                                                            }}
-                                                        >
-                                                            <option value="">
-                                                                Select
-                                                            </option>
-                                                            <option value="Tourist">
-                                                                Tourist
-                                                            </option>
-                                                            <option value="Business">
-                                                                Business
-                                                            </option>
-                                                        </select>
-                                                        <InputError
-                                                            message={
-                                                                errors &&
-                                                                errors.details &&
-                                                                errors.details[
-                                                                    index
-                                                                ]
-                                                                    ? errors
-                                                                          .details[
-                                                                          index
-                                                                      ].visaType
-                                                                    : ""
-                                                            }
-                                                            className="mt-2"
-                                                        />
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        <select
                                                             id={`passportType_${index}`}
                                                             name="passportType"
                                                             className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
@@ -622,6 +570,9 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                     "details",
                                                                     updatedDetails
                                                                 );
+                                                                generateCountry(
+                                                                    index
+                                                                );
                                                             }}
                                                         >
                                                             <option value="">
@@ -655,6 +606,139 @@ export default function Add({ auth, clients, vendors, countryList }) {
                                                                           .details[
                                                                           index
                                                                       ].vendor
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <select
+                                                            id={`visaCountry_${index}`}
+                                                            name="visaCountry"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={
+                                                                item.visaCountry
+                                                            }
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].visaCountry =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                                generateVisaType(
+                                                                    index
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">
+                                                                Select
+                                                            </option>
+                                                            {item.country_list.map(
+                                                                (
+                                                                    country,
+                                                                    index
+                                                                ) => (
+                                                                    <option
+                                                                        key={
+                                                                            index
+                                                                        }
+                                                                        value={
+                                                                            country.country
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            country.country
+                                                                        }
+                                                                    </option>
+                                                                )
+                                                            )}
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .visaCountry
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <select
+                                                            id={`visaType_${index}`}
+                                                            name="visaType"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={
+                                                                item.visaType
+                                                            }
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].visaType =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                                calculate_pricing(
+                                                                    index
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">
+                                                                Select
+                                                            </option>
+                                                            {item.visa_type_list.map(
+                                                                (
+                                                                    item,
+                                                                    index
+                                                                ) => (
+                                                                    <option
+                                                                        key={
+                                                                            index
+                                                                        }
+                                                                        value={
+                                                                            item.type
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            item.type
+                                                                        }
+                                                                    </option>
+                                                                )
+                                                            )}
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].visaType
                                                                     : ""
                                                             }
                                                             className="mt-2"
