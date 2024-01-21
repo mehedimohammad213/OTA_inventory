@@ -28,6 +28,8 @@ export default function Index({ auth, clients, vendors, accounts }) {
         ],
     });
 
+    const [balance, setBalance] = useState(0.0);
+
     const submit = async (e) => {
         e.preventDefault();
         post(route("payment.store"));
@@ -82,6 +84,17 @@ export default function Index({ auth, clients, vendors, accounts }) {
         }
     };
 
+    useEffect(() => {
+        const balance = accounts.filter(
+            (account) => account.id === parseInt(data.mode)
+        );
+        if (balance.length !== 0) {
+            setBalance(balance[0].balance);
+        } else {
+            setBalance(0.0);
+        }
+    }, [data.mode]);
+
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -100,7 +113,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                             <h2 className="mb-5">Create transaction</h2>
                             <form onSubmit={submit}>
                                 <div className="flex space-x-4">
-                                    <div className="w-full">
+                                    <div className="w-10/12">
                                         <InputLabel
                                             htmlFor="mode"
                                             value="Mode"
@@ -111,9 +124,9 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                             className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                             value={data.mode}
                                             required
-                                            onChange={(e) =>
-                                                setData("mode", e.target.value)
-                                            }
+                                            onChange={(e) => {
+                                                setData("mode", e.target.value);
+                                            }}
                                         >
                                             <option value="">Select</option>
                                             {accounts.map(
@@ -133,6 +146,15 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                             message={errors.mode}
                                             className="mt-2"
                                         />
+                                    </div>
+                                    <div>
+                                        <InputLabel
+                                            htmlFor="mode"
+                                            value="&nbsp;"
+                                        />
+                                        <p className="mt-3">
+                                            <b>{balance} BDT</b>
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-end mt-5">
