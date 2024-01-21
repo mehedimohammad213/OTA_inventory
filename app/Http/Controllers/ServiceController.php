@@ -40,7 +40,7 @@ class ServiceController extends Controller
     {
         $clients=Client::all();
         $vendors=Vendor::all();
-        $visa_prices=VisaPrice::all();
+        $visa_prices=VisaPrice::where('status',1)->get();
         // $countryNames = [];
         // try {
         //     $response = Http::get('https://navigatortourism.com:3000/visa/document');
@@ -122,7 +122,7 @@ class ServiceController extends Controller
         else{
             $clients=Client::all();
             $vendors=Vendor::all();
-            $visa_prices=VisaPrice::all();
+            $visa_prices=VisaPrice::where('status',1)->get();
             // $countryNames = [];
             // try {
             //     $response = Http::get('https://navigatortourism.com:3000/visa/document');
