@@ -97,15 +97,19 @@ export default function Index({ auth, clients }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Client / Company Name
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Debit (BDT)
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Credit (BDT)
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Balance (BDT)
-                                                </th>
+                                                {auth.user.role !== "USER" && (
+                                                    <>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Debit (BDT)
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Credit (BDT)
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Balance (BDT)
+                                                        </th>
+                                                    </>
+                                                )}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Actions
                                                 </th>
@@ -120,27 +124,35 @@ export default function Index({ auth, clients }) {
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {client.name}
                                                     </td>
+                                                    {auth.user.role !==
+                                                        "USER" && (
+                                                        <>
+                                                            <td className="py-2 px-4 border-b text-center">
+                                                                {client.debit}
+                                                            </td>
+                                                            <td className="py-2 px-4 border-b text-center">
+                                                                {client.credit}
+                                                            </td>
+                                                            <td className="py-2 px-4 border-b text-center">
+                                                                {client.balance}
+                                                            </td>
+                                                        </>
+                                                    )}
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {client.debit}
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {client.credit}
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {client.balance}
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        <Link
-                                                            href={route(
-                                                                "client.statement",
-                                                                {
-                                                                    id: client.id,
-                                                                }
-                                                            )}
-                                                            className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                        >
-                                                            Statement
-                                                        </Link>
+                                                        {auth.user.role !==
+                                                            "USER" && (
+                                                            <Link
+                                                                href={route(
+                                                                    "client.statement",
+                                                                    {
+                                                                        id: client.id,
+                                                                    }
+                                                                )}
+                                                                className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                            >
+                                                                Statement
+                                                            </Link>
+                                                        )}
                                                         <Link
                                                             href={route(
                                                                 "client.edit",
@@ -152,16 +164,18 @@ export default function Index({ auth, clients }) {
                                                         >
                                                             Edit
                                                         </Link>
-
-                                                        <DangerButton
-                                                            onClick={() =>
-                                                                confirmUserDeletion(
-                                                                    client.id
-                                                                )
-                                                            }
-                                                        >
-                                                            Delete
-                                                        </DangerButton>
+                                                        {auth.user.role !==
+                                                            "USER" && (
+                                                            <DangerButton
+                                                                onClick={() =>
+                                                                    confirmUserDeletion(
+                                                                        client.id
+                                                                    )
+                                                                }
+                                                            >
+                                                                Delete
+                                                            </DangerButton>
+                                                        )}
                                                     </td>
                                                 </tr>
                                             ))}

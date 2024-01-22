@@ -81,6 +81,7 @@ class PaymentController extends Controller
                     $account->save();
 
                     $entryDetails['creditAmount']=$detail['amount'];
+                    $entryDetails['type']='Visa Payment';
                     $entryDetails['debitAmount']=0.00;
                     $entryDetails['balance']=$clientBalance;
                     $entryDetails['client']=$client->id;
@@ -116,6 +117,7 @@ class PaymentController extends Controller
                     $entryDetails['debitAmount']=$detail['amount'];
                     $entryDetails['balance']=$vendorBalance;
                     $entryDetails['vendor']=$vendor->id;
+                    $entryDetails['type']='Visa Payment';
                     $entryDetails['account']=null;
                     $entryDetails['client']=null;
                     $entryDetails['subType']=null;

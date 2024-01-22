@@ -176,18 +176,18 @@ export default function Dashboard({
                                         </p>
                                     </div> */}
                                 </div>
-                                <div className="flex p-6 pt-0 pb-0">
-                                    <div className="w-1/2 p-4 rounded-lg mr-4">
-                                        <p>
+                                <div className="flex p-6 pb-0">
+                                    <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
+                                        <p className="mb-1">
                                             Total Payable Amount:{" "}
-                                            {total_payable_amount} BDT
+                                            <b>{total_payable_amount} BDT</b>
                                         </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
                                                     <tr>
                                                         <th className="py-2 px-4 border-b text-center">
-                                                            Name
+                                                            Vendor
                                                         </th>
                                                         <th className="py-2 px-4 border-b text-center">
                                                             Amount (BDT)
@@ -205,7 +205,7 @@ export default function Dashboard({
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
                                                                     {
-                                                                        vendor.amount
+                                                                        vendor.balance
                                                                     }
                                                                 </td>
                                                             </tr>
@@ -215,17 +215,17 @@ export default function Dashboard({
                                             </table>
                                         </div>
                                     </div>
-                                    <div className="w-1/2 p-4 rounded-lg mr-4">
-                                        <p>
+                                    <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
+                                        <p className="mb-1">
                                             Total Receivable Amount:{" "}
-                                            {total_receivable_amount} BDT
+                                            <b>{total_receivable_amount} BDT</b>
                                         </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
                                                     <tr>
                                                         <th className="py-2 px-4 border-b text-center">
-                                                            Name
+                                                            Client
                                                         </th>
                                                         <th className="py-2 px-4 border-b text-center">
                                                             Amount (BDT)
@@ -243,7 +243,7 @@ export default function Dashboard({
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
                                                                     {
-                                                                        client.amount
+                                                                        client.balance
                                                                     }
                                                                 </td>
                                                             </tr>
