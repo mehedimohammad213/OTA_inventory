@@ -19,10 +19,8 @@ class PaymentController extends Controller
      */
     public function index()
     {
-        $clients=Client::all();
-        $vendors=Vendor::all();
-        $accounts=Account::all();
-        return Inertia::render('Payment/Index',['clients'=>$clients, 'vendors'=>$vendors, 'accounts'=> $accounts]);
+        $transactions=Transaction::with('client','vendor','account')->where('type', 'Payment')->get();
+        return Inertia::render('Payment/Index', ['transactions'=>$transactions]);
     }
 
     /**
@@ -30,7 +28,10 @@ class PaymentController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Payment/Add');
+        $clients=Client::all();
+        $vendors=Vendor::all();
+        $accounts=Account::all();
+        return Inertia::render('Payment/Add',['clients'=>$clients, 'vendors'=>$vendors, 'accounts'=> $accounts]);
     }
 
     /**
@@ -232,11 +233,10 @@ class PaymentController extends Controller
             Transaction::insert($transactions);
             DB::commit();
 
-            return redirect()->route('account.index')->with('success', 'Transaction created successfully');
+            return redirect()->route('payment.index')->with('success', 'Transaction created successfully');
         } catch (\Exception $e) {
-            dd($e);
             DB::rollback();
-            return redirect()->route('payment.index')->with('error', 'Failed to create transaction');
+            return redirect()->route('payment.create')->with('error', 'Failed to create transaction');
         }
     }
 

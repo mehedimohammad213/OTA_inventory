@@ -149,6 +149,15 @@ export default function Index({ auth, accounts }) {
                                                                 >
                                                                     Statement
                                                                 </Link>
+                                                                <Link
+                                                                    href={route(
+                                                                        "payment.create"
+                                                                    )}
+                                                                    className="bg-blue-500 w-48 text-xs font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                                >
+                                                                    Create
+                                                                    Transaction
+                                                                </Link>
                                                                 {account.id ===
                                                                     5 && (
                                                                     <Link

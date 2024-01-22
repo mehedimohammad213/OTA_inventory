@@ -68,7 +68,7 @@ export default function Authenticated({ user, header, children }) {
                                             route().current("account.*")
                                         }
                                     >
-                                        Account
+                                        Finance
                                     </NavLink>
                                 </div>
                             )}
