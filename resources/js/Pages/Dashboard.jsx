@@ -6,6 +6,22 @@ export default function Dashboard({
     totalClient,
     totalVendor,
     totalProfit,
+
+    total_pending_service,
+    total_approved_service,
+    total_rejected_service,
+
+    total_payable_amount,
+    total_receivable_amount,
+
+    total_expense,
+
+    current_balance,
+    visa_payable,
+    visa_receivable,
+
+    payable_vendor_wise,
+    receivable_client_wise,
 }) {
     return (
         <AuthenticatedLayout
@@ -32,19 +48,19 @@ export default function Dashboard({
                                 <div className="w-1/4 p-4 bg-yellow-500 text-white rounded-lg">
                                     <p>Total Pending Service:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalVendor}
+                                        {total_pending_service}
                                     </p>
                                 </div>
                                 <div className="w-1/4 p-4 bg-green-500 text-white rounded-lg ml-4">
                                     <p>Total Approved Service:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalVendor}
+                                        {total_approved_service}
                                     </p>
                                 </div>
                                 <div className="w-1/4 p-4 bg-red-500 text-white rounded-lg ml-4">
                                     <p>Total Rejected Service:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalVendor}
+                                        {total_rejected_service}
                                     </p>
                                 </div>
                             </div>
@@ -54,41 +70,41 @@ export default function Dashboard({
                                 <div className="w-1/2 p-4 bg-yellow-500 text-white rounded-lg mr-4">
                                     <p>Total Pending Service:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalClient}
+                                        {total_pending_service}
                                     </p>
                                 </div>
                                 <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg">
                                     <p>Total Approved Service:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalVendor}
+                                        {total_approved_service}
                                     </p>
                                 </div>
                                 <div className="w-1/2 p-4 bg-red-500 text-white rounded-lg ml-4">
                                     <p>Total Rejected Service:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalVendor}
+                                        {total_rejected_service}
                                     </p>
                                 </div>
                             </div>
                         )}
                         {auth.user.role === "ACCOUNTANT" && (
                             <div className="flex p-6 pb-0">
-                                <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg mr-4">
+                                <div className="w-1/3 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                     <p>Total Payable Amount:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalClient} BDT
+                                        {total_payable_amount} BDT
                                     </p>
                                 </div>
                                 <div className="w-1/3 p-4 bg-green-500 text-white rounded-lg">
                                     <p>Total Receivable Amount:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalVendor} BDT
+                                        {total_receivable_amount} BDT
                                     </p>
                                 </div>
                                 <div className="w-1/3 p-4 bg-red-500 text-white rounded-lg ml-4">
                                     <p>Total Expense:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalProfit} BDT
+                                        {total_expense} BDT
                                     </p>
                                 </div>
                             </div>
@@ -99,13 +115,13 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg mr-4">
                                         <p>Current Balance:</p>
                                         <p className="text-3xl font-bold">
-                                            {totalClient} BDT
+                                            {current_balance} BDT
                                         </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-red-500 text-white rounded-lg">
                                         <p>Total Expense:</p>
                                         <p className="text-3xl font-bold">
-                                            {totalVendor} BDT
+                                            {total_expense} BDT
                                         </p>
                                     </div>
                                 </div>
@@ -113,10 +129,10 @@ export default function Dashboard({
                                     <div className="w-full p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Visa:</p>
                                         <p className="text-1xl">
-                                            Payable: {totalVendor} BDT
+                                            Payable: {visa_payable} BDT
                                         </p>
                                         <p className="text-1xl">
-                                            Receivable: {totalVendor} BDT
+                                            Receivable: {visa_receivable} BDT
                                         </p>
                                     </div>
                                     {/* <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg mr-4">
@@ -149,7 +165,10 @@ export default function Dashboard({
                                 </div>
                                 <div className="flex p-6 pt-0 pb-0">
                                     <div className="w-1/2 p-4 rounded-lg mr-4">
-                                        <p>Total Payable Amount: 23 BDT</p>
+                                        <p>
+                                            Total Payable Amount:{" "}
+                                            {total_payable_amount} BDT
+                                        </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
@@ -163,20 +182,31 @@ export default function Dashboard({
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td className="py-2 px-4 border-b text-center">
-                                                            VFS Global
-                                                        </td>
-                                                        <td className="py-2 px-4 border-b text-center">
-                                                            10000
-                                                        </td>
-                                                    </tr>
+                                                    {payable_vendor_wise.map(
+                                                        (vendor, index) => (
+                                                            <tr key={index}>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {
+                                                                        vendor.name
+                                                                    }
+                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {
+                                                                        vendor.amount
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        )
+                                                    )}
                                                 </tbody>
                                             </table>
                                         </div>
                                     </div>
                                     <div className="w-1/2 p-4 rounded-lg mr-4">
-                                        <p>Total Receivable Amount: 230 BDT</p>
+                                        <p>
+                                            Total Receivable Amount:{" "}
+                                            {total_receivable_amount} BDT
+                                        </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
@@ -190,14 +220,22 @@ export default function Dashboard({
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td className="py-2 px-4 border-b text-center">
-                                                            Star Tech Ltd.
-                                                        </td>
-                                                        <td className="py-2 px-4 border-b text-center">
-                                                            100000
-                                                        </td>
-                                                    </tr>
+                                                    {receivable_client_wise.map(
+                                                        (client, index) => (
+                                                            <tr key={index}>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {
+                                                                        client.name
+                                                                    }
+                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {
+                                                                        client.amount
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        )
+                                                    )}
                                                 </tbody>
                                             </table>
                                         </div>
