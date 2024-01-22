@@ -146,11 +146,11 @@ export default function Index({ auth, services }) {
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex">
-                        <div className="w-full mr-4">
+                        <div className="w-1/4 mr-4">
                             <select
                                 id="client"
                                 name="client"
-                                className="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                 value={filteredService}
                                 onChange={handleServiceChange}
                             >
@@ -161,11 +161,11 @@ export default function Index({ auth, services }) {
                                 <option value="Visa">Visa</option>
                             </select>
                         </div>
-                        <div className="w-full mr-4">
+                        <div className="w-1/4 mr-4">
                             <select
                                 id="client"
                                 name="client"
-                                className="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                 value={filteredStatus}
                                 onChange={handleStatusChange}
                             >
@@ -178,13 +178,13 @@ export default function Index({ auth, services }) {
                                 <option value="REJECTED">REJECTED</option>
                             </select>
                         </div>
-                        <div className="w-full">
+                        <div className="w-1/3">
                             <TextInput
                                 id="searchKeyword"
                                 type="text"
                                 name="searchKeyword"
                                 value={searchKeyword}
-                                className="block w-full"
+                                className="block w-full h-9"
                                 autoComplete="searchKeyword"
                                 placeholder="Search"
                                 onChange={handleSearchChange}
@@ -195,7 +195,7 @@ export default function Index({ auth, services }) {
                             auth.user.role === "ADMIN") && (
                             <Link
                                 href={route("service.create")}
-                                className="bg-blue-500 ml-4 text-xs font-bold text-white uppercase px-2 h-10 w-32 rounded-md flex items-center justify-center"
+                                className="bg-blue-500 ml-4 text-xs font-bold text-white uppercase px-2 h-9 w-1/6 rounded-md flex items-center justify-center"
                             >
                                 Issue
                             </Link>

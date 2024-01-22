@@ -58,21 +58,6 @@ export default function Authenticated({ user, header, children }) {
                                 </div>
                             )}
 
-                            {(user.role === "ACCOUNTANT" ||
-                                user.role === "ADMIN") && (
-                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                    <NavLink
-                                        href={route("account.index")}
-                                        active={
-                                            route().current("account") ||
-                                            route().current("account.*")
-                                        }
-                                    >
-                                        Finance
-                                    </NavLink>
-                                </div>
-                            )}
-
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink
                                     href={route("service.index")}
@@ -96,6 +81,21 @@ export default function Authenticated({ user, header, children }) {
                                         }
                                     >
                                         Transaction
+                                    </NavLink>
+                                </div>
+                            )}
+
+                            {(user.role === "ACCOUNTANT" ||
+                                user.role === "ADMIN") && (
+                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                    <NavLink
+                                        href={route("account.index")}
+                                        active={
+                                            route().current("account") ||
+                                            route().current("account.*")
+                                        }
+                                    >
+                                        Finance
                                     </NavLink>
                                 </div>
                             )}
