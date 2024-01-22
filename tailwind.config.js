@@ -18,6 +18,7 @@ export default {
             height: {
                 "70vh": "70vh",
                 "77vh": "77vh",
+                "37vh": "37vh",
             },
         },
     },
