@@ -41,25 +41,25 @@ export default function Dashboard({
                                 <div className="w-1/4 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                     <p>Total Clients:</p>
                                     <p className="text-3xl font-bold">
-                                        {totalClient}
+                                        {totalClient.toLocaleString()}
                                     </p>
                                 </div>
                                 <div className="w-1/4 p-4 bg-yellow-500 text-white rounded-lg">
                                     <p>Total Pending Service:</p>
                                     <p className="text-3xl font-bold">
-                                        {total_pending_service}
+                                        {total_pending_service.toLocaleString()}
                                     </p>
                                 </div>
                                 <div className="w-1/4 p-4 bg-green-500 text-white rounded-lg ml-4">
                                     <p>Total Approved Service:</p>
                                     <p className="text-3xl font-bold">
-                                        {total_approved_service}
+                                        {total_approved_service.toLocaleString()}
                                     </p>
                                 </div>
                                 <div className="w-1/4 p-4 bg-red-500 text-white rounded-lg ml-4">
                                     <p>Total Rejected Service:</p>
                                     <p className="text-3xl font-bold">
-                                        {total_rejected_service}
+                                        {total_rejected_service.toLocaleString()}
                                     </p>
                                 </div>
                             </div>
@@ -70,13 +70,13 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Total Client:</p>
                                         <p className="text-3xl font-bold">
-                                            {totalClient}
+                                            {totalClient.toLocaleString()}
                                         </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg">
                                         <p>Total Vendor:</p>
                                         <p className="text-3xl font-bold">
-                                            {totalVendor}
+                                            {totalVendor.toLocaleString()}
                                         </p>
                                     </div>
                                 </div>
@@ -84,19 +84,19 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-yellow-500 text-white rounded-lg mr-4">
                                         <p>Total Pending Service:</p>
                                         <p className="text-3xl font-bold">
-                                            {total_pending_service}
+                                            {total_pending_service.toLocaleString()}
                                         </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg">
                                         <p>Total Approved Service:</p>
                                         <p className="text-3xl font-bold">
-                                            {total_approved_service}
+                                            {total_approved_service.toLocaleString()}
                                         </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-red-500 text-white rounded-lg ml-4">
                                         <p>Total Rejected Service:</p>
                                         <p className="text-3xl font-bold">
-                                            {total_rejected_service}
+                                            {total_rejected_service.toLocaleString()}
                                         </p>
                                     </div>
                                 </div>
@@ -104,19 +104,21 @@ export default function Dashboard({
                                     <div className="w-1/3 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Total Payable Amount:</p>
                                         <p className="text-3xl font-bold">
-                                            {total_payable_amount} BDT
+                                            {total_payable_amount.toLocaleString()}{" "}
+                                            BDT
                                         </p>
                                     </div>
                                     <div className="w-1/3 p-4 bg-green-500 text-white rounded-lg">
                                         <p>Total Receivable Amount:</p>
                                         <p className="text-3xl font-bold">
-                                            {total_receivable_amount} BDT
+                                            {total_receivable_amount.toLocaleString()}{" "}
+                                            BDT
                                         </p>
                                     </div>
                                     <div className="w-1/3 p-4 bg-red-500 text-white rounded-lg ml-4">
                                         <p>Total Expense:</p>
                                         <p className="text-3xl font-bold">
-                                            {total_expense} BDT
+                                            {total_expense.toLocaleString()} BDT
                                         </p>
                                     </div>
                                 </div>
@@ -128,13 +130,14 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg mr-4">
                                         <p>Capital / Current Balance:</p>
                                         <p className="text-3xl font-bold">
-                                            {current_balance} BDT
+                                            {current_balance.toLocaleString()}{" "}
+                                            BDT
                                         </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-red-500 text-white rounded-lg">
                                         <p>Total Expense:</p>
                                         <p className="text-3xl font-bold">
-                                            {total_expense} BDT
+                                            {total_expense.toLocaleString()} BDT
                                         </p>
                                     </div>
                                 </div>
@@ -142,10 +145,13 @@ export default function Dashboard({
                                     <div className="w-full p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Visa:</p>
                                         <p className="text-1xl">
-                                            Payable: {visa_payable} BDT
+                                            Payable:{" "}
+                                            {visa_payable.toLocaleString()} BDT
                                         </p>
                                         <p className="text-1xl">
-                                            Receivable: {visa_receivable} BDT
+                                            Receivable:{" "}
+                                            {visa_receivable.toLocaleString()}{" "}
+                                            BDT
                                         </p>
                                     </div>
                                     {/* <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg mr-4">
@@ -180,7 +186,10 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
                                         <p className="mb-1">
                                             Total Payable Amount:{" "}
-                                            <b>{total_payable_amount} BDT</b>
+                                            <b>
+                                                {total_payable_amount.toLocaleString()}{" "}
+                                                BDT
+                                            </b>
                                         </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
@@ -204,9 +213,7 @@ export default function Dashboard({
                                                                     }
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
-                                                                    {
-                                                                        vendor.balance
-                                                                    }
+                                                                    {vendor.balance.toLocaleString()}
                                                                 </td>
                                                             </tr>
                                                         )
@@ -218,7 +225,10 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
                                         <p className="mb-1">
                                             Total Receivable Amount:{" "}
-                                            <b>{total_receivable_amount} BDT</b>
+                                            <b>
+                                                {total_receivable_amount.toLocaleString()}{" "}
+                                                BDT
+                                            </b>
                                         </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
@@ -242,9 +252,7 @@ export default function Dashboard({
                                                                     }
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
-                                                                    {
-                                                                        client.balance
-                                                                    }
+                                                                    {client.balance.toLocaleString()}
                                                                 </td>
                                                             </tr>
                                                         )

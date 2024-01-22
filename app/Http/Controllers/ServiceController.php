@@ -232,7 +232,7 @@ class ServiceController extends Controller
             $client->save();
 
             $transactionOne=new Transaction();
-            $transactionOne->type='Client '.$service->name.' Service';
+            $transactionOne->type='Client '.$service->service.' Service';
             $transactionOne->status='APPROVED';
             $transactionOne->debitAmount=$service->sale;
             $transactionOne->creditAmount=0.00;
@@ -247,7 +247,7 @@ class ServiceController extends Controller
             $vendor->save();
 
             $transactionTwo=new Transaction();
-            $transactionTwo->type='Vendor '.$service->name.' Service';
+            $transactionTwo->type='Vendor '.$service->service.' Service';
             $transactionTwo->status='APPROVED';
             $transactionTwo->debitAmount=0.00;
             $transactionTwo->creditAmount=$service->cost;
@@ -263,7 +263,7 @@ class ServiceController extends Controller
             $capital->save();
 
             $transactionThree=new Transaction();
-            $transactionThree->type=$service->name.' Service Profit';
+            $transactionThree->type=$service->service.' Service Profit';
             $transactionThree->status='APPROVED';
             $transactionThree->debitAmount=0.00;
             $transactionThree->creditAmount=$service->profit;
