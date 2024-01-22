@@ -118,6 +118,7 @@ export default function Index({ auth, accounts }) {
                                                     account.id !== 1 &&
                                                     account.id !== 2 &&
                                                     account.id !== 3 &&
+                                                    account.id !== 4 &&
                                                     account.id !== 5 && (
                                                         <tr key={account.id}>
                                                             <td className="py-2 px-4 border-b text-center">

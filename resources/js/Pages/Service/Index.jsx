@@ -178,27 +178,43 @@ export default function Index({ auth, services }) {
                                 <option value="REJECTED">REJECTED</option>
                             </select>
                         </div>
-                        <div className="w-1/3">
-                            <TextInput
-                                id="searchKeyword"
-                                type="text"
-                                name="searchKeyword"
-                                value={searchKeyword}
-                                className="block w-full h-9"
-                                autoComplete="searchKeyword"
-                                placeholder="Search"
-                                onChange={handleSearchChange}
-                                required
-                            />
-                        </div>
-                        {(auth.user.role === "USER" ||
-                            auth.user.role === "ADMIN") && (
-                            <Link
-                                href={route("service.create")}
-                                className="bg-blue-500 ml-4 text-xs font-bold text-white uppercase px-2 h-9 w-1/6 rounded-md flex items-center justify-center"
-                            >
-                                Issue
-                            </Link>
+                        {auth.user.role === "USER" ||
+                        auth.user.role === "ADMIN" ? (
+                            <>
+                                <div className="w-1/3">
+                                    <TextInput
+                                        id="searchKeyword"
+                                        type="text"
+                                        name="searchKeyword"
+                                        value={searchKeyword}
+                                        className="block w-full h-9"
+                                        autoComplete="searchKeyword"
+                                        placeholder="Search"
+                                        onChange={handleSearchChange}
+                                        required
+                                    />
+                                </div>
+                                <Link
+                                    href={route("service.create")}
+                                    className="bg-blue-500 ml-4 text-xs font-bold text-white uppercase px-2 h-9 w-1/6 rounded-md flex items-center justify-center"
+                                >
+                                    Issue
+                                </Link>
+                            </>
+                        ) : (
+                            <div className="w-1/2">
+                                <TextInput
+                                    id="searchKeyword"
+                                    type="text"
+                                    name="searchKeyword"
+                                    value={searchKeyword}
+                                    className="block w-full h-9"
+                                    autoComplete="searchKeyword"
+                                    placeholder="Search"
+                                    onChange={handleSearchChange}
+                                    required
+                                />
+                            </div>
                         )}
                     </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-5">

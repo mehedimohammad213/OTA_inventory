@@ -126,7 +126,7 @@ export default function Dashboard({
                             <>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg mr-4">
-                                        <p>Current Balance:</p>
+                                        <p>Capital / Current Balance:</p>
                                         <p className="text-3xl font-bold">
                                             {current_balance} BDT
                                         </p>
