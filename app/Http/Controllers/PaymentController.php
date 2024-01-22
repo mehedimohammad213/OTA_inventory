@@ -19,7 +19,9 @@ class PaymentController extends Controller
      */
     public function index()
     {
-        $transactions=Transaction::with('client','vendor','account')->where('type', 'Payment')->get();
+        $transactions=Transaction::with('client','vendor','account')
+        ->whereIn('type', ['Visa Payment', 'Payment'])
+        ->get();
         return Inertia::render('Payment/Index', ['transactions'=>$transactions]);
     }
 
