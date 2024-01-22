@@ -213,7 +213,9 @@ export default function Dashboard({
                                                                     }
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
-                                                                    {vendor.balance.toLocaleString()}
+                                                                    {
+                                                                        vendor.balance
+                                                                    }
                                                                 </td>
                                                             </tr>
                                                         )
@@ -252,7 +254,9 @@ export default function Dashboard({
                                                                     }
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
-                                                                    {client.balance.toLocaleString()}
+                                                                    {
+                                                                        client.balance
+                                                                    }
                                                                 </td>
                                                             </tr>
                                                         )
