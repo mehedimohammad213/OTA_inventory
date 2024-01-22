@@ -7,7 +7,13 @@ import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 
 export default function Add({ auth, transactions }) {
-    console.log(transactions);
+    const prettifyDate = (date) => {
+        return new Date(date).toLocaleString("en-US", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "2-digit",
+        });
+    };
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -59,6 +65,9 @@ export default function Add({ auth, transactions }) {
                                             <th className="py-2 px-4 border-b text-center">
                                                 Balance (BDT)
                                             </th>
+                                            <th className="py-2 px-4 border-b text-center">
+                                                Issue Date
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -98,6 +107,11 @@ export default function Add({ auth, transactions }) {
                                                 </td>
                                                 <td className="py-2 px-4 border-b text-center">
                                                     {transaction.balance}
+                                                </td>
+                                                <td className="py-2 px-4 border-b text-center">
+                                                    {prettifyDate(
+                                                        transaction.issueDate
+                                                    )}
                                                 </td>
                                             </tr>
                                         ))}
