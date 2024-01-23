@@ -14,7 +14,7 @@ class AccountController extends Controller
      */
     public function index()
     {
-        $accounts = Account::with('transactions')->get();
+        // $accounts = Account::with('transactions')->get();
 
         // $accountsData = $accounts->map(function ($account) {
         //     $totalDebit = $account->transactions->sum('debitAmount');
