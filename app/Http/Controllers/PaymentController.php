@@ -33,9 +33,9 @@ class PaymentController extends Controller
         $clients=Client::all();
         $vendors=Vendor::all();
         // $accounts=Account::all();
-        $accounts = Account::select('accounts.id', 'accounts.name as name', 'accounts.type')
+        $accounts = Account::select('accounts.id', 'accounts.name as name', 'accounts.type', 'accounts.subNames')
         ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
-        ->groupBy('accounts.id', 'accounts.name', 'accounts.type')
+        ->groupBy('accounts.id', 'accounts.name', 'accounts.type', 'accounts.subNames')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
         ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')

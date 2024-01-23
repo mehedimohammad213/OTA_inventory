@@ -72,8 +72,20 @@ export default function Index({ auth, clients, vendors, accounts }) {
                 (account) => account.type === "Primary"
             );
             setData("details", updatedDetails);
+        } else if (data.details[index].transactionCategory === "4") {
+            const subNames = accounts.filter((account) => account.id === 4);
+            updatedDetails[index].subCategories = JSON.parse(
+                subNames[0].subNames
+            );
+            setData("details", updatedDetails);
         } else if (data.details[index].transactionCategory === "5") {
             const subNames = accounts.filter((account) => account.id === 5);
+            updatedDetails[index].subCategories = JSON.parse(
+                subNames[0].subNames
+            );
+            setData("details", updatedDetails);
+        } else if (data.details[index].transactionCategory === "12") {
+            const subNames = accounts.filter((account) => account.id === 12);
             updatedDetails[index].subCategories = JSON.parse(
                 subNames[0].subNames
             );
