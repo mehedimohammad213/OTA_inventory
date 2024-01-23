@@ -69,7 +69,9 @@ export default function Index({ auth, clients, vendors, accounts }) {
             setData("details", updatedDetails);
         } else if (data.details[index].transactionCategory === "3") {
             updatedDetails[index].subCategories = accounts.filter(
-                (account) => account.type === "Primary"
+                (account) =>
+                    account.type === "Primary" &&
+                    account.id !== parseInt(data.mode)
             );
             setData("details", updatedDetails);
         } else if (data.details[index].transactionCategory === "4") {
