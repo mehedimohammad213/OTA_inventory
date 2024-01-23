@@ -15,10 +15,10 @@ export default function Index({ auth, clients, vendors, accounts }) {
             {
                 issueDate: "",
                 transactionDetails: "",
-                // debit: "",
-                // credit: "",
+                debit: 0,
+                credit: 0,
                 // balance: "",
-                amount: "",
+                // amount: "",
                 transactionCategory: "",
                 transactionSubCategory: "",
                 subCategories: [],
@@ -40,10 +40,10 @@ export default function Index({ auth, clients, vendors, accounts }) {
             const tempObj = {
                 issueDate: "",
                 transactionDetails: "",
-                // debit: "",
-                // credit: "",
+                debit: 0,
+                credit: 0,
                 // balance: "",
-                amount: "",
+                // amount: "",
                 transactionCategory: "",
                 transactionSubCategory: "",
                 subCategories: [],
@@ -198,18 +198,18 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Transaction Details
                                                 </th>
-                                                {/* <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-4 border-b text-center">
                                                     Debit
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Credit
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                {/* <th className="py-2 px-4 border-b text-center">
                                                     Balance
                                                 </th> */}
-                                                <th className="py-2 px-4 border-b text-center">
+                                                {/* <th className="py-2 px-4 border-b text-center">
                                                     Amount
-                                                </th>
+                                                </th> */}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Transaction Category
                                                 </th>
@@ -319,7 +319,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    {/* <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
                                                             id={`debit_${index}`}
                                                             type="number"
@@ -399,7 +399,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    {/* <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
                                                             id={`balance_${index}`}
                                                             type="number"
@@ -439,7 +439,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td> */}
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    {/* <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
                                                             id={`amount_${index}`}
                                                             type="number"
@@ -478,7 +478,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             }
                                                             className="mt-2"
                                                         />
-                                                    </td>
+                                                    </td> */}
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <select
                                                             id={`transactionCategory_${index}`}
