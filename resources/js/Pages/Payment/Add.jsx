@@ -98,16 +98,39 @@ export default function Index({ auth, clients, vendors, accounts }) {
         }
     };
 
-    useEffect(() => {
-        const balance = accounts.filter(
+    const handleDebitCreditChange = () => {
+        const updatedDetails = [...data.details];
+
+        let debitsTotal = updatedDetails.reduce(
+            (total, detail) => total + parseFloat(detail.debit || 0),
+            0
+        );
+
+        let creditsTotal = updatedDetails.reduce(
+            (total, detail) => total + parseFloat(detail.credit || 0),
+            0
+        );
+        let balance = accounts.filter(
             (account) => account.id === parseInt(data.mode)
         );
         if (balance.length !== 0) {
-            setBalance(balance[0].balance);
+            balance = parseFloat(balance[0].balance);
+            balance = balance + debitsTotal;
+            balance = balance - creditsTotal;
+            setBalance(balance);
+            console.log("Balance: ", balance);
         } else {
             setBalance(0.0);
         }
+    };
+
+    useEffect(() => {
+        handleDebitCreditChange();
     }, [data.mode]);
+
+    useEffect(() => {
+        handleDebitCreditChange();
+    }, [data.details]);
 
     return (
         <AuthenticatedLayout
@@ -355,6 +378,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                                     "details",
                                                                     updatedDetails
                                                                 );
+                                                                handleDebitCreditChange();
                                                             }}
                                                         />
                                                         <InputError
@@ -395,6 +419,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                                     "details",
                                                                     updatedDetails
                                                                 );
+                                                                handleDebitCreditChange();
                                                             }}
                                                         />
                                                         <InputError
