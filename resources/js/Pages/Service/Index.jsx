@@ -289,13 +289,13 @@ export default function Index({ auth, services }) {
                                                             {service.service}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
-                                                            {service.cost}
+                                                            {service.cost.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
-                                                            {service.sale}
+                                                            {service.sale.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
-                                                            {service.profit}
+                                                            {service.profit.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {prettifyDate(

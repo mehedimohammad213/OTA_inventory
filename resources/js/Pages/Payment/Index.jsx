@@ -138,17 +138,17 @@ export default function Add({ auth, transactions }) {
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
-                                                                transaction.debitAmount
+                                                                transaction.debitAmount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
-                                                                transaction.creditAmount
+                                                                transaction.creditAmount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
-                                                                transaction.balance
+                                                                transaction.balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">

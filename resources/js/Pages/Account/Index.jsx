@@ -128,14 +128,14 @@ export default function Index({ auth, accounts }) {
                                                                 {account.name}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {account.debit}
+                                                                {account.debit.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {account.credit}
+                                                                {account.credit.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
                                                                 {
-                                                                    account.balance
+                                                                    account.balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                                                 }
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
