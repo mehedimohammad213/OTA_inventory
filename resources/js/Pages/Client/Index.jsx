@@ -128,13 +128,28 @@ export default function Index({ auth, clients }) {
                                                         "USER" && (
                                                         <>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {client.debit.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                                {client.debit
+                                                                    .toString()
+                                                                    .replace(
+                                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                                        ","
+                                                                    )}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {client.credit.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                                {client.credit
+                                                                    .toString()
+                                                                    .replace(
+                                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                                        ","
+                                                                    )}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {client.balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                                {client.balance
+                                                                    .toString()
+                                                                    .replace(
+                                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                                        ","
+                                                                    )}
                                                             </td>
                                                         </>
                                                     )}
@@ -165,17 +180,19 @@ export default function Index({ auth, clients }) {
                                                             Edit
                                                         </Link>
                                                         {auth.user.role !==
-                                                            "USER" && (
-                                                            <DangerButton
-                                                                onClick={() =>
-                                                                    confirmUserDeletion(
-                                                                        client.id
-                                                                    )
-                                                                }
-                                                            >
-                                                                Delete
-                                                            </DangerButton>
-                                                        )}
+                                                            "USER" &&
+                                                            client.id !==
+                                                                30 && (
+                                                                <DangerButton
+                                                                    onClick={() =>
+                                                                        confirmUserDeletion(
+                                                                            client.id
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Delete
+                                                                </DangerButton>
+                                                            )}
                                                     </td>
                                                 </tr>
                                             ))}
