@@ -164,7 +164,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                         <select
                                             id="mode"
                                             name="mode"
-                                            className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                            className="mt-1 block text-[12px] w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                             value={data.mode}
                                             required
                                             onChange={(e) => {
@@ -225,41 +225,41 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                 <div className="overflow-x-auto mt-2">
                                     <table className="w-full bg-white border border-gray-300 table-auto">
                                         <thead>
-                                            <tr>
-                                                <th className="py-2 px-4 border-b text-center">
+                                            <tr className="text-[12px]">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     No
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     Issue Date
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     Transaction Details
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     Debit
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     Credit
                                                 </th>
-                                                {/* <th className="py-2 px-4 border-b text-center">
+                                                {/* <th className="py-2 px-2 border-b text-center">
                                                     Balance
                                                 </th> */}
-                                                {/* <th className="py-2 px-4 border-b text-center">
+                                                {/* <th className="py-2 px-2 border-b text-center">
                                                     Amount
                                                 </th> */}
-                                                <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     Transaction Category
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     Transaction Sub Category
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     Invoice No/Ref No
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     Note
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-2 border-b text-center">
                                                     Action
                                                 </th>
                                             </tr>
@@ -267,10 +267,10 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                         <tbody>
                                             {data.details.map((item, index) => (
                                                 <tr key={index}>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-2  border-b text-center">
                                                         {index + 1}
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2  px-2   border-b text-center">
                                                         <TextInput
                                                             id={`issueDate_${index}`}
                                                             type="date"
@@ -278,7 +278,8 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             value={
                                                                 item.issueDate
                                                             }
-                                                            className="mt-1 block w-100"
+                                                            className="mt-1 service_width_date text-[12px] px-1 w-100 block "
+                                                            
                                                             autoComplete={`issueDate_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -313,7 +314,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-2   border-b text-center">
                                                         <TextInput
                                                             id={`transactionDetails_${index}`}
                                                             type="text"
@@ -321,7 +322,8 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             value={
                                                                 item.transactionDetails
                                                             }
-                                                            className="mt-1 block w-100"
+                                                            className="mt-1 text-[12px] input_width_custom px-1 block w-100"
+                                                            
                                                             autoComplete={`transactionDetails_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -356,13 +358,13 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-2  border-b text-center">
                                                         <TextInput
                                                             id={`debit_${index}`}
                                                             type="number"
                                                             name="debit"
                                                             value={item.debit}
-                                                            className="mt-1 block w-100"
+                                                            className="mt-1 text-[12px] px-2 input_width_custom block w-100"
                                                             autoComplete={`debit_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -397,13 +399,13 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-2 border-b text-center">
                                                         <TextInput
                                                             id={`credit_${index}`}
                                                             type="number"
                                                             name="credit"
                                                             value={item.credit}
-                                                            className="mt-1 block w-100"
+                                                            className="mt-1 text-[12px] px-2 input_width_custom block w-100"
                                                             autoComplete={`credit_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -518,11 +520,11 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td> */}
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-2 head_of_select  w-0 border-b text-center">
                                                         <select
                                                             id={`transactionCategory_${index}`}
                                                             name="transactionCategory"
-                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            className="mt-1 text-[12px] select_custom_padding block input_width_custom border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                                             value={
                                                                 item.transactionCategory
                                                             }
@@ -590,11 +592,11 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-2 w-0  border-b text-center">
                                                         <select
                                                             id={`transactionSubCategory_${index}`}
                                                             name="transactionSubCategory"
-                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            className="mt-1 text-[12px] select_custom_padding  block input_width_custom  border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                                             value={
                                                                 item.transactionSubCategory
                                                             }
@@ -657,7 +659,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-2  border-b text-center">
                                                         <TextInput
                                                             id={`invoiceNo_${index}`}
                                                             type="text"
@@ -665,7 +667,8 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             value={
                                                                 item.invoiceNo
                                                             }
-                                                            className="mt-1 block w-100"
+                                                            className="mt-1 text-[12px] px-1 input_width_custom block w-100"
+                                                            
                                                             autoComplete={`invoiceNo_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -700,13 +703,14 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-2 border-b text-center">
                                                         <TextInput
                                                             id={`note_${index}`}
                                                             type="text"
                                                             name="note"
                                                             value={item.note}
-                                                            className="mt-1 block w-100"
+                                                            className="mt-1 text-[12px]  px-1 input_width_custom block w-100"
+                                                            
                                                             autoComplete={`note_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -740,7 +744,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-6 border-b text-center">
+                                                    <td className="py-2 px-4 border-b text-center">
                                                         <div
                                                             className="rounded-full bg-red-500 p-2"
                                                             onClick={() =>
