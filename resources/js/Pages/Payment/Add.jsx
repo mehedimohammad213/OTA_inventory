@@ -279,7 +279,6 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                                 item.issueDate
                                                             }
                                                             className="mt-1 service_width_date text-[12px] px-1 w-100 block "
-                                                            
                                                             autoComplete={`issueDate_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -323,7 +322,6 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                                 item.transactionDetails
                                                             }
                                                             className="mt-1 text-[12px] input_width_custom px-1 block w-100"
-                                                            
                                                             autoComplete={`transactionDetails_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -662,13 +660,12 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                     <td className="py-2 px-2  border-b text-center">
                                                         <TextInput
                                                             id={`invoiceNo_${index}`}
-                                                            type="text"
+                                                            type="number"
                                                             name="invoiceNo"
                                                             value={
                                                                 item.invoiceNo
                                                             }
                                                             className="mt-1 text-[12px] px-1 input_width_custom block w-100"
-                                                            
                                                             autoComplete={`invoiceNo_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -710,7 +707,6 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             name="note"
                                                             value={item.note}
                                                             className="mt-1 text-[12px]  px-1 input_width_custom block w-100"
-                                                            
                                                             autoComplete={`note_${index}`}
                                                             required
                                                             onChange={(e) => {
