@@ -184,6 +184,9 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                         </option>
                                                     )
                                             )}
+                                            <option value="Unknown Client">
+                                                Unknown Client
+                                            </option>
                                         </select>
                                         <InputError
                                             message={errors.mode}

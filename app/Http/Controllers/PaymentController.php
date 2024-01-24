@@ -97,10 +97,18 @@ class PaymentController extends Controller
                         $client->balance=$clientBalance;
                         $client->save();
 
-                        $account = Account::findOrFail($request->input('mode'));
-                        $accountBalance=$account->balance+0-($detail['credit']);
-                        $account->balance=$accountBalance;
-                        $account->save();
+                        if($request->input('mode')=='Unknown Client'){
+                            $account = Client::findOrFail(30);
+                            $accountBalance=$account->balance+0-($detail['credit']);
+                            $account->balance=$accountBalance;
+                            $account->save();
+                        }
+                        else{
+                            $account = Account::findOrFail($request->input('mode'));
+                            $accountBalance=$account->balance+0-($detail['credit']);
+                            $account->balance=$accountBalance;
+                            $account->save();
+                        }
 
                         $entryDetails['debitAmount']=$detail['credit'];
                         $entryDetails['creditAmount']=0.00;
@@ -127,10 +135,18 @@ class PaymentController extends Controller
                         $client->balance=$clientBalance;
                         $client->save();
 
-                        $account = Account::findOrFail($request->input('mode'));
-                        $accountBalance=$account->balance+($detail['debit']);
-                        $account->balance=$accountBalance;
-                        $account->save();
+                        if($request->input('mode')=='Unknown Client'){
+                            $account = Client::findOrFail(30);
+                            $accountBalance=$account->balance+($detail['debit']);
+                            $account->balance=$accountBalance;
+                            $account->save();
+                        }
+                        else{
+                            $account = Account::findOrFail($request->input('mode'));
+                            $accountBalance=$account->balance+($detail['debit']);
+                            $account->balance=$accountBalance;
+                            $account->save();
+                        }
 
                         $entryDetails['creditAmount']=$detail['debit'];
                         $entryDetails['debitAmount']=0.00;
