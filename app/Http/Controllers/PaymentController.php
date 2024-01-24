@@ -54,7 +54,12 @@ class PaymentController extends Controller
             $details=$request->input('details');
             $transactions=[];
             foreach($details as $detail){
-                $account = Account::findOrFail($request->input('mode'));
+                if($request->input('mode')=='Unknown Client'){
+                    $account = Client::findOrFail(30);
+                }
+                else{
+                    $account = Account::findOrFail($request->input('mode'));
+                }
                 
                 $entryDetails=[
                     'issueDate'=>$detail['issueDate'],
@@ -123,8 +128,15 @@ class PaymentController extends Controller
                         $methodEntryDetails['creditAmount']=$detail['credit'];
                         $methodEntryDetails['debitAmount']=0.00;
                         $methodEntryDetails['balance']=$accountBalance;
-                        $methodEntryDetails['account']=$account->id;
-                        $methodEntryDetails['client']=null;
+                        if($request->input('mode')=='Unknown Client'){
+                            $methodEntryDetails['client']=$account->id;
+                            $methodEntryDetails['account']=null;
+                        }
+                        else{
+                            $methodEntryDetails['account']=$account->id;
+                            $methodEntryDetails['client']=null;
+                        }
+                        // $methodEntryDetails['client']=null;
                         $methodEntryDetails['vendor']=null;
                         $methodEntryDetails['subType']=null;
                         $methodEntryDetails['refNo']=$detail['invoiceNo'];
@@ -161,8 +173,15 @@ class PaymentController extends Controller
                         $methodEntryDetails['debitAmount']=$detail['debit'];
                         $methodEntryDetails['creditAmount']=0.00;
                         $methodEntryDetails['balance']=$accountBalance;
-                        $methodEntryDetails['account']=$account->id;
-                        $methodEntryDetails['client']=null;
+                        if($request->input('mode')=='Unknown Client'){
+                            $methodEntryDetails['client']=$account->id;
+                            $methodEntryDetails['account']=null;
+                        }
+                        else{
+                            $methodEntryDetails['account']=$account->id;
+                            $methodEntryDetails['client']=null;
+                        }
+                        // $methodEntryDetails['client']=null;
                         $methodEntryDetails['vendor']=null;
                         $methodEntryDetails['subType']=null;
                         $methodEntryDetails['refNo']=$detail['invoiceNo'];
@@ -664,6 +683,7 @@ class PaymentController extends Controller
 
             return redirect()->route('payment.index')->with('success', 'Transaction created successfully');
         } catch (\Exception $e) {
+            dd($e);
             DB::rollback();
             return redirect()->route('payment.create')->with('error', 'Failed to create transaction');
         }
