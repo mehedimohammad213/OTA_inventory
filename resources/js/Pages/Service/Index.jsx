@@ -48,9 +48,13 @@ export default function Index({ auth, services }) {
             (service.client.name
                 .toLowerCase()
                 .includes(searchKeyword.toLowerCase()) ||
-                service.added_by.name
-                    .toLowerCase()
-                    .includes(searchKeyword.toLowerCase())) &&
+            auth.user.role === "USER"
+                ? service.client.name
+                      .toLowerCase()
+                      .includes(searchKeyword.toLowerCase())
+                : service.added_by.name
+                      .toLowerCase()
+                      .includes(searchKeyword.toLowerCase())) &&
             (filteredStatus === "All" ||
                 service.status
                     .toLowerCase()
@@ -289,13 +293,28 @@ export default function Index({ auth, services }) {
                                                             {service.service}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
-                                                            {service.cost.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                            {service.cost
+                                                                .toString()
+                                                                .replace(
+                                                                    /\B(?=(\d{3})+(?!\d))/g,
+                                                                    ","
+                                                                )}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
-                                                            {service.sale.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                            {service.sale
+                                                                .toString()
+                                                                .replace(
+                                                                    /\B(?=(\d{3})+(?!\d))/g,
+                                                                    ","
+                                                                )}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
-                                                            {service.profit.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                            {service.profit
+                                                                .toString()
+                                                                .replace(
+                                                                    /\B(?=(\d{3})+(?!\d))/g,
+                                                                    ","
+                                                                )}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {prettifyDate(
