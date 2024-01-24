@@ -98,6 +98,8 @@ class AccountController extends Controller
             $capital=0;
         }
         
+        $total_asset=$liabilities+$capital;
+
         return Inertia::render('Account/Index', [
             'accounts' => $accountsData,
             'cash_balance'=>$cash_balance,
@@ -107,6 +109,7 @@ class AccountController extends Controller
             'liabilities'=>$liabilities,
             'total_loan'=>$total_loan,
             'capital'=>$capital,
+            'total_asset'=>$total_asset
         ]);
     }
 

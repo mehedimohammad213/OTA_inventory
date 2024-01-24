@@ -17,6 +17,7 @@ export default function Index({
     liabilities,
     total_loan,
     capital,
+    total_asset,
 }) {
     const [confirmingAccountDeletion, setConfirmingAccountDeletion] =
         useState(false);
@@ -74,7 +75,7 @@ export default function Index({
 
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="flex mb-5">
+                    {/* <div className="flex mb-5">
                         <div className="w-full">
                             <TextInput
                                 id="searchKeyword"
@@ -88,17 +89,17 @@ export default function Index({
                                 required
                             />
                         </div>
-                        {/* <Link
+                        <Link
                             href={route("account.create")}
                             className="bg-blue-500 ml-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center"
                         >
                             Add Account
-                        </Link> */}
-                    </div>
+                        </Link>
+                    </div> */}
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
                             <div className="flex">
-                                <div className="w-1/3">
+                                <div className="w-1/3 p-4 bg-blue-100 rounded-lg">
                                     <h3>Asset</h3>
                                     <div className="overflow-x-auto overflow-y-auto">
                                         <table className="w-full bg-white border border-gray-300">
@@ -144,19 +145,21 @@ export default function Index({
                                                         Total
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {asset
-                                                            .toString()
-                                                            .replace(
-                                                                /\B(?=(\d{3})+(?!\d))/g,
-                                                                ","
-                                                            )}
+                                                        <b>
+                                                            {asset
+                                                                .toString()
+                                                                .replace(
+                                                                    /\B(?=(\d{3})+(?!\d))/g,
+                                                                    ","
+                                                                )}
+                                                        </b>
                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
-                                <div className="w-1/3 mx-4">
+                                <div className="w-1/3 p-4 bg-blue-100 rounded-lg mx-4">
                                     <h3>Liabilities</h3>
                                     <div className="overflow-x-auto overflow-y-auto">
                                         <table className="w-full bg-white border border-gray-300">
@@ -202,19 +205,21 @@ export default function Index({
                                                         Total
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {liabilities
-                                                            .toString()
-                                                            .replace(
-                                                                /\B(?=(\d{3})+(?!\d))/g,
-                                                                ","
-                                                            )}
+                                                        <b>
+                                                            {liabilities
+                                                                .toString()
+                                                                .replace(
+                                                                    /\B(?=(\d{3})+(?!\d))/g,
+                                                                    ","
+                                                                )}
+                                                        </b>
                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
-                                <div className="w-1/3">
+                                <div className="w-1/3 p-4 bg-blue-100 rounded-lg">
                                     <h3>Onwer's Equity</h3>
                                     <div className="overflow-x-auto overflow-y-auto">
                                         <table className="w-full bg-white border border-gray-300">
@@ -234,121 +239,166 @@ export default function Index({
                                                         Capital
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {capital
-                                                            .toString()
-                                                            .replace(
-                                                                /\B(?=(\d{3})+(?!\d))/g,
-                                                                ","
-                                                            )}
+                                                        <b>
+                                                            {capital
+                                                                .toString()
+                                                                .replace(
+                                                                    /\B(?=(\d{3})+(?!\d))/g,
+                                                                    ","
+                                                                )}
+                                                        </b>
                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
+                                        <div className="mt-9 text-center">
+                                            <b>
+                                                {asset
+                                                    .toString()
+                                                    .replace(
+                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                        ","
+                                                    )}{" "}
+                                                ={" "}
+                                                {total_asset
+                                                    .toString()
+                                                    .replace(
+                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                        ","
+                                                    )}
+                                            </b>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                            <h3 className="mt-5">List of Accounts</h3>
-                            {filteredAccounts.length > 0 ? (
-                                <div className="overflow-x-auto overflow-y-auto h-70vh">
-                                    <table className="w-full bg-white border border-gray-300">
-                                        <thead>
-                                            <tr>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    ID
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Account Name
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Debit (BDT)
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Credit (BDT)
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Balance (BDT)
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Actions
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {filteredAccounts.map(
-                                                (account) =>
-                                                    account.id !== 1 &&
-                                                    account.id !== 2 &&
-                                                    account.id !== 3 &&
-                                                    account.id !== 4 &&
-                                                    account.id !== 5 &&
-                                                    account.id !== 12 && (
-                                                        <tr key={account.id}>
-                                                            <td className="py-2 px-4 border-b text-center">
-                                                                {account.id}
-                                                            </td>
-                                                            <td className="py-2 px-4 border-b text-center">
-                                                                {account.name}
-                                                            </td>
-                                                            <td className="py-2 px-4 border-b text-center">
-                                                                {account.debit
-                                                                    .toString()
-                                                                    .replace(
-                                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                                        ","
-                                                                    )}
-                                                            </td>
-                                                            <td className="py-2 px-4 border-b text-center">
-                                                                {account.credit
-                                                                    .toString()
-                                                                    .replace(
-                                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                                        ","
-                                                                    )}
-                                                            </td>
-                                                            <td className="py-2 px-4 border-b text-center">
-                                                                {account.balance
-                                                                    .toString()
-                                                                    .replace(
-                                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                                        ","
-                                                                    )}
-                                                            </td>
-                                                            <td className="py-2 px-4 border-b text-center">
-                                                                <Link
-                                                                    href={route(
-                                                                        "account.statement",
-                                                                        {
-                                                                            id: account.id,
-                                                                        }
-                                                                    )}
-                                                                    className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                                >
-                                                                    Statement
-                                                                </Link>
-                                                                <Link
-                                                                    href={route(
-                                                                        "payment.create"
-                                                                    )}
-                                                                    className="bg-blue-500 w-48 text-xs font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                                >
-                                                                    Create
-                                                                    Transaction
-                                                                </Link>
-                                                                {account.id ===
-                                                                    5 && (
+                            <div className="flex mt-5">
+                                <div className="w-full">
+                                    <TextInput
+                                        id="searchKeyword"
+                                        type="text"
+                                        name="searchKeyword"
+                                        value={searchKeyword}
+                                        className="h-9 block w-full"
+                                        autoComplete="searchKeyword"
+                                        placeholder="Search"
+                                        onChange={handleSearchChange}
+                                        required
+                                    />
+                                </div>
+                                {/* <Link
+                            href={route("account.create")}
+                            className="bg-blue-500 ml-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center"
+                        >
+                            Add Account
+                        </Link> */}
+                            </div>
+                            <div className="p-4 bg-blue-100 rounded-lg mt-3">
+                                <h3>List of Accounts</h3>
+                                {filteredAccounts.length > 0 ? (
+                                    <div className="overflow-x-auto overflow-y-auto h-70vh">
+                                        <table className="w-full bg-white border border-gray-300">
+                                            <thead>
+                                                <tr>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        ID
+                                                    </th>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Account Name
+                                                    </th>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Debit (BDT)
+                                                    </th>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Credit (BDT)
+                                                    </th>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Balance (BDT)
+                                                    </th>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Actions
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {filteredAccounts.map(
+                                                    (account) =>
+                                                        account.id !== 1 &&
+                                                        account.id !== 2 &&
+                                                        account.id !== 3 &&
+                                                        account.id !== 4 &&
+                                                        account.id !== 5 &&
+                                                        account.id !== 12 && (
+                                                            <tr
+                                                                key={account.id}
+                                                            >
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {account.id}
+                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {
+                                                                        account.name
+                                                                    }
+                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {account.debit
+                                                                        .toString()
+                                                                        .replace(
+                                                                            /\B(?=(\d{3})+(?!\d))/g,
+                                                                            ","
+                                                                        )}
+                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {account.credit
+                                                                        .toString()
+                                                                        .replace(
+                                                                            /\B(?=(\d{3})+(?!\d))/g,
+                                                                            ","
+                                                                        )}
+                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {account.balance
+                                                                        .toString()
+                                                                        .replace(
+                                                                            /\B(?=(\d{3})+(?!\d))/g,
+                                                                            ","
+                                                                        )}
+                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center">
                                                                     <Link
                                                                         href={route(
-                                                                            "account.edit",
+                                                                            "account.statement",
                                                                             {
                                                                                 id: account.id,
                                                                             }
                                                                         )}
-                                                                        className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                                        className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
                                                                     >
-                                                                        Edit
+                                                                        Statement
                                                                     </Link>
-                                                                )}
-                                                                {/* <DangerButton
+                                                                    <Link
+                                                                        href={route(
+                                                                            "payment.create"
+                                                                        )}
+                                                                        className="bg-blue-500 w-48 text-xs font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                                    >
+                                                                        Create
+                                                                        Transaction
+                                                                    </Link>
+                                                                    {account.id ===
+                                                                        5 && (
+                                                                        <Link
+                                                                            href={route(
+                                                                                "account.edit",
+                                                                                {
+                                                                                    id: account.id,
+                                                                                }
+                                                                            )}
+                                                                            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                                        >
+                                                                            Edit
+                                                                        </Link>
+                                                                    )}
+                                                                    {/* <DangerButton
                                                                     onClick={() =>
                                                                         confirmAccountDeletion(
                                                                             account.id
@@ -357,16 +407,17 @@ export default function Index({
                                                                 >
                                                                     Delete
                                                                 </DangerButton> */}
-                                                            </td>
-                                                        </tr>
-                                                    )
-                                            )}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ) : (
-                                <h3 className="text-center">No data</h3>
-                            )}
+                                                                </td>
+                                                            </tr>
+                                                        )
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : (
+                                    <h3 className="text-center">No data</h3>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -130,7 +130,7 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg mr-4">
                                         <p>Capital / Current Balance:</p>
                                         <p className="text-3xl font-bold">
-                                            {current_balance.toLocaleString()}{" "}
+                                            {-current_balance.toLocaleString()}{" "}
                                             BDT
                                         </p>
                                     </div>
