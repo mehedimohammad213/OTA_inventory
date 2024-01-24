@@ -1,3 +1,43 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+
+@layer components {
+    .input_width_custom {
+    width: 117px!important ;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    }
+   
+    .select_custom_padding{
+        padding-left: .5rem;
+        padding-right: 1.75rem;
+    }
+    .service_width_date{
+        width: 100px!important ;
+        font-size: 12px;
+        padding-left: .35rem;
+        padding-right: .25rem;
+        }
+    /* .service_width_custom {
+        width: 70px!important ;
+        overflow: hidden;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: .45rem !important
+        } */
+        
+            /* .service_body_custom select{
+                width: 65px !important;
+                padding-right: 1rem;
+                padding-left: .25rem;
+                font-size: 12px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            } */
+   
+  }
