@@ -214,7 +214,7 @@ export default function Dashboard({
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
                                                                     {
-                                                                        vendor.balance
+                                                                        vendor.balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                                                     }
                                                                 </td>
                                                             </tr>
@@ -255,7 +255,7 @@ export default function Dashboard({
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
                                                                     {
-                                                                        client.balance
+                                                                        client.balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                                                     }
                                                                 </td>
                                                             </tr>
