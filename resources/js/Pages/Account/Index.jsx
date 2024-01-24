@@ -220,7 +220,7 @@ export default function Index({
                                     </div>
                                 </div>
                                 <div className="w-1/3 p-4 bg-blue-100 rounded-lg">
-                                    <h3>Onwer's Equity</h3>
+                                    <h3>Owner's Equity</h3>
                                     <div className="overflow-x-auto overflow-y-auto">
                                         <table className="w-full bg-white border border-gray-300">
                                             <thead>

@@ -93,12 +93,12 @@ class PaymentController extends Controller
                 if($detail['transactionCategory']=='1'){
                     if($detail['debit']==0){
                         $client = Client::findOrFail($detail['transactionSubCategory']);
-                        $clientBalance=$client->balance+($detail['credit']);
+                        $clientBalance=$client->balance+0-($detail['credit']);
                         $client->balance=$clientBalance;
                         $client->save();
 
                         $account = Account::findOrFail($request->input('mode'));
-                        $accountBalance=$account->balance+($detail['credit']);
+                        $accountBalance=$account->balance+0-($detail['credit']);
                         $account->balance=$accountBalance;
                         $account->save();
 
@@ -187,12 +187,12 @@ class PaymentController extends Controller
                 if($detail['transactionCategory']=='2'){
                     if($detail['debit']==0){
                         $vendor = Vendor::findOrFail($detail['transactionSubCategory']);
-                        $vendorBalance=$vendor->balance+($detail['credit']);
+                        $vendorBalance=$vendor->balance+0-($detail['credit']);
                         $vendor->balance=$vendorBalance;
                         $vendor->save();
     
                         $account = Account::findOrFail($request->input('mode'));
-                        $accountBalance=$account->balance+($detail['credit']);
+                        $accountBalance=$account->balance+0-($detail['credit']);
                         $account->balance=$accountBalance;
                         $account->save();
     
@@ -281,12 +281,12 @@ class PaymentController extends Controller
                 if($detail['transactionCategory']=='3'){
                     if($detail['debit']==0){
                         $accountTo = Account::findOrFail($detail['transactionSubCategory']);
-                        $accountToBalance=$accountTo->balance+($detail['credit']);
+                        $accountToBalance=$accountTo->balance+0-($detail['credit']);
                         $accountTo->balance=$accountToBalance;
                         $accountTo->save();
     
                         $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance=$accountFrom->balance+($detail['credit']);
+                        $accountFromBalance=$accountFrom->balance+0-($detail['credit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
     
@@ -372,12 +372,12 @@ class PaymentController extends Controller
                 if($detail['transactionCategory']=='4'){
                     if($detail['debit']==0){
                         $capital = Account::findOrFail($detail['transactionCategory']);
-                        $capitalBalance=$capital->balance+($detail['credit']);
+                        $capitalBalance=$capital->balance+0-($detail['credit']);
                         $capital->balance=$capitalBalance;
                         $capital->save();
     
                         $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance=$accountFrom->balance+($detail['credit']);
+                        $accountFromBalance=$accountFrom->balance+0-($detail['credit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
     
@@ -463,17 +463,17 @@ class PaymentController extends Controller
                 if($detail['transactionCategory']=='5'){
                     if($detail['debit']==0){
                         $expense = Account::findOrFail($detail['transactionCategory']);
-                        $expenseBalance=$expense->balance+($detail['credit']);
+                        $expenseBalance=$expense->balance+0-($detail['credit']);
                         $expense->balance=$expenseBalance;
                         $expense->save();
     
                         $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance=$accountFrom->balance+($detail['credit']);
+                        $accountFromBalance=$accountFrom->balance+0-($detail['credit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
 
                         $capital = Account::findOrFail(4);
-                        $capital_balance=$capital->balance+($detail['credit']);
+                        $capital_balance=$capital->balance+0-($detail['credit']);
                         $capital->balance=$capital_balance;
                         $capital->save();
     
@@ -583,12 +583,12 @@ class PaymentController extends Controller
                 if($detail['transactionCategory']=='12'){
                     if($detail['debit']==0){
                         $expense = Account::findOrFail($detail['transactionCategory']);
-                        $expenseBalance=$expense->balance+($detail['credit']);
+                        $expenseBalance=$expense->balance+0-($detail['credit']);
                         $expense->balance=$expenseBalance;
                         $expense->save();
     
                         $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance=$accountFrom->balance+($detail['credit']);
+                        $accountFromBalance=$accountFrom->balance+0-($detail['credit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
     
