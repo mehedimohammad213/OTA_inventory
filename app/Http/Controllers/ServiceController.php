@@ -258,7 +258,7 @@ class ServiceController extends Controller
 
             $capitalAccountId=4;
             $capital = Account::findOrFail($capitalAccountId);
-            $capitalBalance=$capital->balance+($service->profit);
+            $capitalBalance=$capital->balance+0-($service->profit);
             $capital->balance=$capitalBalance;
             $capital->save();
 
