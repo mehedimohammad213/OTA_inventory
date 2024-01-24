@@ -7,7 +7,17 @@ import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 import PrimaryButton from "@/Components/PrimaryButton";
 
-export default function Index({ auth, accounts }) {
+export default function Index({
+    auth,
+    accounts,
+    cash_balance,
+    total_receivable_amount,
+    asset,
+    total_payable_amount,
+    liabilities,
+    total_loan,
+    capital,
+}) {
     const [confirmingAccountDeletion, setConfirmingAccountDeletion] =
         useState(false);
     const [searchKeyword, setSearchKeyword] = useState("");
@@ -87,6 +97,157 @@ export default function Index({ auth, accounts }) {
                     </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
+                            <div className="flex">
+                                <div className="w-1/3">
+                                    <h3>Asset</h3>
+                                    <div className="overflow-x-auto overflow-y-auto">
+                                        <table className="w-full bg-white border border-gray-300">
+                                            <thead>
+                                                <tr>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Name
+                                                    </th>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Balance (BDT)
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        A/C Receivable
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {total_receivable_amount
+                                                            .toString()
+                                                            .replace(
+                                                                /\B(?=(\d{3})+(?!\d))/g,
+                                                                ","
+                                                            )}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        Total Cash
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {cash_balance
+                                                            .toString()
+                                                            .replace(
+                                                                /\B(?=(\d{3})+(?!\d))/g,
+                                                                ","
+                                                            )}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        Total
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {asset
+                                                            .toString()
+                                                            .replace(
+                                                                /\B(?=(\d{3})+(?!\d))/g,
+                                                                ","
+                                                            )}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div className="w-1/3 mx-4">
+                                    <h3>Liabilities</h3>
+                                    <div className="overflow-x-auto overflow-y-auto">
+                                        <table className="w-full bg-white border border-gray-300">
+                                            <thead>
+                                                <tr>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Name
+                                                    </th>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Balance (BDT)
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        A/C Payable
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {total_payable_amount
+                                                            .toString()
+                                                            .replace(
+                                                                /\B(?=(\d{3})+(?!\d))/g,
+                                                                ","
+                                                            )}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        Loan
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {total_loan
+                                                            .toString()
+                                                            .replace(
+                                                                /\B(?=(\d{3})+(?!\d))/g,
+                                                                ","
+                                                            )}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        Total
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {liabilities
+                                                            .toString()
+                                                            .replace(
+                                                                /\B(?=(\d{3})+(?!\d))/g,
+                                                                ","
+                                                            )}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div className="w-1/3">
+                                    <h3>Onwer's Equity</h3>
+                                    <div className="overflow-x-auto overflow-y-auto">
+                                        <table className="w-full bg-white border border-gray-300">
+                                            <thead>
+                                                <tr>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Name
+                                                    </th>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Balance (BDT)
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        Capital
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {capital
+                                                            .toString()
+                                                            .replace(
+                                                                /\B(?=(\d{3})+(?!\d))/g,
+                                                                ","
+                                                            )}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3 className="mt-5">List of Accounts</h3>
                             {filteredAccounts.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
                                     <table className="w-full bg-white border border-gray-300">
@@ -119,7 +280,8 @@ export default function Index({ auth, accounts }) {
                                                     account.id !== 2 &&
                                                     account.id !== 3 &&
                                                     account.id !== 4 &&
-                                                    account.id !== 5 && (
+                                                    account.id !== 5 &&
+                                                    account.id !== 12 && (
                                                         <tr key={account.id}>
                                                             <td className="py-2 px-4 border-b text-center">
                                                                 {account.id}
@@ -128,15 +290,28 @@ export default function Index({ auth, accounts }) {
                                                                 {account.name}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {account.debit.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                                {account.debit
+                                                                    .toString()
+                                                                    .replace(
+                                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                                        ","
+                                                                    )}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {account.credit.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                                {account.credit
+                                                                    .toString()
+                                                                    .replace(
+                                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                                        ","
+                                                                    )}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {
-                                                                    account.balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                                                                }
+                                                                {account.balance
+                                                                    .toString()
+                                                                    .replace(
+                                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                                        ","
+                                                                    )}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
                                                                 <Link

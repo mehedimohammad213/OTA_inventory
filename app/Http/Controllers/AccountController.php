@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 use Inertia\Inertia;
 use App\Models\Account;
+use App\Models\Client;
+use App\Models\Vendor;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -30,16 +32,81 @@ class AccountController extends Controller
         //     ];
         // });
 
-        $accountsData = Account::select('accounts.id', 'accounts.name as name')
+        $accountsData = Account::select('accounts.id', 'accounts.name as name', 'accounts.type')
         ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
-        ->groupBy('accounts.id', 'accounts.name')
+        ->groupBy('accounts.id', 'accounts.name', 'accounts.type')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
         ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
         ->get();
 
+        $cash_balance = 0;
+        foreach ($accountsData as $account) {
+            if (isset($account['type']) && $account['type'] === 'Primary') {
+                $cash_balance += $account['balance'];
+            }
+        }
+        $clientsData = Client::select('clients.id', 'clients.name as name')
+        ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
+        // ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
+        ->groupBy('clients.id', 'clients.name')
+        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
+        ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
+        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+        ->get();
+
+        $total_receivable_amount = $clientsData->sum('balance');
+        $asset=$cash_balance+$total_receivable_amount;
+
+        $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category')
+        ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
+        // ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
+        ->groupBy('vendors.id', 'vendors.name', 'vendors.category')
+        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
+        ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
+        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+        ->get();
+        $total_payable_amount = $vendorsData->sum('balance');
+        $total_loan=0;
+        $accountId = 12;
+        $accountData = Account::select('accounts.id', 'accounts.name as name')
+            ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
+            ->where('accounts.id', $accountId)
+            ->groupBy('accounts.id', 'accounts.name')
+            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+            ->first();
+
+        if ($accountData) {
+            $total_loan = $accountData->balance;
+        } else {
+            $total_loan=0;
+        }
+        $liabilities=$total_payable_amount+$total_loan;
+
+        $capital=0;
+        $accountId = 4;
+        $accountData = Account::select('accounts.id', 'accounts.name as name')
+            ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
+            ->where('accounts.id', $accountId)
+            ->groupBy('accounts.id', 'accounts.name')
+            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+            ->first();
+
+        if ($accountData) {
+            $capital = $accountData->balance;
+        } else {
+            $capital=0;
+        }
+        
         return Inertia::render('Account/Index', [
             'accounts' => $accountsData,
+            'cash_balance'=>$cash_balance,
+            'total_receivable_amount'=>$total_receivable_amount,
+            'asset'=>$asset,
+            'total_payable_amount'=>$total_payable_amount,
+            'liabilities'=>$liabilities,
+            'total_loan'=>$total_loan,
+            'capital'=>$capital,
         ]);
     }
 
