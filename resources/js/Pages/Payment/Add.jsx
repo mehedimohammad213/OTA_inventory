@@ -13,7 +13,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
         mode: "",
         details: [
             {
-                issueDate: "",
+                issueDate: new Date().toISOString().split("T")[0],
                 transactionDetails: "",
                 debit: 0,
                 credit: 0,
@@ -38,7 +38,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
     const tableRowHandler = (purpose, index = "") => {
         if (purpose === "add") {
             const tempObj = {
-                issueDate: "",
+                issueDate: new Date().toISOString().split("T")[0],
                 transactionDetails: "",
                 debit: 0,
                 credit: 0,
