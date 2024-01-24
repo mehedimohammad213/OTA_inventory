@@ -5,6 +5,7 @@ use Inertia\Inertia;
 use App\Models\Client;
 use App\Models\Vendor;
 use App\Models\Service;
+use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -62,7 +63,20 @@ class DashboardController extends Controller
 
             $total_receivable_amount = $clientsData->sum('balance');
 
-            $total_expense=0;
+            // $total_expense=0;
+            $accountId = 5;
+            $accountData = Account::select('accounts.id', 'accounts.name as name')
+                ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
+                ->where('accounts.id', $accountId)
+                ->groupBy('accounts.id', 'accounts.name')
+                ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+                ->first();
+
+            if ($accountData) {
+                $total_expense = $accountData->balance;
+            } else {
+                $total_expense=0;
+            }
 
             // demo amount
             $current_balance=0;
@@ -81,8 +95,35 @@ class DashboardController extends Controller
             $total_rejected_service = 0;
             // demo amount end
 
-            $current_balance=0;
-            $total_expense=0;
+            // $current_balance=0;
+            $accountId = 4;
+            $accountData = Account::select('accounts.id', 'accounts.name as name')
+                ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
+                ->where('accounts.id', $accountId)
+                ->groupBy('accounts.id', 'accounts.name')
+                ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+                ->first();
+
+            if ($accountData) {
+                $current_balance = $accountData->balance;
+            } else {
+                $current_balance=0;
+            }
+            
+            // $total_expense=0;
+            $accountId = 5;
+            $accountData = Account::select('accounts.id', 'accounts.name as name')
+                ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
+                ->where('accounts.id', $accountId)
+                ->groupBy('accounts.id', 'accounts.name')
+                ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+                ->first();
+
+            if ($accountData) {
+                $total_expense = $accountData->balance;
+            } else {
+                $total_expense=0;
+            }
             // $visa_payable=0;
             // $visa_receivable=0;
 
