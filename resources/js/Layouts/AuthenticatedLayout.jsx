@@ -27,7 +27,7 @@ export default function Authenticated({ user, header, children }) {
                                     href={route("dashboard")}
                                     active={route().current("dashboard")}
                                 >
-                                <img width="14px" className="me-2" src="../assets/gauge-high-solid.svg"/>    Dashboard
+                                <img width="14px" className="me-2" alt="not found" src="../../../assets/gauge-high-solid.svg"/>    Dashboard
                                 </NavLink>
                             </div>
 
@@ -39,7 +39,7 @@ export default function Authenticated({ user, header, children }) {
                                         route().current("client.*")
                                     }
                                 >
-                                   <img width="14px" className="me-2" src="../assets/people-group-solid.svg"/>    Client
+                                   <img width="14px" className="me-2" alt="not found" src="../../../assets/people-group-solid.svg"/>    Client
                                 </NavLink>
                             </div>
 
@@ -53,7 +53,7 @@ export default function Authenticated({ user, header, children }) {
                                             route().current("vendor.*")
                                         }
                                     >
-                                      <img width="14px" className="me-2" src="../assets/store-solid.svg"/>     Vendor
+                                      <img width="14px" alt="not found" className="me-2" src="../../../assets/store-solid.svg"/>     Vendor
                                     </NavLink>
                                 </div>
                             )}
@@ -66,7 +66,7 @@ export default function Authenticated({ user, header, children }) {
                                         route().current("service.*")
                                     }
                                 >
-                                  <img width="14px" className="me-2" src="../assets/screwdriver-wrench-solid.svg"/>     Service Request
+                                  <img width="14px" className="me-2" alt="not found" src="../../../assets/screwdriver-wrench-solid.svg"/>     Service Request
                                 </NavLink>
                             </div>
 
@@ -80,7 +80,7 @@ export default function Authenticated({ user, header, children }) {
                                             route().current("payment.*")
                                         }
                                     >
-                                        <img width="14px" className="me-2" src="../assets/money-bill-transfer-solid.svg"/>   Transaction
+                                        <img width="14px" className="me-2" alt="not found" src="../../../assets/money-bill-transfer-solid.svg"/>   Transaction
                                     </NavLink>
                                 </div>
                             )}
@@ -95,7 +95,7 @@ export default function Authenticated({ user, header, children }) {
                                             route().current("account.*")
                                         }
                                     >
-                                      <img width="14px" className="me-2" src="../assets/coins-solid.svg"/>     Finance
+                                      <img width="14px" className="me-2" alt="not found" src="../../../assets/coins-solid.svg"/>     Finance
                                     </NavLink>
                                 </div>
                             )}
@@ -110,7 +110,7 @@ export default function Authenticated({ user, header, children }) {
                                                 type="button"
                                                 className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150"
                                             >
-                                             <img width="14px" className="me-2" src="../assets/user-tie-solid.svg"/>     {user.name}
+                                             <img width="14px" alt="not found" className="me-2" src="../../../assets/user-tie-solid.svg"/>     {user.name}
 
                                                 <svg
                                                     className="ms-2 -me-0.5 h-4 w-4"
@@ -200,7 +200,7 @@ export default function Authenticated({ user, header, children }) {
                             href={route("dashboard")}
                             active={route().current("dashboard")}
                         >
-                            Dashboard
+                          <img width="14px" className="me-2" alt="not found" src="../../../assets/gauge-high-solid.svg"/>    Dashboard
                         </ResponsiveNavLink>
                     </div>
 
