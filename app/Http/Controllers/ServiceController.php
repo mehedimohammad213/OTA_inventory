@@ -73,25 +73,43 @@ class ServiceController extends Controller
                 'details.*.passportType' => 'required|string',
             ]);
     
-            $serviceData = [
-                'service' => $request->input('service'),
-                'addedBy' => Auth::id(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+            // $serviceData = [
+            //     'service' => $request->input('service'),
+            //     'addedBy' => Auth::id(),
+            //     'created_at' => now(),
+            //     'updated_at' => now(),
+            // ];
     
             $details = $request->input('details');
 
-            foreach($details as &$detail){
-                unset($detail['country_list']);
-                unset($detail['visa_type_list']);
-            }
+            // foreach($details as &$detail){
+            //     unset($detail['country_list']);
+            //     unset($detail['visa_type_list']);
+            // }
     
             $services = [];
             foreach ($details as $detail) {
-                $services[] = array_merge($serviceData, $detail);
+                $serviceData = [
+                    'service' => $request->input('service'),
+                    'addedBy' => Auth::id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                    "passportNo"=>$detail['passportNo'],
+                    "passportExpiryDate"=>$detail['passportExpiryDate'],
+                    "passportType"=>$detail['passportType'],
+                    "customerName"=>$detail['customerName'],
+                    "visaCountry"=>$detail['visaCountry'],
+                    "vendor"=>$detail['vendor'],
+                    "cost"=>$detail['cost'],
+                    "sale"=>$detail['sale'],
+                    "profit"=>$detail['profit'],
+                    "remarks"=>$detail['remarks'],
+                    "client"=>$detail['client'],
+                    "issueDate"=>$detail['issueDate'],
+                    "visaType"=>$detail['visaType'],
+                ];
+                $services[] = $serviceData;
             }
-    
             Service::insert($services);
 
             return redirect()->route('service.index')->with('success', 'Service created successfully');
