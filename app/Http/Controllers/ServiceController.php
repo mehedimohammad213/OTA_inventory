@@ -239,6 +239,7 @@ class ServiceController extends Controller
             $transactionOne->balance=$clientBalance;
             $transactionOne->service=$service->id;
             $transactionOne->client=$service->client;
+            $transactionOne->addedBy=Auth::id();
             $transactionOne->save();
 
             $vendor = Vendor::findOrFail($service->vendor);
@@ -254,6 +255,7 @@ class ServiceController extends Controller
             $transactionTwo->balance=$vendorBalance;
             $transactionTwo->service=$service->id;
             $transactionTwo->vendor=$service->vendor;
+            $transactionTwo->addedBy=Auth::id();
             $transactionTwo->save();
 
             $capitalAccountId=4;
@@ -270,6 +272,7 @@ class ServiceController extends Controller
             $transactionThree->balance=$capitalBalance;
             $transactionThree->service=$service->id;
             $transactionThree->account=$capitalAccountId;
+            $transactionThree->addedBy=Auth::id();
             $transactionThree->save();
 
             DB::commit();

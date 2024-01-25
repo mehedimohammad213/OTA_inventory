@@ -69,6 +69,7 @@ class PaymentController extends Controller
                     'mode'=>$account->name,
                     'note'=>$detail['note'],
                     'transactionDetails'=>$detail['transactionDetails'],
+                    'addedBy'=>Auth::id(),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
@@ -80,6 +81,7 @@ class PaymentController extends Controller
                     'mode'=>$account->name,
                     'note'=>$detail['note'],
                     'transactionDetails'=>$detail['transactionDetails'],
+                    'addedBy'=>Auth::id(),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
@@ -91,6 +93,7 @@ class PaymentController extends Controller
                     'mode'=>$account->name,
                     'note'=>$detail['note'],
                     'transactionDetails'=>$detail['transactionDetails'],
+                    'addedBy'=>Auth::id(),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];

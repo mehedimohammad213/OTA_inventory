@@ -24,4 +24,8 @@ class Transaction extends Model
     public function account() {
         return $this->belongsTo(Account::class, 'account', 'id');;
     }
+
+    public function addedBy() {
+        return $this->belongsTo(User::class, 'addedBy', 'id');;
+    }
 }
