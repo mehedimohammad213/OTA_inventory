@@ -97,8 +97,8 @@ export default function Index({ auth, clients }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Client / Company Name
                                                 </th>
-                                                {auth.user.role !== "USER" && (
-                                                    <>
+                                                {/* {auth.user.role !== "USER" && (
+                                                    <> */}
                                                         <th className="py-2 px-4 border-b text-center">
                                                             Debit (BDT)
                                                         </th>
@@ -108,8 +108,8 @@ export default function Index({ auth, clients }) {
                                                         <th className="py-2 px-4 border-b text-center">
                                                             Balance (BDT)
                                                         </th>
-                                                    </>
-                                                )}
+                                                    {/* </>
+                                                )} */}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Actions
                                                 </th>
@@ -124,9 +124,9 @@ export default function Index({ auth, clients }) {
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {client.name}
                                                     </td>
-                                                    {auth.user.role !==
+                                                    {/* {auth.user.role !==
                                                         "USER" && (
-                                                        <>
+                                                        <> */}
                                                             <td className="py-2 px-4 border-b text-center">
                                                                 {client.debit
                                                                     .toString()
@@ -151,8 +151,8 @@ export default function Index({ auth, clients }) {
                                                                         ","
                                                                     )}
                                                             </td>
-                                                        </>
-                                                    )}
+                                                        {/* </>
+                                                    )} */}
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {auth.user.role !==
                                                             "USER" && (

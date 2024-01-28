@@ -183,7 +183,7 @@ export default function Index({ auth, services }) {
                             </select>
                         </div>
                         {auth.user.role === "USER" ||
-                        auth.user.role === "ADMIN" ? (
+                        auth.user.role === "ADMIN" || auth.user.role === "ACCOUNTANT" ? (
                             <>
                                 <div className="w-1/3">
                                     <TextInput
@@ -422,7 +422,9 @@ export default function Index({ auth, services }) {
                                                                                 <Dropdown.Link
                                                                                     onClick={(
                                                                                         event
-                                                                                    ) =>
+
+
+                                                                                        ) =>
                                                                                         confirmServiceApproval(
                                                                                             event,
                                                                                             service.id

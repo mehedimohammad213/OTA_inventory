@@ -753,16 +753,16 @@ export default function Add({
                                                             className="mt-1 block w-100"
                                                             autoComplete={`cost_${index}`}
                                                             required
-                                                            disabled={
-                                                                auth.user
-                                                                    .role ===
-                                                                    "USER" ||
-                                                                auth.user
-                                                                    .role ===
-                                                                    "ACCOUNTANT"
-                                                                    ? true
-                                                                    : false
-                                                            }
+                                                            // disabled={
+                                                            //     auth.user
+                                                            //         .role ===
+                                                            //         "USER" ||
+                                                            //     auth.user
+                                                            //         .role ===
+                                                            //         "ACCOUNTANT"
+                                                            //         ? true
+                                                            //         : false
+                                                            // }
                                                             onChange={(e) => {
                                                                 const cost =
                                                                     parseFloat(
@@ -826,16 +826,16 @@ export default function Add({
                                                             className="mt-1 block w-100"
                                                             autoComplete={`sale_${index}`}
                                                             required
-                                                            disabled={
-                                                                auth.user
-                                                                    .role ===
-                                                                    "USER" ||
-                                                                auth.user
-                                                                    .role ===
-                                                                    "ACCOUNTANT"
-                                                                    ? true
-                                                                    : false
-                                                            }
+                                                            // disabled={
+                                                            //     auth.user
+                                                            //         .role ===
+                                                            //         "USER" ||
+                                                            //     auth.user
+                                                            //         .role ===
+                                                            //         "ACCOUNTANT"
+                                                            //         ? true
+                                                            //         : false
+                                                            // }
                                                             onChange={(e) => {
                                                                 const sale =
                                                                     parseFloat(

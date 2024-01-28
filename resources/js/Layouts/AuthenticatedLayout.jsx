@@ -44,7 +44,7 @@ export default function Authenticated({ user, header, children }) {
                             </div>
 
                             {(user.role === "ACCOUNTANT" ||
-                                user.role === "ADMIN") && (
+                                user.role === "ADMIN" || user.role === "USER") && (
                                 <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                     <NavLink
                                         href={route("vendor.index")}
@@ -66,7 +66,7 @@ export default function Authenticated({ user, header, children }) {
                                         route().current("service.*")
                                     }
                                 >
-                                  <img width="14px" className="me-2" alt="not found" src="../../../assets/screwdriver-wrench-solid.svg"/>     Service Request
+                                  <img width="14px" className="me-2" alt="not found" src="../../../assets/screwdriver-wrench-solid.svg"/>     Service Entry
                                 </NavLink>
                             </div>
 

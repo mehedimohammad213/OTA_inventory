@@ -136,6 +136,8 @@ export default function Index({ auth, vendors }) {
                                                         {vendor.balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
+                                                    {auth.user.role !==
+                                                            "USER" && (
                                                         <Link
                                                             href={route(
                                                                 "vendor.statement",
@@ -146,7 +148,7 @@ export default function Index({ auth, vendors }) {
                                                             className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
                                                         >
                                                             Statement
-                                                        </Link>
+                                                        </Link> )}
                                                         <Link
                                                             href={route(
                                                                 "vendor.edit",
@@ -158,7 +160,8 @@ export default function Index({ auth, vendors }) {
                                                         >
                                                             Edit
                                                         </Link>
-
+                                                        {auth.user.role !==
+                                                            "USER" && (
                                                         <DangerButton
                                                             onClick={() =>
                                                                 confirmVendorDeletion(
@@ -167,7 +170,7 @@ export default function Index({ auth, vendors }) {
                                                             }
                                                         >
                                                             Delete
-                                                        </DangerButton>
+                                                        </DangerButton>)}
                                                     </td>
                                                 </tr>
                                             ))}
