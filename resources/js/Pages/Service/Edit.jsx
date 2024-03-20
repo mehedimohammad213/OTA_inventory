@@ -20,9 +20,10 @@ export default function Edit({
         details: [
             {
                 passportNo: service.passportNo,
-                passportExpiryDate: new Date(service.passportExpiryDate)
-                    .toISOString()
-                    .split("T")[0],
+                mobileNo: service.mobileNo,
+                // passportExpiryDate: new Date(service.passportExpiryDate)
+                //     .toISOString()
+                //     .split("T")[0],
                 passportType: service.passportType,
                 customerName: service.customerName,
                 visaCountry: service.visaCountry,
@@ -52,7 +53,8 @@ export default function Edit({
         if (purpose === "add") {
             const tempObj = {
                 passportNo: "",
-                passportExpiryDate: "",
+                mobileNo: "",
+                // passportExpiryDate: "",
                 passportType: "",
                 customerName: "",
                 visaCountry: "",
@@ -263,8 +265,11 @@ export default function Edit({
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Passport No
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
+                                                {/* <th className="py-2 px-4 border-b text-center">
                                                     Passport Expiry Date
+                                                </th> */}
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Mobile No
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Vendor
@@ -309,6 +314,9 @@ export default function Edit({
                                                             className="mt-1 block w-100"
                                                             autoComplete={`issueDate_${index}`}
                                                             required
+                                                            onKeyDown={(e) => {
+                                                                e.preventDefault();
+                                                            }}
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [
@@ -541,6 +549,49 @@ export default function Edit({
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
+                                                            id={`mobileNo_${index}`}
+                                                            type="number"
+                                                            name="mobileNo"
+                                                            value={
+                                                                item.mobileNo
+                                                            }
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`mobileNo_${index}`}
+                                                            // required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].mobileNo =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .mobileNo
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    {/* <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
                                                             id={`passportExpiryDate_${index}`}
                                                             type="date"
                                                             name="passportExpiryDate"
@@ -581,7 +632,7 @@ export default function Edit({
                                                             }
                                                             className="mt-2"
                                                         />
-                                                    </td>
+                                                    </td> */}
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <select
                                                             id={`vendor_${index}`}
@@ -974,7 +1025,7 @@ export default function Edit({
                                                             value={item.remarks}
                                                             className="mt-1 block w-100"
                                                             autoComplete={`remarks_${index}`}
-                                                            required
+                                                            // required
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [

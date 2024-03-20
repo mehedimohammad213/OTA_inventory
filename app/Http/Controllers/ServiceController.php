@@ -69,24 +69,24 @@ class ServiceController extends Controller
                 'service' => 'required|string',
                 'details' => 'required|array',
                 'details.*.passportNo' => 'required|string',
-                'details.*.passportExpiryDate' => 'required|date',
+                // 'details.*.passportExpiryDate' => 'required|date',
                 'details.*.passportType' => 'required|string',
             ]);
-    
+
             // $serviceData = [
             //     'service' => $request->input('service'),
             //     'addedBy' => Auth::id(),
             //     'created_at' => now(),
             //     'updated_at' => now(),
             // ];
-    
+
             $details = $request->input('details');
 
             // foreach($details as &$detail){
             //     unset($detail['country_list']);
             //     unset($detail['visa_type_list']);
             // }
-    
+
             $services = [];
             foreach ($details as $detail) {
                 $serviceData = [
@@ -95,7 +95,8 @@ class ServiceController extends Controller
                     'created_at' => now(),
                     'updated_at' => now(),
                     "passportNo"=>$detail['passportNo'],
-                    "passportExpiryDate"=>$detail['passportExpiryDate'],
+                    "mobileNo"=>$detail['mobileNo'],
+                    // "passportExpiryDate"=>$detail['passportExpiryDate'],
                     "passportType"=>$detail['passportType'],
                     "customerName"=>$detail['customerName'],
                     "visaCountry"=>$detail['visaCountry'],
@@ -174,18 +175,20 @@ class ServiceController extends Controller
                 'service' => 'required|string',
                 'details' => 'required|array',
                 'details.*.passportNo' => 'required|string',
-                'details.*.passportExpiryDate' => 'required|date',
+                // 'details.*.passportExpiryDate' => 'required|date',
                 'details.*.passportType' => 'required|string',
             ]);
-    
+
             $service = Service::findOrFail($id);
-    
+
             $details = $request->input('details')[0];
 
             // dd($details);
 
             $service->service = $request->input('service');
-            $service->passportExpiryDate = $details['passportExpiryDate'];
+            $service->mobileNo = $details['mobileNo'];
+            $service->passportNo = $details['passportNo'];
+            // $service->passportExpiryDate = $details['passportExpiryDate'];
             $service->passportType = $details['passportType'];
             $service->customerName = $details['customerName'];
             $service->visaCountry = $details['visaCountry'];
@@ -197,9 +200,9 @@ class ServiceController extends Controller
             $service->client = $details['client'];
             $service->issueDate = $details['issueDate'];
             $service->visaType = $details['visaType'];
-    
+
             $service->save();
-    
+
             return redirect()->route('service.index')->with('success', 'Service updated successfully');
         } catch (ValidationException $e) {
             $errors = $e->errors();
@@ -243,7 +246,7 @@ class ServiceController extends Controller
             $service->status='APPROVED';
             $service->reviewedBy=Auth::id();
             $service->save();
-            
+
             $client = Client::findOrFail($service->client);
             $clientBalance=$client->balance+($service->sale);
             $client->balance=$clientBalance;
@@ -307,7 +310,7 @@ class ServiceController extends Controller
         try {
             // Retrieve the client ID from the request
             $id = $request->input('serviceId');
-            
+
             // Find the client by ID
             $service = Service::findOrFail($id);
 
