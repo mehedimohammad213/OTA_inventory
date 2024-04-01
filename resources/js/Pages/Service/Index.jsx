@@ -7,6 +7,7 @@ import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Dropdown from "@/Components/Dropdown";
 import Modal from "@/Components/Modal.jsx";
 import PrimaryButton from "@/Components/PrimaryButton";
+import * as XLSX from "xlsx";
 
 export default function Index({ auth, services }) {
     const {
@@ -20,7 +21,6 @@ export default function Index({ auth, services }) {
     } = useForm({
         serviceId: "",
     });
-
     const [searchKeyword, setSearchKeyword] = useState("");
     const [filteredStatus, setFilteredStatus] = useState("All");
     const [filteredService, setFilteredService] = useState("All");
@@ -134,7 +134,45 @@ export default function Index({ auth, services }) {
             month: "2-digit",
             year: "2-digit",
         });
-    };
+};
+const downloadExcel = () => {
+
+    const ws = XLSX.utils.json_to_sheet(filteredServices.map((service) => {
+        return {
+            ID: service.id || "N/A",
+            "Issue Date": prettifyDate(service.issueDate),
+            "Client / Company Name": service.client.name || "N/A",
+            // "Vendor Name": service.vendor.name || "N/A",
+            "Pax Name": service.customerName || "N/A",
+            "Mobile No": service.mobileNo || "N/A",
+            "Service Type": service.service || "N/A",
+            "Passport No": service.passportNo || "N/A",
+            "Passport Type": service.passportType || "N/A",
+            "Visa Country": service.visaCountry || "N/A",
+            "Visa Type": service.visaType || "N/A",
+            Cost: service.cost || 0,
+            Sale: service.sale || 0,
+            Profit: service.profit || 0,
+            "Notes": service.remarks || "N/A",
+            "Reviewed By": service.reviewer ? service.reviewer.name : "N/A",
+            "Status": service.status || "N/A",
+        };
+    }));
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Services");
+
+    const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    const data = new Blob([excelBuffer], { type: "application/octet-stream" });
+    const filename = "service_list.xlsx";
+    const url = window.URL.createObjectURL(data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
 
     return (
         <AuthenticatedLayout
@@ -185,7 +223,7 @@ export default function Index({ auth, services }) {
                         {auth.user.role === "USER" ||
                         auth.user.role === "ADMIN" || auth.user.role === "ACCOUNTANT" ? (
                             <>
-                                <div className="w-1/3">
+                                <div className="w-1/4 mr-4">
                                     <TextInput
                                         id="searchKeyword"
                                         type="text"
@@ -200,10 +238,28 @@ export default function Index({ auth, services }) {
                                 </div>
                                 <Link
                                     href={route("service.create")}
-                                    className="bg-blue-500 ml-4 text-xs font-bold text-white uppercase px-2 h-9 w-1/6 rounded-md flex items-center justify-center"
+                                    className="bg-blue-500  mr-4 text-xs font-bold text-white uppercase px-2 h-9 w-1/6 rounded-md flex items-center justify-center"
                                 >
                                     Issue
                                 </Link>
+                                <button
+                                        className="rounded-full bg-green-500 p-2"
+                                        onClick={() => downloadExcel()}
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                            className="h-5 w-5 text-white cursor-pointer"
+                                        >
+                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                            <path strokeWidth="2" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                                            <path strokeWidth="2" d="M7 11l5 5l5 -5" />
+                                            <path strokeWidth="2" d="M12 4l0 15" />
+                                        </svg>
+                                </button>
+
                             </>
                         ) : (
                             <div className="w-1/2">
