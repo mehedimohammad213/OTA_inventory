@@ -21,6 +21,7 @@ class PaymentController extends Controller
     {
         $transactions=Transaction::with('client','vendor','account')
         ->whereIn('type', ['Visa Payment', 'Payment'])
+        ->orderBy('created_at', 'desc')
         ->get();
         return Inertia::render('Payment/Index', ['transactions'=>$transactions]);
     }
@@ -60,7 +61,7 @@ class PaymentController extends Controller
                 else{
                     $account = Account::findOrFail($request->input('mode'));
                 }
-                
+
                 $entryDetails=[
                     'issueDate'=>$detail['issueDate'],
                     'note'=>$detail['note'],
@@ -228,12 +229,12 @@ class PaymentController extends Controller
                         $vendorBalance=$vendor->balance+0-($detail['credit']);
                         $vendor->balance=$vendorBalance;
                         $vendor->save();
-    
+
                         $account = Account::findOrFail($request->input('mode'));
                         $accountBalance=$account->balance+0-($detail['credit']);
                         $account->balance=$accountBalance;
                         $account->save();
-    
+
                         $entryDetails['creditAmount']=0.00;
                         $entryDetails['debitAmount']=$detail['credit'];
                         $entryDetails['balance']=$vendorBalance;
@@ -243,7 +244,7 @@ class PaymentController extends Controller
                         $entryDetails['client']=null;
                         $entryDetails['subType']=null;
                         $entryDetails['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['debitAmount']=0.00;
                         $methodEntryDetails['creditAmount']=$detail['credit'];
                         $methodEntryDetails['balance']=$accountBalance;
@@ -258,12 +259,12 @@ class PaymentController extends Controller
                         $vendorBalance=$vendor->balance+($detail['debit']);
                         $vendor->balance=$vendorBalance;
                         $vendor->save();
-    
+
                         $account = Account::findOrFail($request->input('mode'));
                         $accountBalance=$account->balance+($detail['debit']);
                         $account->balance=$accountBalance;
                         $account->save();
-    
+
                         $entryDetails['debitAmount']=0.00;
                         $entryDetails['creditAmount']=$detail['debit'];
                         $entryDetails['balance']=$vendorBalance;
@@ -273,7 +274,7 @@ class PaymentController extends Controller
                         $entryDetails['client']=null;
                         $entryDetails['subType']=null;
                         $entryDetails['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['creditAmount']=0.00;
                         $methodEntryDetails['debitAmount']=$detail['debit'];
                         $methodEntryDetails['balance']=$accountBalance;
@@ -322,12 +323,12 @@ class PaymentController extends Controller
                         $accountToBalance=$accountTo->balance+0-($detail['credit']);
                         $accountTo->balance=$accountToBalance;
                         $accountTo->save();
-    
+
                         $accountFrom = Account::findOrFail($request->input('mode'));
                         $accountFromBalance=$accountFrom->balance+0-($detail['credit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
-    
+
                         $entryDetails['debitAmount']=0.00;
                         $entryDetails['creditAmount']=$detail['credit'];
                         $entryDetails['balance']=$accountFromBalance;
@@ -336,7 +337,7 @@ class PaymentController extends Controller
                         $entryDetails['client']=null;
                         $entryDetails['subType']=null;
                         $entryDetails['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['creditAmount']=0.00;
                         $methodEntryDetails['debitAmount']=$detail['credit'];
                         $methodEntryDetails['balance']=$accountToBalance;
@@ -351,12 +352,12 @@ class PaymentController extends Controller
                         $accountToBalance=$accountTo->balance+($detail['debit']);
                         $accountTo->balance=$accountToBalance;
                         $accountTo->save();
-    
+
                         $accountFrom = Account::findOrFail($request->input('mode'));
                         $accountFromBalance=$accountFrom->balance+($detail['debit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
-    
+
                         $entryDetails['creditAmount']=0.00;
                         $entryDetails['debitAmount']=$detail['debit'];
                         $entryDetails['balance']=$accountFromBalance;
@@ -365,7 +366,7 @@ class PaymentController extends Controller
                         $entryDetails['client']=null;
                         $entryDetails['subType']=null;
                         $entryDetails['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['debitAmount']=0.00;
                         $methodEntryDetails['creditAmount']=$detail['debit'];
                         $methodEntryDetails['balance']=$accountToBalance;
@@ -413,12 +414,12 @@ class PaymentController extends Controller
                         $capitalBalance=$capital->balance+0-($detail['credit']);
                         $capital->balance=$capitalBalance;
                         $capital->save();
-    
+
                         $accountFrom = Account::findOrFail($request->input('mode'));
                         $accountFromBalance=$accountFrom->balance+0-($detail['credit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
-    
+
                         $entryDetails['creditAmount']=0.00;
                         $entryDetails['debitAmount']=$detail['credit'];
                         $entryDetails['balance']=$capitalBalance;
@@ -427,7 +428,7 @@ class PaymentController extends Controller
                         $entryDetails['client']=null;
                         $entryDetails['subType']=null;
                         $entryDetails['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['debitAmount']=0.00;
                         $methodEntryDetails['creditAmount']=$detail['credit'];
                         $methodEntryDetails['balance']=$accountFromBalance;
@@ -442,12 +443,12 @@ class PaymentController extends Controller
                         $capitalBalance=$capital->balance+($detail['debit']);
                         $capital->balance=$capitalBalance;
                         $capital->save();
-    
+
                         $accountFrom = Account::findOrFail($request->input('mode'));
                         $accountFromBalance=$accountFrom->balance+($detail['debit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
-    
+
                         $entryDetails['debitAmount']=0.00;
                         $entryDetails['creditAmount']=$detail['debit'];
                         $entryDetails['balance']=$capitalBalance;
@@ -456,7 +457,7 @@ class PaymentController extends Controller
                         $entryDetails['client']=null;
                         $entryDetails['subType']=null;
                         $entryDetails['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['creditAmount']=0.00;
                         $methodEntryDetails['debitAmount']=$detail['debit'];
                         $methodEntryDetails['balance']=$accountFromBalance;
@@ -504,7 +505,7 @@ class PaymentController extends Controller
                         $expenseBalance=$expense->balance+0-($detail['credit']);
                         $expense->balance=$expenseBalance;
                         $expense->save();
-    
+
                         $accountFrom = Account::findOrFail($request->input('mode'));
                         $accountFromBalance=$accountFrom->balance+0-($detail['credit']);
                         $accountFrom->balance=$accountFromBalance;
@@ -514,7 +515,7 @@ class PaymentController extends Controller
                         $capital_balance=$capital->balance+0-($detail['credit']);
                         $capital->balance=$capital_balance;
                         $capital->save();
-    
+
                         $entryDetails['creditAmount']=0.00;
                         $entryDetails['debitAmount']=$detail['credit'];
                         $entryDetails['balance']=$expenseBalance;
@@ -532,7 +533,7 @@ class PaymentController extends Controller
                         $entryDetailsTwo['client']=null;
                         $entryDetailsTwo['subType']=$detail['transactionSubCategory'];
                         $entryDetailsTwo['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['debitAmount']=0.00;
                         $methodEntryDetails['creditAmount']=$detail['credit'];
                         $methodEntryDetails['balance']=$accountFromBalance;
@@ -547,7 +548,7 @@ class PaymentController extends Controller
                         $expenseBalance=$expense->balance+($detail['debit']);
                         $expense->balance=$expenseBalance;
                         $expense->save();
-    
+
                         $accountFrom = Account::findOrFail($request->input('mode'));
                         $accountFromBalance=$accountFrom->balance+($detail['debit']);
                         $accountFrom->balance=$accountFromBalance;
@@ -557,7 +558,7 @@ class PaymentController extends Controller
                         $capital_balance=$capital->balance+($detail['debit']);
                         $capital->balance=$capital_balance;
                         $capital->save();
-    
+
                         $entryDetails['debitAmount']=0.00;
                         $entryDetails['creditAmount']=$detail['debit'];
                         $entryDetails['balance']=$expenseBalance;
@@ -575,7 +576,7 @@ class PaymentController extends Controller
                         $entryDetailsTwo['client']=null;
                         $entryDetailsTwo['subType']=$detail['transactionSubCategory'];
                         $entryDetailsTwo['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['creditAmount']=0.00;
                         $methodEntryDetails['debitAmount']=$detail['debit'];
                         $methodEntryDetails['balance']=$accountFromBalance;
@@ -624,12 +625,12 @@ class PaymentController extends Controller
                         $expenseBalance=$expense->balance+0-($detail['credit']);
                         $expense->balance=$expenseBalance;
                         $expense->save();
-    
+
                         $accountFrom = Account::findOrFail($request->input('mode'));
                         $accountFromBalance=$accountFrom->balance+0-($detail['credit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
-    
+
                         $entryDetails['creditAmount']=0.00;
                         $entryDetails['debitAmount']=$detail['credit'];
                         $entryDetails['balance']=$expenseBalance;
@@ -638,7 +639,7 @@ class PaymentController extends Controller
                         $entryDetails['client']=null;
                         $entryDetails['subType']=$detail['transactionSubCategory'];
                         $entryDetails['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['debitAmount']=0.00;
                         $methodEntryDetails['creditAmount']=$detail['credit'];
                         $methodEntryDetails['balance']=$accountFromBalance;
@@ -653,12 +654,12 @@ class PaymentController extends Controller
                         $expenseBalance=$expense->balance+($detail['debit']);
                         $expense->balance=$expenseBalance;
                         $expense->save();
-    
+
                         $accountFrom = Account::findOrFail($request->input('mode'));
                         $accountFromBalance=$accountFrom->balance+($detail['debit']);
                         $accountFrom->balance=$accountFromBalance;
                         $accountFrom->save();
-    
+
                         $entryDetails['debitAmount']=0.00;
                         $entryDetails['creditAmount']=$detail['debit'];
                         $entryDetails['balance']=$expenseBalance;
@@ -667,7 +668,7 @@ class PaymentController extends Controller
                         $entryDetails['client']=null;
                         $entryDetails['subType']=$detail['transactionSubCategory'];
                         $entryDetails['refNo']=$detail['invoiceNo'];
-    
+
                         $methodEntryDetails['creditAmount']=0.00;
                         $methodEntryDetails['debitAmount']=$detail['debit'];
                         $methodEntryDetails['balance']=$accountFromBalance;

@@ -22,7 +22,7 @@ class AccountController extends Controller
         //     $totalDebit = $account->transactions->sum('debitAmount');
         //     $totalCredit = $account->transactions->sum('creditAmount');
         //     $balance = $totalDebit - $totalCredit;
-    
+
         //     return [
         //         'id' => $account->id,
         //         'name' => $account->name,
@@ -97,7 +97,7 @@ class AccountController extends Controller
         } else {
             $capital=0;
         }
-        
+
         $total_asset=$liabilities+$capital;
 
         return Inertia::render('Account/Index', [
@@ -188,7 +188,7 @@ class AccountController extends Controller
     }
 
     public function statement(string $id){
-        $transactions = Transaction::where('account', $id)->with('service', 'service')->with('account', 'account')->get();
+        $transactions = Transaction::where('account', $id)->with('service', 'service')->with('account', 'account')->orderBy('created_at', 'desc')->get();
         if (!$transactions) {
             abort(404, 'Transactions not found');
         }

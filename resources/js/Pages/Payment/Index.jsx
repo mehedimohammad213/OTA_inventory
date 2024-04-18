@@ -78,6 +78,9 @@ export default function Add({ auth, transactions }) {
                                                     ID
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
+                                                    Issue Date
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
                                                     Transaction Details
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
@@ -98,9 +101,6 @@ export default function Add({ auth, transactions }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Balance (BDT)
                                                 </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Issue Date
-                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -109,6 +109,11 @@ export default function Add({ auth, transactions }) {
                                                     <tr key={transaction.id}>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {transaction.id}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {prettifyDate(
+                                                                transaction.issueDate
+                                                            )}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
@@ -150,11 +155,6 @@ export default function Add({ auth, transactions }) {
                                                             {
                                                                 transaction.balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                                             }
-                                                        </td>
-                                                        <td className="py-2 px-4 border-b text-center">
-                                                            {prettifyDate(
-                                                                transaction.issueDate
-                                                            )}
                                                         </td>
                                                     </tr>
                                                 )
