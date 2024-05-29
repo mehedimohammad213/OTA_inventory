@@ -324,7 +324,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             value={
                                                                 item.transactionDetails
                                                             }
-                                                            className="mt-1 text-[12px] input_width_custom px-1 block w-100"
+                                                            className="mt-1 text-[12px]  px-1 block w-[300px]"
                                                             autoComplete={`transactionDetails_${index}`}
                                                             required
                                                             onChange={(e) => {
@@ -668,9 +668,9 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             value={
                                                                 item.invoiceNo
                                                             }
-                                                            className="mt-1 text-[12px] px-1 input_width_custom block w-100"
+                                                            className="mt-1 text-[12px] px-1 block w-[40px]"
                                                             autoComplete={`invoiceNo_${index}`}
-                                                            required
+                                                            // required
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [
@@ -709,9 +709,9 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             type="text"
                                                             name="note"
                                                             value={item.note}
-                                                            className="mt-1 text-[12px]  px-1 input_width_custom block w-100"
+                                                            className="mt-1 text-[12px]  px-1  block w-[40px]"
                                                             autoComplete={`note_${index}`}
-                                                            required
+                                                            // required
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [
