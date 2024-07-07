@@ -14,7 +14,7 @@ export default function Add({
     visa_prices,
 }) {
     const { data, setData, post, processing, errors, reset } = useForm({
-        service: "",
+        service: "Visa",
         details: [
             {
                 passportNo: "",
@@ -30,9 +30,11 @@ export default function Add({
                 remarks: "",
                 client: "",
                 issueDate: new Date().toISOString().split("T")[0],
-                visaType: "",
+                visaType: "Tourist Visa",
                 country_list: [],
                 visa_type_list: [],
+                paxType:"Regular",
+                paxTypeName:"",
             },
         ],
     });
@@ -95,12 +97,53 @@ export default function Add({
         post(route("service.store"));
     };
 
+    // const tableRowHandler = (purpose, index = "") => {
+    //     if (purpose === "add") {
+    //         const tempObj = {
+    //             passportNo: "",
+    //             mobileNo: "",
+    //             passportType: "Regular",
+    //             customerName: "",
+    //             visaCountry: "",
+    //             vendor: "",
+    //             cost: "",
+    //             sale: "",
+    //             profit: "",
+    //             remarks: "",
+    //             client: "",
+    //             issueDate: new Date().toISOString().split("T")[0],
+    //             visaType: "",
+    //             country_list: [],
+    //             visa_type_list: [],
+    //             paxType: "",
+    //         };
+
+    //         console.log('tempObj',tempObj)
+
+    //         const previousDetails = [...data.details];
+    //         console.log('previousDetails',previousDetails)
+
+    //         if (previousDetails[0]?.paxType === "Group" || previousDetails[0]?.paxType === "Family") {
+    //             setData("details", [...data.details, previousDetails[0]]);
+    //             console.log('setData1111',setData("details", [...data.details, previousDetails[0]]))
+
+    //         } else {
+    //             setData("details", [...data.details, tempObj]);
+    //             console.log('setData22222',setData("details", [...data.details, tempObj]))
+    //         }
+
+    //     } else if (purpose === "remove") {
+    //         const updatedDetails = [...data.details];
+    //         updatedDetails.splice(index, 1);
+    //         setData("details", updatedDetails);
+    //     }
+    // };
+
     const tableRowHandler = (purpose, index = "") => {
         if (purpose === "add") {
             const tempObj = {
                 passportNo: "",
                 mobileNo: "",
-                // passportExpiryDate: "",
                 passportType: "Regular",
                 customerName: "",
                 visaCountry: "",
@@ -114,15 +157,30 @@ export default function Add({
                 visaType: "",
                 country_list: [],
                 visa_type_list: [],
+                paxType: "",
+                paxTypeName:"",
             };
 
-            setData("details", [...data.details, tempObj]);
+            const previousDetails = [...data.details];
+
+            if (previousDetails[0]?.paxType === "Group" || previousDetails[0]?.paxType === "Family") {
+                const newRow = {
+                    ...previousDetails[0],
+                    passportNo: "",
+                    mobileNo: "",
+                    customerName: "",
+                };
+                setData("details", [...data.details, newRow]);
+            } else {
+                setData("details", [...data.details, tempObj]);
+            }
         } else if (purpose === "remove") {
             const updatedDetails = [...data.details];
             updatedDetails.splice(index, 1);
             setData("details", updatedDetails);
         }
     };
+
 
     useEffect(() => {
         const filteredVendors = vendors.filter(
@@ -223,6 +281,15 @@ export default function Add({
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Client
                                                 </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Pax Type
+                                                </th>
+    {(data.details.some(item => item.paxType === "Group" )) && (
+        <th className="py-2 px-4 border-b text-center">Group Name</th>
+    )}
+    {(data.details.some(item => item.paxType === "Family")) && (
+        <th className="py-2 px-4 border-b text-center">Family Name</th>
+    )}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Pax Name
                                                 </th>
@@ -374,6 +441,105 @@ export default function Add({
                                                             className="mt-2"
                                                         />
                                                     </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <select
+                                                            id={`paxType${index}`}
+                                                            name="paxType"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={
+                                                                item.paxType
+                                                            }
+                                                            // required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].paxType =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">
+                                                                Select
+                                                            </option>
+                                                            <option value="Regular">
+                                                                Regular
+                                                            </option>
+                                                            <option value="Group">
+                                                                Group
+                                                            </option>
+                                                            <option value="Family">
+                                                                Family
+                                                            </option>
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .paxType
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    {(data.details.some(item => item.paxType === "Group" || item.paxType === "Family")) && (
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`paxTypeName${index}`}
+                                                            type="text"
+                                                            name="paxTypeName"
+                                                            value={
+                                                                item.paxTypeName
+                                                            }
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`paxTypeName${index}`}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].paxTypeName =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .paxTypeName
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                )}
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
                                                             id={`customerName_${index}`}

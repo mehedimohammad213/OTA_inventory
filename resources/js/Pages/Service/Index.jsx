@@ -24,6 +24,7 @@ export default function Index({ auth, services }) {
     const [searchKeyword, setSearchKeyword] = useState("");
     const [filteredStatus, setFilteredStatus] = useState("All");
     const [filteredService, setFilteredService] = useState("All");
+    const [filteredType, setFilteredType] = useState("All");
     const [confirmingServiceDeletion, setConfirmingServiceDeletion] =
         useState(false);
     const [confirmingServiceApproval, setConfirmingServiceApproval] =
@@ -43,27 +44,45 @@ export default function Index({ auth, services }) {
         setFilteredService(e.target.value);
     };
 
-    const filteredServices = services.filter(
-        (service) =>
-            (service.client.name
-                .toLowerCase()
-                .includes(searchKeyword.toLowerCase()) ||
-            auth.user.role === "USER"
-                ? service.client.name
-                      .toLowerCase()
-                      .includes(searchKeyword.toLowerCase())
-                : service.added_by.name
-                      .toLowerCase()
-                      .includes(searchKeyword.toLowerCase())) &&
-            (filteredStatus === "All" ||
-                service.status
-                    .toLowerCase()
-                    .includes(filteredStatus.toLowerCase())) &&
-            (filteredService === "All" ||
-                service.service
-                    .toLowerCase()
-                    .includes(filteredService.toLowerCase()))
-    );
+    const handleTypeChange = (e) => {
+        setFilteredType(e.target.value);
+    };
+
+
+    const filteredServices = services.filter((service) => {
+        const clientNameMatch = service.client.name && service.client.name.toLowerCase().includes(searchKeyword.toLowerCase());
+        // const paxTypeMatch = service.paxType && service.paxType.toLowerCase().includes(searchKeyword.toLowerCase());
+        // const remarksMatch = service.remarks && service.remarks.toLowerCase().includes(searchKeyword.toLowerCase());
+        const paxTypeNameMatch = service.paxTypeName && service.paxTypeName.toLowerCase().includes(searchKeyword.toLowerCase());
+
+        const userRoleMatch = auth.user.role === "USER"
+            ? service.client.name && service.client.name.toLowerCase().includes(searchKeyword.toLowerCase())
+            : service.added_by.name && service.added_by.name.toLowerCase().includes(searchKeyword.toLowerCase());
+
+        const statusMatch = filteredStatus === "All" || service.status.toLowerCase().includes(filteredStatus.toLowerCase());
+        const serviceMatch = filteredService === "All" || service.service.toLowerCase().includes(filteredService.toLowerCase());
+        const typeMatch = filteredType === "All" || (service.paxType && service.paxType.toLowerCase() === filteredType.toLowerCase());
+
+        // console.log(`Checking service paxType: ${service.paxType} against filteredType: ${filteredType}`);
+        // console.log("Type Match:", typeMatch);
+
+        return (
+            (clientNameMatch || userRoleMatch || paxTypeNameMatch) &&
+            statusMatch &&
+            serviceMatch &&
+            typeMatch
+        );
+    });
+
+    // console.log("Filtered Services:", filteredServices);
+
+    // console.log("Filtered Type:", filteredType);
+
+    // services.forEach((service, index) => {
+    //     console.log(`Service ${index} paxType:`, service.paxType);
+    // });
+
+
 
     const confirmServiceDeletion = (event, id) => {
         event.preventDefault();
@@ -135,12 +154,20 @@ export default function Index({ auth, services }) {
             year: "2-digit",
         });
 };
-const downloadExcel = () => {
 
+const downloadExcel = () => {
+    const prettifyDate1 = (dateString) => {
+        const date = new Date(dateString);
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const day = date.getDate().toString().padStart(2, "0");
+        const month = months[date.getMonth()];
+        const year = date.getFullYear().toString().slice(-2);
+        return `${day}-${month}-${year}`;
+    };
     const ws = XLSX.utils.json_to_sheet(filteredServices.map((service) => {
         return {
             ID: service.id || "N/A",
-            "Issue Date": prettifyDate(service.issueDate),
+            "Issue Date": prettifyDate1(service.issueDate),
             "Client / Company Name": service.client.name || "N/A",
             // "Vendor Name": service.vendor.name || "N/A",
             "Pax Name": service.customerName || "N/A",
@@ -156,6 +183,8 @@ const downloadExcel = () => {
             "Notes": service.remarks || "N/A",
             "Reviewed By": service.reviewer ? service.reviewer.name : "N/A",
             "Status": service.status || "N/A",
+            "PaxType": service.paxType || "N/A",
+            "PaxTypeName": service.paxTypeName || "N/A",
         };
     }));
 
@@ -220,6 +249,23 @@ const downloadExcel = () => {
                                 <option value="REJECTED">REJECTED</option>
                             </select>
                         </div>
+                        <div className="w-1/4 mr-4">
+    <select
+        id="client"
+        name="client"
+        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+        value={filteredType}
+        onChange={handleTypeChange}
+    >
+        <option value="" disabled>
+            Select Type
+        </option>
+        <option value="All">All</option>
+        <option value="Group">Group</option>
+        <option value="Family">Family</option>
+    </select>
+</div>
+
                         {auth.user.role === "USER" ||
                         auth.user.role === "ADMIN" || auth.user.role === "ACCOUNTANT" ? (
                             <>
@@ -288,6 +334,9 @@ const downloadExcel = () => {
                                                     ID
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
+                                                    Issue Date
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
                                                     Client / Company Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
@@ -306,8 +355,14 @@ const downloadExcel = () => {
                                                     Profit
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Issue Date
+                                                     Pax Type
                                                 </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                      Family/Group Name
+                                                </th>
+                                                {/* <th className="py-2 px-4 border-b text-center">
+                                                    Note
+                                                </th> */}
                                                 {auth.user.role ===
                                                     "ACCOUNTANT" && (
                                                     <th className="py-2 px-4 border-b text-center">
@@ -333,6 +388,11 @@ const downloadExcel = () => {
                                                     <tr>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {service.id}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {prettifyDate(
+                                                                service.issueDate
+                                                            )}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
@@ -373,10 +433,21 @@ const downloadExcel = () => {
                                                                 )}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
-                                                            {prettifyDate(
-                                                                service.issueDate
-                                                            )}
+                                                            {
+                                                                service.paxType?service.paxType:"N/A"
+                                                            }
                                                         </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                                service.paxTypeName?service.paxTypeName:"N/A"
+                                                            }
+                                                        </td>
+                                                        {/* <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                                service.remarks
+                                                                ?service.remarks:"N/A"
+                                                            }
+                                                        </td> */}
                                                         {auth.user.role ===
                                                             "ACCOUNTANT" && (
                                                             <td className="py-2 px-4 border-b text-center">

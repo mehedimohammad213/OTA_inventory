@@ -21,6 +21,8 @@ export default function Edit({
             {
                 passportNo: service.passportNo,
                 mobileNo: service.mobileNo,
+                paxType: service.paxType,
+                paxTypeName: service.paxTypeName,
                 // passportExpiryDate: new Date(service.passportExpiryDate)
                 //     .toISOString()
                 //     .split("T")[0],
@@ -54,6 +56,7 @@ export default function Edit({
             const tempObj = {
                 passportNo: "",
                 mobileNo: "",
+                paxType: "",
                 // passportExpiryDate: "",
                 passportType: "",
                 customerName: "",
@@ -257,6 +260,12 @@ export default function Edit({
                                                     Client
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
+                                                    Pax Type
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Family/Group Name
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
                                                     Pax Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
@@ -402,6 +411,100 @@ export default function Edit({
                                                                           .details[
                                                                           index
                                                                       ].client
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <select
+                                                            id={`paxType${index}`}
+                                                            name="paxType"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={
+                                                                item.paxType
+                                                            }
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].paxType =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">
+                                                                Select
+                                                            </option>
+                                                            <option value="Group">
+                                                                Group
+                                                            </option>
+                                                            <option value="Family">
+                                                                Family
+                                                            </option>
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .paxType
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`paxTypeName${index}`}
+                                                            type="text"
+                                                            name="paxTypeName"
+                                                            value={
+                                                                item.paxTypeName
+                                                            }
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`paxTypeName${index}`}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].paxTypeName =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .paxTypeName
                                                                     : ""
                                                             }
                                                             className="mt-2"

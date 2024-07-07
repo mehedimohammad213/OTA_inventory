@@ -24,9 +24,14 @@ class ServiceController extends Controller
     {
         $user=Auth::user();
         if ($user->role === 'USER') {
-            $services = Service::where('addedBy', Auth::id())->with('client', 'reviewer')->get();
+            $services = Service::where('addedBy', Auth::id())
+                                ->with('client', 'reviewer')
+                                ->orderBy('id', 'desc')
+                                ->get();
         } else {
-            $services = Service::with('client', 'addedBy')->get();
+            $services = Service::with('client', 'addedBy')
+                                ->orderBy('id', 'desc')
+                                ->get();
         }
         return Inertia::render('Service/Index',[
             'services'=>$services,
@@ -108,6 +113,8 @@ class ServiceController extends Controller
                     "client"=>$detail['client'],
                     "issueDate"=>$detail['issueDate'],
                     "visaType"=>$detail['visaType'],
+                    "paxType"=>$detail['paxType'],
+                    "paxTypeName"=>$detail['paxTypeName'],
                 ];
                 $services[] = $serviceData;
             }
@@ -200,6 +207,8 @@ class ServiceController extends Controller
             $service->client = $details['client'];
             $service->issueDate = $details['issueDate'];
             $service->visaType = $details['visaType'];
+            $service->paxType = $details['paxType'];
+            $service->paxTypeName = $details['paxTypeName'];
 
             $service->save();
 
