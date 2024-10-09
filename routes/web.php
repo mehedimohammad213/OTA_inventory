@@ -9,6 +9,7 @@ use App\Http\Controllers\VendorController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\PDFController;
 use App\Models\Account;
 
 /*
@@ -21,6 +22,9 @@ use App\Models\Account;
 | contains the "web" middleware group. Now create something great!
 |
 */
+
+Route::get('/download-pdf', [PDFController::class, 'downloadPDF'])->name('download.pdf');
+
 
 Route::get('/', function () {
 //    return Inertia::render('Welcome', [

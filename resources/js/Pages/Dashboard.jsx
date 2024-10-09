@@ -66,6 +66,8 @@ export default function Dashboard({
                         )}
                         {auth.user.role === "ACCOUNTANT" && (
                             <>
+
+
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Total Client:</p>
@@ -126,6 +128,12 @@ export default function Dashboard({
                         )}
                         {auth.user.role === "ADMIN" && (
                             <>
+     <button
+    className="bg-blue-500 text-white px-4 py-2 rounded"
+    onClick={() => window.location.href = '/download-pdf'}
+>
+    Download PDF
+</button>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg mr-4">
                                         <p>Capital / Current Balance:</p>
