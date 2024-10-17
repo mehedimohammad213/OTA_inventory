@@ -130,6 +130,9 @@ class ServiceController extends Controller
                                 'profit' => $booking['Net Profit'] ?? null,
                                 'gross_profit' => $booking['Gross Profit'] ?? null,
                                 'sale' => $booking['Sale Price'] ?? null,
+                                'passportNo' => $booking['Passport No'] ?? null,
+                                'mobileNo' => $booking['Mobile No'] ?? null,
+
                             ]
                         );
                     }

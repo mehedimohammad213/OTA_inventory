@@ -30,6 +30,8 @@ class Service extends Model
         'profit',
         'gross_profit',
         'sale',
+        "passportNo",
+        "mobileNo",
     ];
 
     public function client() {

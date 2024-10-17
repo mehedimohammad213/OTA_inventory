@@ -15,11 +15,38 @@ export default function Edit({
     visa_prices,
     type,
 }) {
+
     const { data, setData, patch, processing, errors, reset } = useForm({
         service: service.service,
+        // details: [
+        //     {
+        //         passportNo: service.passportNo,
+        //         mobileNo: service.mobileNo,
+        //         paxType: service.paxType,
+        //         paxTypeName: service.paxTypeName,
+        //         // passportExpiryDate: new Date(service.passportExpiryDate)
+        //         //     .toISOString()
+        //         //     .split("T")[0],
+        //         passportType: service.passportType,
+        //         customerName: service.customerName,
+        //         visaCountry: service.visaCountry,
+        //         vendor: service.vendor,
+        //         cost: service.cost,
+        //         sale: service.sale,
+        //         profit: service.profit,
+        //         remarks: service.remarks,
+        //         client: service.client,
+        //         issueDate: new Date(service.issueDate)
+        //             .toISOString()
+        //             .split("T")[0],
+        //         visaType: service.visaType,
+        //         country_list: [],
+        //         visa_type_list: [],
+        //     },
+        // ],
         details: [
             {
-                passportNo: service.passportNo,
+                       passportNo: service.passportNo,
                 mobileNo: service.mobileNo,
                 paxType: service.paxType,
                 paxTypeName: service.paxTypeName,
@@ -41,11 +68,29 @@ export default function Edit({
                 visaType: service.visaType,
                 country_list: [],
                 visa_type_list: [],
+                // New fields from the second block
+                travel_date: service.travel_date,
+
+
+                sector:  service.sector,
+                ticket_no:  service.ticket_no,
+                airlines:  service.airlines,
+                cabin:  service.cabin,
+
+                addedBy: '5',
+                final_cost:  service.final_cost,
+                gross_profit:  service.gross_profit
             },
         ],
-    });
-    const [filteredVendors, setFilteredVendors] = useState([]);
 
+    });
+    console.log("Service object:", service.vendor);
+
+    const [filteredVendors, setFilteredVendors] = useState([]);
+    const airlines = ["Novoair", "Thai Airways", "Singapore Airlines", "Indigo", "US Bangla Air Astra","Turkish Airlines", "Singapore Airlines", "Air India","China Southern", "Malaysia Airlines","Qatar Airways", "Biman Bangladesh","Cathay Pacific","China Southern", ];
+    const cabin = ["Business", "Economy", "Premium Economy", ];
+
+console.log("data inputt",data)
     const submit = async (e) => {
         e.preventDefault();
         patch(route("service.update", { id: service.id }));
@@ -133,10 +178,12 @@ export default function Edit({
     };
 
     useEffect(() => {
+        if(data.service==='Visa'){
         const filteredVendors = vendors.filter(
             (vendor) => vendor.category === data.service
         );
         setFilteredVendors(filteredVendors);
+    }
         if (type === "show") {
             disableAllFields();
         }
@@ -208,6 +255,7 @@ export default function Edit({
                                         >
                                             <option value="">Select</option>
                                             <option value="Visa">Visa</option>
+                                            <option value="Flight">Flight</option>
                                         </select>
                                         <InputError
                                             message={errors.service}
@@ -247,6 +295,7 @@ export default function Edit({
                                         type === "show" ? "mt-4" : "mt-4"
                                     }`}
                                 >
+                                    {data.service === "Visa" && (
                                     <table className="w-full bg-white border border-gray-300 table-auto">
                                         <thead>
                                             <tr>
@@ -1194,7 +1243,893 @@ export default function Edit({
                                                 </tr>
                                             ))}
                                         </tbody>
+                                    </table>)}
+                                    {data.service === "Flight" && (
+    <div>
+ <table className="w-full bg-white border border-gray-300 table-auto">
+                                        <thead>
+                                            <tr>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    No
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Issue Date
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Client
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Travel Date
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Sector
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Pax Name
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Ticket No
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Airlines
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Cabin
+                                                </th>
+
+                                                {/* <th className="py-2 px-4 border-b text-center">
+                                                    Passport Expiry Date
+                                                </th> */}
+                                                <th className="py-2 px-4 border-b text-center">
+                                               Vendor
+                                                </th>
+
+
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Cost
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Final   Cost
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Net Profit
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Gross Profit
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Sale Price
+                                                </th>
+                                                {/* <th className="py-2 px-4 border-b text-center">
+                                                    Action
+                                                </th> */}
+                                                <th className="py-2 px-4 border-b text-center">
+                                                Note
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {data.details.map((item, index) => (
+                                                <tr key={index}>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {index + 1}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`issueDate_${index}`}
+                                                            type="date"
+                                                            name="issueDate"
+                                                            value={
+                                                                item.issueDate
+                                                            }
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`issueDate_${index}`}
+                                                            required
+                                                            onKeyDown={(e) => {
+                                                                e.preventDefault();
+                                                            }}
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].issueDate =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .issueDate
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <select
+                                                            id={`client_${index}`}
+                                                            name="client"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={item.client}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].client =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">
+                                                                Select
+                                                            </option>
+                                                            {clients.map(
+                                                                (client) => (
+                                                                    <option
+                                                                        key={
+                                                                            client.id
+                                                                        }
+                                                                        value={
+                                                                            client.id
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            client.name
+                                                                        }
+                                                                    </option>
+                                                                )
+                                                            )}
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].client
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`travel_date_${index}`}
+                                                            type="date"
+                                                            name="travel_date"
+                                                            value={
+                                                                item.travel_date
+                                                            }
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`travel_date_${index}`}
+                                                            required
+                                                            onKeyDown={(e) => {
+                                                                e.preventDefault();
+                                                            }}
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].travel_date =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .travel_date
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`sector_${index}`}
+                                                            type="text"
+                                                            name="sector"
+                                                            value={
+                                                                item.sector
+                                                            }
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`sector_${index}`}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].sector =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .sector
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`customerName_${index}`}
+                                                            type="text"
+                                                            name="customerName"
+                                                            value={
+                                                                item.customerName
+                                                            }
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`customerName_${index}`}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].customerName =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .customerName
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`ticket_no_${index}`}
+                                                            type="text"
+                                                            name="ticket_no"
+                                                            value={
+                                                                item.ticket_no
+                                                            }
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`ticket_no_${index}`}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].ticket_no =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .ticket_no
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <select
+                                                            id={`airlines_${index}`}
+                                                            name="airlines"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={item.airlines}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].airlines =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                                generateCountry(
+                                                                    index
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">Select</option>
+    {airlines.map((airline, i) => (
+        <option key={i} value={airline}>
+            {airline}
+        </option>
+    ))}
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].airlines
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <select
+    id={`cabin_${index}`}
+    name="cabin"
+    className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+    value={item.cabin}
+    required
+    onChange={(e) => {
+        const updatedDetails = [...data.details];
+        updatedDetails[index].cabin = e.target.value;
+        setData("details", updatedDetails);
+        generateCountry(index);
+    }}
+>
+    <option value="">Select</option>
+    {cabin.map((airline, i) => (
+        <option key={i} value={airline}>
+            {airline}
+        </option>
+    ))}
+</select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].vendor
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <select
+                                                            id={`vendor_${index}`}
+                                                            name="vendor"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={item.vendor}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].vendor =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                                generateCountry(
+                                                                    index
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">
+                                                                Select
+                                                            </option>
+                                                            {vendors.map(
+                                                                (vendor) => (
+                                                                    <option
+                                                                        key={
+                                                                            vendor.id
+                                                                        }
+                                                                        value={
+                                                                            vendor.id
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            vendor.name
+                                                                        }
+                                                                    </option>
+                                                                )
+                                                            )}
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].vendor
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+
+
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`cost_${index}`}
+                                                            type="number"
+                                                            name="cost"
+                                                            value={service.cost}
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`cost_${index}`}
+                                                            required
+                                                            disabled={
+                                                                auth.user
+                                                                    .role ===
+                                                                    "USER" ||
+                                                                auth.user
+                                                                    .role ===
+                                                                    "ACCOUNTANT"
+                                                                    ? true
+                                                                    : false
+                                                            }
+                                                            onChange={(e) => {
+                                                                const cost =
+                                                                    parseFloat(
+                                                                        e.target
+                                                                            .value
+                                                                    );
+                                                                const sale =
+                                                                    parseFloat(
+                                                                        data
+                                                                            .details[
+                                                                            index
+                                                                        ].sale
+                                                                    ) || 0;
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ] = {
+                                                                    ...updatedDetails[
+                                                                        index
+                                                                    ],
+                                                                    cost,
+                                                                    sale,
+                                                                    profit:
+                                                                        cost -
+                                                                        sale,
+                                                                };
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].cost
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`final_cost_${index}`}
+                                                            type="number"
+                                                            name="final_cost"
+                                                            value={item.final_cost}
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`final_cost_${index}`}
+                                                            required
+                                                            disabled={
+                                                                auth.user
+                                                                    .role ===
+                                                                    "USER" ||
+                                                                auth.user
+                                                                    .role ===
+                                                                    "ACCOUNTANT"
+                                                                    ? true
+                                                                    : false
+                                                            }
+                                                            onChange={(e) => {
+                                                                const final_cost =
+                                                                    parseFloat(
+                                                                        e.target
+                                                                            .value
+                                                                    );
+                                                                const sale =
+                                                                    parseFloat(
+                                                                        data
+                                                                            .details[
+                                                                            index
+                                                                        ].sale
+                                                                    ) || 0;
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ] = {
+                                                                    ...updatedDetails[
+                                                                        index
+                                                                    ],
+                                                                    final_cost,
+                                                                    sale,
+                                                                    profit:
+                                                                    final_cost -
+                                                                        sale,
+                                                                };
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].cost
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`profit_${index}`}
+                                                            type="number"
+                                                            name="profit"
+                                                            value={service.profit}
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`profit_${index}`}
+                                                            required
+                                                            disabled={
+                                                                auth.user
+                                                                    .role ===
+                                                                    "USER" ||
+                                                                auth.user
+                                                                    .role ===
+                                                                    "ACCOUNTANT"
+                                                                    ? true
+                                                                    : false
+                                                            }
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].profit =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].profit
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`gross_profit_${index}`}
+                                                            type="number"
+                                                            name="gross_profit"
+                                                            value={item.gross_profit}
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`gross_profit_${index}`}
+                                                            required
+                                                            disabled={
+                                                                auth.user
+                                                                    .role ===
+                                                                    "USER" ||
+                                                                auth.user
+                                                                    .role ===
+                                                                    "ACCOUNTANT"
+                                                                    ? true
+                                                                    : false
+                                                            }
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].gross_profit =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].profit
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`sale_${index}`}
+                                                            type="number"
+                                                            name="sale"
+                                                            value={service.sale}
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`sale_${index}`}
+                                                            required
+                                                            disabled={
+                                                                auth.user
+                                                                    .role ===
+                                                                    "USER" ||
+                                                                auth.user
+                                                                    .role ===
+                                                                    "ACCOUNTANT"
+                                                                    ? true
+                                                                    : false
+                                                            }
+                                                            onChange={(e) => {
+                                                                const sale =
+                                                                    parseFloat(
+                                                                        e.target
+                                                                            .value
+                                                                    );
+                                                                const cost =
+                                                                    parseFloat(
+                                                                        data
+                                                                            .details[
+                                                                            index
+                                                                        ].cost
+                                                                    ) || 0;
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ] = {
+                                                                    ...updatedDetails[
+                                                                        index
+                                                                    ],
+                                                                    cost,
+                                                                    sale,
+                                                                    profit:
+                                                                        cost -
+                                                                        sale,
+                                                                };
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].sale
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <TextInput
+                                                            id={`remarks_${index}`}
+                                                            type="text"
+                                                            name="remarks"
+                                                            value={item.remarks}
+                                                            className="mt-1 block w-100"
+                                                            autoComplete={`remarks_${index}`}
+                                                            // required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].remarks =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].remarks
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+
+                                                    {/* {type === "edit" &&
+                                                        service.status ===
+                                                            "PENDING" && (
+                                                            <td className="py-2 px-6 border-b text-center">
+                                                                <div
+                                                                    className="rounded-full bg-red-500 p-2"
+                                                                    onClick={() =>
+                                                                        tableRowHandler(
+                                                                            "remove",
+                                                                            index
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <svg
+                                                                        xmlns="http://www.w3.org/2000/svg"
+                                                                        fill="none"
+                                                                        viewBox="0 0 24 24"
+                                                                        stroke="currentColor"
+                                                                        className="h-5 w-5 text-white cursor-pointer"
+                                                                    >
+                                                                        <path
+                                                                            strokeLinecap="round"
+                                                                            strokeLinejoin="round"
+                                                                            strokeWidth="2"
+                                                                            d="M20 12H4"
+                                                                        />
+                                                                    </svg>
+                                                                </div>
+                                                            </td>
+                                                        )} */}
+                                                </tr>
+                                            ))}
+                                        </tbody>
                                     </table>
+        </div>)}
                                 </div>
 
                                 {/* <div className="flex space-x-4 mt-4">
