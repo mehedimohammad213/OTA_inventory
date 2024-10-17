@@ -9,6 +9,29 @@ class Service extends Model
 {
     use HasFactory;
 
+ protected $fillable = [
+        'issue_date',
+        'travel_date',
+        'sector',
+        'pax_name',
+        'ticket_no',
+        'pnr',
+        'airlines',
+        'cabin',
+        'client',
+        'vendor',
+        'service',
+        'addedBy',
+        'customerName',
+        'sale_price',
+        'remarks',
+        'cost',
+        'final_cost',
+        'profit',
+        'gross_profit',
+        'sale',
+    ];
+
     public function client() {
         return $this->belongsTo(Client::class, 'client', 'id');
     }

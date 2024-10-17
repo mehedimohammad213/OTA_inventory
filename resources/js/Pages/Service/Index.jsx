@@ -288,23 +288,54 @@ const downloadExcel = () => {
                                 >
                                     Issue
                                 </Link>
+                                <div className="flex space-x-4">
                                 <button
-                                        className="rounded-full bg-green-500 p-2"
-                                        onClick={() => downloadExcel()}
-                                    >
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                            className="h-5 w-5 text-white cursor-pointer"
-                                        >
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path strokeWidth="2" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
-                                            <path strokeWidth="2" d="M7 11l5 5l5 -5" />
-                                            <path strokeWidth="2" d="M12 4l0 15" />
-                                        </svg>
-                                </button>
+    className="rounded-full bg-green-500 p-2"
+    onClick={async () => {
+        try {
+            const response = await axios.post('/api/fetch-bookings'); // Use axios to send POST request
+            if (response.status === 200) {
+                alert('Data uploaded successfully!');
+            }
+        } catch (error) {
+            console.error('Error uploading data:', error.response || error.message);
+            alert('Failed to upload data. Please try again.');
+        }
+    }}
+>
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        className="h-5 w-5 text-white cursor-pointer"
+    >
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 11l5 5l5 -5" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4l0 15" />
+    </svg>
+</button>
+
+    <button
+        className="rounded-full bg-green-500 p-2"
+        onClick={() => downloadExcel()}
+    >
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            className="h-5 w-5 text-white cursor-pointer"
+        >
+            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+            <path strokeWidth="2" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+            <path strokeWidth="2" d="M7 11l5 5l5 -5" />
+            <path strokeWidth="2" d="M12 4l0 15" />
+        </svg>
+    </button>
+</div>
+
 
                             </>
                         ) : (

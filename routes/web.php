@@ -24,6 +24,8 @@ use App\Models\Account;
 */
 
 Route::get('/download-pdf', [PDFController::class, 'downloadPDF'])->name('download.pdf');
+Route::get('/fetch-bookings', [ServiceController::class, 'fetchAndSaveBookings']);
+Route::post('/api/fetch-bookings', [ServiceController::class, 'fetchAndSaveBookings']);
 
 
 Route::get('/', function () {

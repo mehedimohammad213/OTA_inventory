@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use \DateTime;
+use \Exception;
 
 class ServiceController extends Controller
 {
@@ -37,6 +40,111 @@ class ServiceController extends Controller
             'services'=>$services,
         ]);
     }
+
+
+    public function fetchAndSaveBookings()
+    {
+        $urls = [
+            'https://script.google.com/macros/s/AKfycbwMxvYyCDlt7VR7Ym7msM8E5wgJpG9RqhiCld4Eu0X5DoxlS_tfa1UIgyqGstQBmLLw/exec',
+        ];
+
+        foreach ($urls as $url) {
+            $response = Http::get($url);
+
+            if ($response->successful()) {
+                $bookings = $response->json();
+
+                Log::info('Fetched room bookings from ' . $url, $bookings);
+
+                try {
+                    foreach ($bookings as $booking) {
+                        // Parse Issue Date
+                        $issueDate = $booking['Issue Date'] ?? null;
+                        if ($issueDate) {
+                            try {
+                                $dateTime = new DateTime($issueDate);
+                                $formattedIssueDate = $dateTime->format('Y-m-d H:i:s');
+                            } catch (Exception $e) {
+                                Log::warning('Invalid issue date format: ' . $issueDate);
+                                $formattedIssueDate = null;
+                            }
+                        }
+
+                        // Parse Travel Date
+                        $travelDate = $booking['Travel Date'] ?? null;
+                        if ($travelDate) {
+                            try {
+                                $travelDateTime = new DateTime($travelDate);
+                                $formattedTravelDate = $travelDateTime->format('Y-m-d');
+                            } catch (Exception $e) {
+                                Log::warning('Invalid travel date format: ' . $travelDate);
+                                $formattedTravelDate = null;
+                            }
+                        }
+
+                        // Fetch the Client ID from the database using the Client Name
+                        $clientName = $booking['Client'] ?? null;
+                        $clientId = null; // Default if not found
+
+                        if ($clientName) {
+                            $clientRecord = DB::table('clients')->where('name', $clientName)->first();
+
+                            if ($clientRecord) {
+                                $clientId = $clientRecord->id;
+                            } else {
+                                Log::warning('Client not found in the database: ' . $clientName);
+                            }
+                        }
+
+                        // Fetch the Vendor ID (assuming similar logic applies)
+                        $vendorName = $booking['Vendor'] ?? null;
+                        $vendorId = null; // Default if not found
+
+                        if ($vendorName) {
+                            $vendorRecord = DB::table('vendors')->where('name', $vendorName)->first();
+
+                            if ($vendorRecord) {
+                                $vendorId = $vendorRecord->id;
+                            } else {
+                                Log::warning('Vendor not found in the database: ' . $vendorName);
+                            }
+                        }
+                        Log::warning('pax name: ' . $booking['Pax Name']);
+                        Service::updateOrCreate(
+                            ['pnr' => $booking['PNR'] ?? null],
+                            [
+                                'issueDate' => $formattedIssueDate,
+                                'travel_date' => $formattedTravelDate,
+                                'sector' => $booking['Sector'] ?? null,
+                                'customerName' => $booking['Pax Name'] ?? null,
+                                'ticket_no' => $booking['Ticket No'] ?? null,
+                                'airlines' => $booking['Airlines'] ?? null,
+                                'cabin' => $booking['Cabin'] ?? null,
+                                'client' => $clientId,
+                                'vendor' => $vendorId,
+                                'service' => 'Flight',
+                                'addedBy' => '5',
+                                'remarks' => $booking['Note'] ?? null,
+                                'final_cost' => $booking['Final Cost'] ?? null,
+                                'cost' => $booking['Cost'] ?? null,
+                                'profit' => $booking['Net Profit'] ?? null,
+                                'gross_profit' => $booking['Gross Profit'] ?? null,
+                                'sale' => $booking['Sale Price'] ?? null,
+                            ]
+                        );
+                    }
+
+                } catch (\Exception $e) {
+                    Log::error('Error saving room booking from ' . $url, ['error' => $e->getMessage()]);
+                }
+            } else {
+                Log::error('Failed to fetch room bookings from ' . $url, ['status' => $response->status(), 'body' => $response->body()]);
+            }
+        }
+
+        return response()->json(['message' => 'Room bookings fetched and saved successfully']);
+    }
+
 
     /**
      * Show the form for creating a new resource.
