@@ -289,8 +289,9 @@ const downloadExcel = () => {
                                     Issue
                                 </Link>
                                 <div className="flex space-x-4">
+                                {auth.user && auth.user.role === 'ADMIN' && (
                                 <button
-    className="rounded-full bg-green-500 p-2"
+    className="rounded-full bg-red-500 p-2"
     onClick={async () => {
         try {
             const response = await axios.post('/api/fetch-bookings'); // Use axios to send POST request
@@ -303,20 +304,13 @@ const downloadExcel = () => {
         }
     }}
 >
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        className="h-5 w-5 text-white cursor-pointer"
-    >
-        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 11l5 5l5 -5" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4l0 15" />
-    </svg>
-</button>
 
+<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white cursor-pointer"
+
+viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368 0c70.7 0 128-57.3 128-128c0-61.9-44-113.6-102.4-125.4c4.1-10.7 6.4-22.4 6.4-34.6c0-53-43-96-96-96c-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32C167.6 32 96 103.6 96 192c0 2.7 .1 5.4 .2 8.1C40.2 219.8 0 273.2 0 336z"/></svg>
+
+</button>
+)}
     <button
         className="rounded-full bg-green-500 p-2"
         onClick={() => downloadExcel()}
