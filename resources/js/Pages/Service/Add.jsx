@@ -690,7 +690,7 @@ export default function Add({
                                                             }
                                                             className="mt-1 block w-100"
                                                             autoComplete={`mobileNo_${index}`}
-                                                            // required
+                                                            required
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [

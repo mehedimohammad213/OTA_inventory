@@ -709,7 +709,7 @@ console.log("data inputt",data)
                                                             }
                                                             className="mt-1 block w-100"
                                                             autoComplete={`mobileNo_${index}`}
-                                                            // required
+                                                            required
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [
