@@ -128,12 +128,30 @@ export default function Dashboard({
                         )}
                         {auth.user.role === "ADMIN" && (
                             <>
-     <button
+<button
     className="bg-blue-500 text-white px-4 py-2 m-6 mb-0 rounded"
-    onClick={() => window.location.href = '/download-pdf'}
+    onClick={async () => {
+        try {
+            const response = await axios.get('/download-pdf', { responseType: 'blob' });
+            if (response.status === 200) {
+
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                // link.href = url;
+                // link.setAttribute('download', 'report.pdf');
+                document.body.appendChild(link);
+                link.click();
+                alert('PDF downloaded successfully!');
+            }
+        } catch (error) {
+            console.error('Error downloading PDF:', error.response || error.message);
+            alert('Failed to download PDF. Please try again.');
+        }
+    }}
 >
-Generate Report
+    Generate Report
 </button>
+
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg mr-4">
                                         <p>Capital / Current Balance:</p>
