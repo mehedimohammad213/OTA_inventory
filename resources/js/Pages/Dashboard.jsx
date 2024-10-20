@@ -129,10 +129,10 @@ export default function Dashboard({
                         {auth.user.role === "ADMIN" && (
                             <>
      <button
-    className="bg-blue-500 text-white px-4 py-2 rounded"
+    className="bg-blue-500 text-white px-4 py-2 m-6 mb-0 rounded"
     onClick={() => window.location.href = '/download-pdf'}
 >
-    Download PDF
+Generate Report
 </button>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg mr-4">
