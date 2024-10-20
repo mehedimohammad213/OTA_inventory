@@ -44,8 +44,9 @@ class ServiceController extends Controller
 
     public function fetchAndSaveBookings()
     {
+        set_time_limit(300);
         $urls = [
-            'https://script.google.com/macros/s/AKfycbwMxvYyCDlt7VR7Ym7msM8E5wgJpG9RqhiCld4Eu0X5DoxlS_tfa1UIgyqGstQBmLLw/exec',
+            'https://script.google.com/macros/s/AKfycbxH67DuI2smAnm3NIXUYwPMO25syOUOksFD4-rDHB5OJB753aM8XXHbPVkm_54COA9q8g/exec',
         ];
 
         foreach ($urls as $url) {
@@ -58,9 +59,10 @@ class ServiceController extends Controller
 
                 try {
                     foreach ($bookings as $booking) {
-                        // Parse Issue Date
+
                         $issueDate = $booking['Issue Date'] ?? null;
                         if ($issueDate) {
+                            Log::info('Raw Issue Date value: ' . $issueDate);
                             try {
                                 $dateTime = new DateTime($issueDate);
                                 $formattedIssueDate = $dateTime->format('Y-m-d H:i:s');
@@ -70,7 +72,6 @@ class ServiceController extends Controller
                             }
                         }
 
-                        // Parse Travel Date
                         $travelDate = $booking['Travel Date'] ?? null;
                         if ($travelDate) {
                             try {
@@ -82,63 +83,88 @@ class ServiceController extends Controller
                             }
                         }
 
-                        // Fetch the Client ID from the database using the Client Name
-                        $clientName = $booking['Client'] ?? null;
-                        $clientId = null; // Default if not found
 
-                        if ($clientName) {
-                            $clientRecord = DB::table('clients')->where('name', $clientName)->first();
+$clientName = $booking['Client'] ?? null;
+$clientId = null;
 
-                            if ($clientRecord) {
-                                $clientId = $clientRecord->id;
-                            } else {
-                                Log::warning('Client not found in the database: ' . $clientName);
-                            }
-                        }
+if ($clientName) {
+    if ($clientName === 'Individual') {
+        Log::warning('Client name is "Individual", consider providing a valid name.');
+        $clientName = 'Default Client Name';
+    }
 
-                        // Fetch the Vendor ID (assuming similar logic applies)
+    $clientRecord = DB::table('clients')->where('name', $clientName)->first();
+
+    if ($clientRecord) {
+        $clientId = $clientRecord->id;
+        Log::info('Found client with ID: ' . $clientId);
+    } else {
+        Log::warning('Client not found in the database: ' . $clientName);
+
+        $clientId = DB::table('clients')->insertGetId([
+            'name' => $clientName,
+            'addedBy' => '5',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        Log::info('New client created with ID: ' . $clientId);
+    }
+} else {
+    Log::warning('Client name is missing for booking: ' . json_encode($booking));
+}
+
                         $vendorName = $booking['Vendor'] ?? null;
-                        $vendorId = null; // Default if not found
+                        $vendorId = null;
 
                         if ($vendorName) {
                             $vendorRecord = DB::table('vendors')->where('name', $vendorName)->first();
 
                             if ($vendorRecord) {
                                 $vendorId = $vendorRecord->id;
+                                Log::info('Found vendor with ID: ' . $vendorId);
                             } else {
                                 Log::warning('Vendor not found in the database: ' . $vendorName);
                             }
                         }
-                        Log::warning('pax name: ' . $booking['Pax Name']);
-                        Service::updateOrCreate(
-                            ['pnr' => $booking['PNR'] ?? null],
-                            [
-                                'issueDate' => $formattedIssueDate,
-                                'travel_date' => $formattedTravelDate,
-                                'sector' => $booking['Sector'] ?? null,
-                                'customerName' => $booking['Pax Name'] ?? null,
-                                'ticket_no' => $booking['Ticket No'] ?? null,
-                                'airlines' => $booking['Airlines'] ?? null,
-                                'cabin' => $booking['Cabin'] ?? null,
-                                'client' => $clientId,
-                                'vendor' => $vendorId,
-                                'service' => 'Flight',
-                                'addedBy' => '5',
-                                'remarks' => $booking['Note'] ?? null,
-                                'final_cost' => $booking['Final Cost'] ?? null,
-                                'cost' => $booking['Cost'] ?? null,
-                                'profit' => $booking['Net Profit'] ?? null,
-                                'gross_profit' => $booking['Gross Profit'] ?? null,
-                                'sale' => $booking['Sale Price'] ?? null,
-                                'passportNo' => $booking['Passport No'] ?? null,
-                                'mobileNo' => $booking['Mobile No'] ?? null,
 
-                            ]
-                        );
+                        Log::info('Pax name: ' . ($booking['Pax Name'] ?? 'unknown'));
+
+                        try {
+
+                            Service::updateOrCreate(
+                                ['pnr' => $booking['PNR'] ?? null],
+                                [
+                                    'issueDate' => $formattedIssueDate,
+                                    'travel_date' => $formattedTravelDate,
+                                    'sector' => $booking['Sector'] ?? null,
+                                    'customerName' => $booking['Pax Name'] ?? null,
+                                    'ticket_no' => $booking['Ticket No'] ?? null,
+                                    'airlines' => $booking['Airlines'] ?? null,
+                                    'cabin' => $booking['Cabin'] ?? null,
+                                    'client' => $clientId,
+                                    'vendor' => $vendorId,
+                                    'service' => 'Flight',
+                                    'addedBy' => '5',
+                                    'remarks' => $booking['Note'] ?? null,
+                                    'final_cost' => is_numeric($booking['Final Cost']) ? $booking['Final Cost'] : 0,
+                                    'cost' => is_numeric($booking['Cost']) ? $booking['Cost'] : 0,
+                                    'profit' => is_numeric($booking['Net Profit']) ? $booking['Net Profit'] : 0,
+                                    'gross_profit' => is_numeric($booking['Gross Profit']) ? $booking['Gross Profit'] : 0,
+                                    'sale' => is_numeric($booking['Sale Price']) ? $booking['Sale Price'] : 0,
+                                    'passportNo' => $booking['Passport No'] ?? null,
+                                    'mobileNo' => $booking['Mobile No'] ?? null,
+                                ]
+                            );
+
+                            Log::info('Booking saved for PNR: ' . ($booking['PNR'] ?? 'unknown'));
+                        } catch (\Exception $e) {
+                            Log::error('Error saving booking for PNR: ' . ($booking['PNR'] ?? 'unknown'), ['error' => $e->getMessage()]);
+                        }
                     }
 
                 } catch (\Exception $e) {
-                    Log::error('Error saving room booking from ' . $url, ['error' => $e->getMessage()]);
+                    Log::error('Error processing bookings from ' . $url, ['error' => $e->getMessage()]);
                 }
             } else {
                 Log::error('Failed to fetch room bookings from ' . $url, ['status' => $response->status(), 'body' => $response->body()]);
@@ -147,7 +173,6 @@ class ServiceController extends Controller
 
         return response()->json(['message' => 'Room bookings fetched and saved successfully']);
     }
-
 
     /**
      * Show the form for creating a new resource.
@@ -202,7 +227,6 @@ class ServiceController extends Controller
             //     unset($detail['country_list']);
             //     unset($detail['visa_type_list']);
             // }
-
             $services = [];
             foreach ($details as $detail) {
                 $serviceData = [
