@@ -11,10 +11,10 @@
             margin: 10px;
         }
 
-        .flex {
+        /* .flex {
             display: flex;
             justify-content: space-between;
-        }
+        } */
 
 
 
@@ -60,8 +60,8 @@
 
         table {
             width: 100%;
-            border-collapse: collapse;
-            align-items: flex-start;
+
+
         }
 
         th,
@@ -71,11 +71,46 @@
             text-align: center;
         }
     </style>
+    <style>
+        @media print {
+            table {
+                page-break-inside: auto;
+            }
+
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tfoot {
+                display: table-footer-group;
+            }
+        }
+
+        table {
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        td,
+        th {
+            word-wrap: break-word;
+        }
+
+        .table-container {
+            max-height: 100%;
+
+        }
+    </style>
 </head>
 
 <body>
     <div style="width: 100%;">
-        <div style="background-color: white; overflow: hidden;">
+        <div style="background-color: white; ">
             <table style="width: 100%;">
                 <tr>
                     <!-- Capital / Current Balance -->
@@ -108,61 +143,66 @@
     </div>
 
 
-
-
-    <table style="width: 100%; margin-top: 16px;">
-        <tr>
-            <!-- Payable Amount Section -->
-            <td style="width: 48%; text-align: left; padding-right: 0px; vertical-align: top; ">
-                <div class="p-4 bg-blue-100 rounded-lg" style="background-color:rgb(219 234 254);">
-                    <p style="font-size: 14px; ">Total Payable Amount: <b>{{ number_format($total_payable_amount) }} BDT</b></p>
-                    <div class="overflow-x-auto">
-                        <table style="background-color: white;">
-                            <thead style="background-color: white;">
-                                <tr>
-                                    <th style="font-size: 14px; font-weight: normal">Vendor</th>
-                                    <th style="font-size: 14px; font-weight: normal">Amount (BDT)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($payable_vendor_wise as $vendor)
-                                <tr>
-                                    <td style="font-size: 12px; "> {{ $vendor->name }}</td>
-                                    <td style="font-size: 12px; ">{{ number_format($vendor->balance) }}</td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+    <div style="width: 100%; ">
+        <!-- Payable Amount Section -->
+        <div style="width: 100%; box-sizing: border-box; padding-right: 2%; margin-top:20px">
+            <div style="padding: 10px; background-color: rgb(219, 234, 254); border-radius: 8px;">
+                <p style="font-size: 14px; text-align:center">Total Payable Amount: <b>{{ number_format($total_payable_amount) }} BDT</b></p>
+                <div class="table-container">
+                    <table style="background-color: white; width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="font-size: 14px;">Vendor</th>
+                                <th style="font-size: 14px;">Amount (BDT)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($payable_vendor_wise as $vendor)
+                            <tr>
+                                <td style="font-size: 12px;">{{ $vendor->name }}</td>
+                                <td style="font-size: 12px;">{{ number_format($vendor->balance) }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
-            </td>
+            </div>
+        </div>
 
-            <!-- Receivable Amount Section -->
-            <td style="width: 48%; text-align: left; padding-left: 12px; vertical-align: top;">
-                <div class="p-4 bg-blue-100 rounded-lg" style="background-color:rgb(219 234 254);">
-                    <p style="font-size: 14px; "> Total Receivable Amount: <b>{{ number_format($total_receivable_amount) }} BDT</b></p>
-                    <div class="overflow-x-auto">
-                        <table style="background-color: white;">
-                            <thead style="background-color: white;">
-                                <tr>
-                                    <th style="font-size: 14px; font-weight: normal ">Client</th>
-                                    <th style="font-size: 14px; font-weight: normal">Amount (BDT)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($receivable_client_wise as $client)
-                                <tr>
-                                    <td style="font-size: 12px; ">{{ $client->name }}</td>
-                                    <td style="font-size: 12px; ">{{ number_format($client->balance) }}</td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+        <!-- Receivable Amount Section -->
+        <div style="width: 100%; box-sizing: border-box; margin-top:30px">
+            <div style="padding: 10px; background-color: rgb(219, 234, 254); border-radius: 8px;">
+                <p style="font-size: 14px; text-align:center">Total Receivable Amount: <b>{{ number_format($total_receivable_amount) }} BDT</b></p>
+                <div class="table-container">
+                    <table style="background-color: white; width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="font-size: 14px; font-weight:bold">Client</th>
+                                <th style="font-size: 14px; font-weight:bold">Amount (BDT)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($receivable_client_wise as $client)
+                            <tr>
+                                <td style="font-size: 12px;">{{ $client->name }}</td>
+                                <td style="font-size: 12px;">{{ number_format($client->balance) }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
-            </td>
-        </tr>
-    </table>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+
+
+
 
 </body>
 
