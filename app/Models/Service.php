@@ -10,7 +10,7 @@ class Service extends Model
     use HasFactory;
 
  protected $fillable = [
-        'issue_date',
+        'issueDate',
         'travel_date',
         'sector',
         'pax_name',
