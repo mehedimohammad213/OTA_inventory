@@ -8,32 +8,29 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\Vendor;
 use App\Models\Client;
 use App\Models\Account;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PDFReportMail;
 
 class PDFController extends Controller
 {
     public function downloadPDF()
     {
-        // Dynamically fetching current balance (account ID 4)
-        $accountId = 4;
-        $accountData = Account::select('accounts.id', 'accounts.name as name')
-            ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
-            ->where('accounts.id', $accountId)
-            ->groupBy('accounts.id', 'accounts.name')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-            ->first();
-        $current_balance = $accountData ? $accountData->balance : 0;
+        // Helper function to fetch account balances
+        $fetchBalance = function ($accountId) {
+            $accountData = Account::select('accounts.id', 'accounts.name as name')
+                ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
+                ->where('accounts.id', $accountId)
+                ->groupBy('accounts.id', 'accounts.name')
+                ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+                ->first();
+            return $accountData ? $accountData->balance : 0;
+        };
 
-        // Dynamically fetching total expense (account ID 5)
-        $accountId = 5;
-        $accountData = Account::select('accounts.id', 'accounts.name as name')
-            ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
-            ->where('accounts.id', $accountId)
-            ->groupBy('accounts.id', 'accounts.name')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-            ->first();
-        $total_expense = $accountData ? $accountData->balance : 0;
+        // Fetch current balance (account ID 4) and total expense (account ID 5)
+        $current_balance = $fetchBalance(4);
+        $total_expense = $fetchBalance(5);
 
-        // Dynamically fetching visa payable
+        // Fetch visa payable (vendors)
         $vendorsData = Vendor::select('vendors.id', 'vendors.name')
             ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
             ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
@@ -42,7 +39,7 @@ class PDFController extends Controller
             ->get();
         $visa_payable = $vendorsData->sum('balance');
 
-        // Dynamically fetching visa receivable
+        // Fetch visa receivable (clients)
         $clientsData = Client::select('clients.id', 'clients.name')
             ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
             ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
@@ -51,7 +48,7 @@ class PDFController extends Controller
             ->get();
         $visa_receivable = $clientsData->sum('balance');
 
-        // Fetching vendor payables dynamically
+        // Fetch vendor payables
         $payable_vendor_wise = Vendor::select('name')
             ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
             ->groupBy('vendors.id', 'vendors.name')
@@ -59,7 +56,7 @@ class PDFController extends Controller
             ->get();
         $total_payable_amount = $payable_vendor_wise->sum('balance');
 
-        // Fetching client receivables dynamically
+        // Fetch client receivables
         $receivable_client_wise = Client::select('name')
             ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
             ->groupBy('clients.id', 'clients.name')
@@ -67,7 +64,7 @@ class PDFController extends Controller
             ->get();
         $total_receivable_amount = $receivable_client_wise->sum('balance');
 
-        // Prepare data to pass to the view
+        // Prepare data for the view
         $data = [
             'current_balance' => $current_balance,
             'total_expense' => $total_expense,
@@ -79,21 +76,25 @@ class PDFController extends Controller
             'receivable_client_wise' => $receivable_client_wise,
         ];
 
-        // Load the view and pass data to it
-        $pdf = PDF::loadView('pdf.dashboard', $data);
+        // Generate the PDF
+        $pdf = Pdf::loadView('pdf.dashboard', $data);
 
+        // Save the PDF to the storage (if required)
         $directoryPath = 'public/documents';
-
-        // Ensure the directory exists
         if (!Storage::exists($directoryPath)) {
             Storage::makeDirectory($directoryPath);
         }
-
-        // Save the PDF to the specified path in storage
         $filePath = $directoryPath . '/dashboard-summary.pdf';
         Storage::put($filePath, $pdf->output());
 
-        // Return the generated PDF for download
+        // Send the email with the PDF attached
+        try {
+            Mail::to('szaman7244@gmail.com')->send(new PDFReportMail($data, $pdf->output()));
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to send email: ' . $e->getMessage()], 500);
+        }
+
+        // Return the PDF for download
         return $pdf->download('dashboard-summary.pdf');
     }
 }

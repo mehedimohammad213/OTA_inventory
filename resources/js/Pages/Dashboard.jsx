@@ -132,20 +132,13 @@ export default function Dashboard({
     className="bg-blue-500 text-white px-4 py-2 m-6 mb-0 rounded"
     onClick={async () => {
         try {
-            const response = await axios.get('/download-pdf', { responseType: 'blob' });
+            const response = await axios.get('/download-pdf');
             if (response.status === 200) {
-
-                const url = window.URL.createObjectURL(new Blob([response.data]));
-                const link = document.createElement('a');
-                // link.href = url;
-                // link.setAttribute('download', 'report.pdf');
-                document.body.appendChild(link);
-                link.click();
-                alert('PDF downloaded successfully!');
+                alert('PDF generated and email sent successfully!');
             }
         } catch (error) {
-            console.error('Error downloading PDF:', error.response || error.message);
-            alert('Failed to download PDF. Please try again.');
+            console.error('Error generating PDF:', error.response || error.message);
+            alert('Failed to generate PDF. Please try again.');
         }
     }}
 >
