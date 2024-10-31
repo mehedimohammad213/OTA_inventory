@@ -297,10 +297,13 @@ export default function Index({
                                 {filteredAccounts.length > 0 ? (
                                     <div className="overflow-x-auto overflow-y-auto h-70vh">
                                         <table className="w-full bg-white border border-gray-300">
-                                            <thead className="bg-white sticky top-[-1px] ">
+                                        <thead className="bg-white sticky top-[-1px] ">
                                                 <tr>
                                                     <th className="py-2 px-4 border-b text-center">
                                                         ID
+                                                    </th>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Account Number
                                                     </th>
                                                     <th className="py-2 px-4 border-b text-center">
                                                         Account Name
@@ -333,6 +336,11 @@ export default function Index({
                                                             >
                                                                 <td className="py-2 px-4 border-b text-center">
                                                                     {account.id}
+                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                    {
+                                                                        account
+           .account_number                                                         }
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
                                                                     {

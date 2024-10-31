@@ -32,9 +32,9 @@ class AccountController extends Controller
         //     ];
         // });
 
-        $accountsData = Account::select('accounts.id', 'accounts.name as name', 'accounts.type')
+        $accountsData = Account::select('accounts.id', 'accounts.account_number as account_number', 'accounts.name as name', 'accounts.type')
         ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
-        ->groupBy('accounts.id', 'accounts.name', 'accounts.type')
+        ->groupBy('accounts.id', 'accounts.account_number', 'accounts.name', 'accounts.type')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
         ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
@@ -69,10 +69,10 @@ class AccountController extends Controller
         $total_payable_amount = $vendorsData->sum('balance');
         $total_loan=0;
         $accountId = 12;
-        $accountData = Account::select('accounts.id', 'accounts.name as name')
+        $accountData = Account::select('accounts.id', 'accounts.account_number as account_number', 'accounts.name as name')
             ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
             ->where('accounts.id', $accountId)
-            ->groupBy('accounts.id', 'accounts.name')
+            ->groupBy('accounts.id', 'accounts.account_number', 'accounts.name')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
             ->first();
 
@@ -85,10 +85,10 @@ class AccountController extends Controller
 
         $capital=0;
         $accountId = 4;
-        $accountData = Account::select('accounts.id', 'accounts.name as name')
+        $accountData = Account::select('accounts.id', 'accounts.account_number as account_number', 'accounts.name as name')
             ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
             ->where('accounts.id', $accountId)
-            ->groupBy('accounts.id', 'accounts.name')
+            ->groupBy('accounts.id', 'accounts.account_number', 'accounts.name')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
             ->first();
 
