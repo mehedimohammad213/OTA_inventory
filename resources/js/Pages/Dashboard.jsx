@@ -23,13 +23,6 @@ export default function Dashboard({
     // console.log("payable_vendor_wise",payable_vendor_wise)
     // console.log("receivable_client_wise",receivable_client_wise)
     const [filterOption, setFilterOption] = useState("ALL");
-console.log("todays_total_balance",todays_total_balance)
-console.log("monthly_total_balance",monthly_total_balance)
-console.log("total_receivable_amount",total_receivable_amount)
-console.log("weekly_total_balance",weekly_total_balance)
-console.log("todays_vendor_balance,monthly_vendor_balance,weekly_vendor_balance",todays_vendor_balance,monthly_vendor_balance,weekly_vendor_balance,total_payable_amount)
- console.log("todays_expense,monthly_expense,weekly_expense",todays_expense,monthly_expense,weekly_expense)
-console.log("todays_balance,weekly_balance,monthly_balance",todays_balance,weekly_balance,monthly_balance)
 
  // Filter function based on the selected option
     const filterData = (data) => {
@@ -210,7 +203,7 @@ console.log("filteredReceivableClientWise",filteredReceivableClientWise)
                         )}
                         {auth.user.role === "ADMIN" && (
                             <>
-                            <div className="flex items-center justify-between p-6">
+                            <div className="flex items-center justify-between p-6 pb-0">
                             <button
                                 className="bg-blue-500 text-white px-4 py-2 rounded"
                                 onClick={async () => {
@@ -243,7 +236,40 @@ console.log("filteredReceivableClientWise",filteredReceivableClientWise)
                         
                        
 
-                        {/* Vendor and Client Tables */}
+                        <div className="flex p-6 pb-0">
+                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                        <p>Total Client:</p>
+                                        <p className="text-3xl font-bold">
+                                            {totalClient.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg">
+                                        <p>Total Vendor:</p>
+                                        <p className="text-3xl font-bold">
+                                            {totalVendor.toLocaleString()}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex p-6 pb-0">
+                                    <div className="w-1/2 p-4 bg-yellow-500 text-white rounded-lg mr-4">
+                                        <p>Total Pending Service:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_pending_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg">
+                                        <p>Total Approved Service:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_approved_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-red-500 text-white rounded-lg ml-4">
+                                        <p>Total Rejected Service:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_rejected_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                </div>
 
                         <div className="flex p-6 pb-0"
                         > 

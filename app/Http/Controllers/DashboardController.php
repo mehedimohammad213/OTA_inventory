@@ -117,7 +117,11 @@ class DashboardController extends Controller
             $total_approved_service = 0;
             $total_rejected_service = 0;
             // demo amount end
-
+            $totalClientCount = Client::count();
+            $totalVendorCount = Vendor::count();
+            $total_pending_service = Service::where('status', 'PENDING')->count();
+            $total_approved_service = Service::where('status', 'APPROVED')->count();
+            $total_rejected_service = Service::where('status', 'REJECTED')->count();
             // $current_balance=0;
             $accountId = 4;
             $accountData = Account::select('accounts.id', 'accounts.name as name', 'accounts.created_at')
