@@ -35,7 +35,7 @@ console.log("todays_balance,weekly_balance,monthly_balance",todays_balance,weekl
     const filterData = (data) => {
         const today = dayjs();
         return data.filter((item) => {
-            const createdAt = dayjs(item.created_at); // Assuming created_at is in your data
+            const createdAt = dayjs(item.issueDate); // Assuming created_at is in your data
             switch (filterOption) {
                 case "Today":
                     return createdAt.isSame(today, "day");

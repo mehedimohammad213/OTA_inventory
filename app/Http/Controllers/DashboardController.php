@@ -287,17 +287,17 @@ class DashboardController extends Controller
             $receivable_client_wise = $clientsData;
         }
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
-        $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category', 'vendors.created_at')
+        $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category', 't.issueDate')
             ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
-            ->groupBy('vendors.id', 'vendors.name', 'vendors.category', 'vendors.created_at')
+            ->groupBy('vendors.id', 'vendors.name', 'vendors.category', 't.issueDate')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
             ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
             ->get();
 
-        $clientsData = Client::select('clients.id', 'clients.name as name', 'clients.created_at')
+        $clientsData = Client::select('clients.id', 'clients.name as name',  't.issueDate')
             ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
-            ->groupBy('clients.id', 'clients.name', 'clients.created_at')
+            ->groupBy('clients.id', 'clients.name', 't.issueDate')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
             ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
