@@ -353,7 +353,7 @@ viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368
                             {filteredServices.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
                                     <table className="w-full bg-white border border-gray-300 table-auto">
-                                        <thead>
+                                        <thead className="bg-white sticky top-[-1px] z-[1]"  >
                                             <tr>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     ID
@@ -513,7 +513,7 @@ viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368
                                                             <div className="ms-3 relative">
                                                                 <Dropdown>
                                                                     <Dropdown.Trigger>
-                                                                        <span className="inline-flex rounded-md">
+                                                                        <span className="inline-flex rounded-md z-[-1]">
                                                                             <button
                                                                                 type="button"
                                                                                 className=" text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150"

@@ -20,7 +20,7 @@ export default function Add({ auth, transactions }) {
     const handleSearchChange = (e) => {
         setSearchKeyword(e.target.value);
     };
-
+console.log("transactions",transactions)
     const filteredTransactions = transactions.filter((transaction) => {
         const clientName = transaction.client?.name || "";
         const vendorName = transaction.vendor?.name || "";
@@ -72,7 +72,7 @@ export default function Add({ auth, transactions }) {
                             {filteredTransactions.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
                                     <table className="w-full bg-white border border-gray-300">
-                                        <thead>
+                                        <thead className="bg-white sticky top-[-1px] ">
                                             <tr>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     ID

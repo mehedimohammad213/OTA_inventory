@@ -89,7 +89,7 @@ export default function Index({ auth, vendors }) {
                             {filteredVendors.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
                                     <table className="w-full bg-white border border-gray-300">
-                                        <thead>
+                                        <thead className="bg-white sticky top-[-1px] ">
                                             <tr>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     ID
