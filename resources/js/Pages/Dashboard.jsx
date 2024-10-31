@@ -89,11 +89,11 @@ console.log("todays_balance,weekly_balance,monthly_balance",todays_balance,weekl
     const getcurrent = () => {
         switch (filterOption) {
             case "Today":
-                return todays_balance || 0;  // Default to 0 if undefined
+                return current_balance || 0;  // Default to 0 if undefined
             case "This month":
-                return monthly_balance || 0;  // Default to 0 if undefined
+                return current_balance || 0;  // Default to 0 if undefined
             case "This week":
-                return weekly_balance || 0;  // Default to 0 if undefined
+                return current_balance || 0;  // Default to 0 if undefined
             default:
                 return current_balance || 0; // Default to 0 if undefined
         }
