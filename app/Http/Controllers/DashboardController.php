@@ -86,6 +86,28 @@ class DashboardController extends Controller
             $visa_receivable = 0;
             $payable_vendor_wise = [];
             $receivable_client_wise = [];
+
+            return Inertia::render('Dashboard', [
+                'vendorsData' => $vendorsData,
+                'clientsData' => $clientsData,
+                'totalClient' => $totalClientCount,
+                'totalVendor' => $totalVendorCount,
+                'total_pending_service' => $total_pending_service,
+                'total_approved_service' => $total_approved_service,
+                'total_rejected_service' => $total_rejected_service,
+                'total_payable_amount' => $total_payable_amount,
+                'total_receivable_amount' => $total_receivable_amount,
+                'total_expense' => $total_expense,
+
+                'current_balance' => $current_balance,
+                'visa_payable' => $visa_payable,
+                'visa_receivable' => $visa_receivable,
+                'payable_vendor_wise' => $payable_vendor_wise,
+                'receivable_client_wise' => $receivable_client_wise,
+
+
+
+            ]);
             // demo amount end
         } else if (Auth::user()->role == 'ADMIN') {
             // demo amount
@@ -168,9 +190,10 @@ class DashboardController extends Controller
             //     ->get();
 
             // $total_payable_amount = $vendorsData->sum('balance');
-            $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category', 'vendors.created_at') // Include created_at
+
+            $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category', 't.issueDate') // Include created_at
                 ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
-                ->groupBy('vendors.id', 'vendors.name', 'vendors.category', 'vendors.created_at') // Add created_at to groupBy
+                ->groupBy('vendors.id', 'vendors.name', 'vendors.category', 't.issueDate') // Add created_at to groupBy
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
                 ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
@@ -216,10 +239,11 @@ class DashboardController extends Controller
 
 
 
-            $clientsData = Client::select('clients.id', 'clients.name as name', 'clients.created_at') // Include created_at
+
+            $clientsData = Client::select('clients.id', 'clients.name as name', 't.issueDate') // Include created_at
                 ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
                 ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
-                ->groupBy('clients.id', 'clients.name', 'clients.created_at') // Add created_at to groupBy
+                ->groupBy('clients.id', 'clients.name', 't.issueDate') // Add created_at to groupBy
                 // Calculate overall debit, credit, and balance
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
                 ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
@@ -232,45 +256,14 @@ class DashboardController extends Controller
                 ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.created_at) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS weekly_balance", [Carbon::now()->startOfWeek()->toDateString(), Carbon::now()->endOfWeek()->toDateString()])
                 ->get();
 
-
+            $payable_vendor_wise = $vendorsData;
+            $receivable_client_wise = $clientsData;
             // Summing up the balances for display
             $total_receivable_amount = $clientsData->sum('balance');
             $todays_total_balance = $clientsData->sum('todays_balance');
             $monthly_total_balance = $clientsData->sum('monthly_balance');
             $weekly_total_balance = $clientsData->sum('weekly_balance');
 
-
-
-
-
-
-
-
-            // $clientsData = Client::select('clients.id', 'clients.name as name')
-            //     ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
-            //     ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
-            //     ->groupBy('clients.id', 'clients.name')
-            //     // Calculate overall debit, credit, and balance
-            //     ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
-            //     ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
-            //     ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-            //     // Today's balance
-            //     ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.transaction_date) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS todays_balance", [Carbon::today()->toDateString()])
-            //     // This month's balance
-            //     ->selectRaw("COALESCE(SUM(CASE WHEN MONTH(t.transaction_date) = ? AND YEAR(t.transaction_date) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS monthly_balance", [Carbon::now()->month, Carbon::now()->year])
-            //     ->get();
-
-            // // Summing up the balances for display
-            // $total_receivable_amount = $clientsData->sum('balance');
-            // $todays_total_balance = $clientsData->sum('todays_balance');
-            // $monthly_total_balance = $clientsData->sum('monthly_balance');
-
-            // return [
-            //     'clientsData' => $clientsData,
-            //     'total_receivable_amount' => $total_receivable_amount,
-            //     'todays_total_balance' => $todays_total_balance,
-            //     'monthly_total_balance' => $monthly_total_balance,
-            // ];
 
             $clientsDataTwo = Client::select('clients.id', 'clients.name as name')
                 ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
@@ -285,30 +278,53 @@ class DashboardController extends Controller
 
             $payable_vendor_wise = $vendorsData;
             $receivable_client_wise = $clientsData;
+            return Inertia::render('Dashboard', [
+                'vendorsData' => $vendorsData,
+                'clientsData' => $clientsData,
+                'totalClient' => $totalClientCount,
+                'totalVendor' => $totalVendorCount,
+                'total_pending_service' => $total_pending_service,
+                'total_approved_service' => $total_approved_service,
+                'total_rejected_service' => $total_rejected_service,
+                'total_payable_amount' => $total_payable_amount,
+                'total_receivable_amount' => $total_receivable_amount,
+                'total_expense' => $total_expense,
+
+                'current_balance' => $current_balance,
+                'visa_payable' => $visa_payable,
+                'visa_receivable' => $visa_receivable,
+                'payable_vendor_wise' => $payable_vendor_wise,
+                'receivable_client_wise' => $receivable_client_wise,
+
+
+                'weekly_total_balance' => $weekly_total_balance,
+                'todays_total_balance' => $todays_total_balance,
+                'monthly_total_balance' => $monthly_total_balance,
+
+                'todays_vendor_balance' => $todays_vendor_balance,
+                'monthly_vendor_balance' => $monthly_vendor_balance,
+                'weekly_vendor_balance' => $weekly_vendor_balance,
+
+
+                'todays_expense' => $todays_expense,
+                'monthly_expense' => $monthly_expense,
+                'weekly_expense' => $weekly_expense,
+
+
+                'created_at' => $created_at,
+                'todays_balance' => $todays_balance,
+                'weekly_balance' => $weekly_balance,
+                'monthly_balance' => $monthly_balance,
+            ]);
         }
+
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
-        $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category', 't.issueDate')
-            ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
-            ->groupBy('vendors.id', 'vendors.name', 'vendors.category', 't.issueDate')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
-            ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-            ->get();
 
-        $clientsData = Client::select('clients.id', 'clients.name as name',  't.issueDate')
-            ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
-            ->groupBy('clients.id', 'clients.name', 't.issueDate')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
-            ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-            ->get();
 
-        $payable_vendor_wise = $vendorsData;
-        $receivable_client_wise = $clientsData;
+
 
         return Inertia::render('Dashboard', [
-            'vendorsData' => $vendorsData,
-            'clientsData' => $clientsData,
+
             'totalClient' => $totalClientCount,
             'totalVendor' => $totalVendorCount,
             'total_pending_service' => $total_pending_service,
@@ -325,24 +341,7 @@ class DashboardController extends Controller
             'receivable_client_wise' => $receivable_client_wise,
 
 
-            'weekly_total_balance' => $weekly_total_balance,
-            'todays_total_balance' => $todays_total_balance,
-            'monthly_total_balance' => $monthly_total_balance,
 
-            'todays_vendor_balance' => $todays_vendor_balance,
-            'monthly_vendor_balance' => $monthly_vendor_balance,
-            'weekly_vendor_balance' => $weekly_vendor_balance,
-
-
-            'todays_expense' => $todays_expense,
-            'monthly_expense' => $monthly_expense,
-            'weekly_expense' => $weekly_expense,
-
-
-            'created_at' => $created_at,
-            'todays_balance' => $todays_balance,
-            'weekly_balance' => $weekly_balance,
-            'monthly_balance' => $monthly_balance,
         ]);
     }
 
