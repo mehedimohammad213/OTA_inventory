@@ -371,51 +371,29 @@ export default function Index({
                                                                             ","
                                                                         )}
                                                                 </td>
-                                                                <td className="py-2 px-4 border-b text-center">
-                                                                    <Link
-                                                                        href={route(
-                                                                            "account.statement",
-                                                                            {
-                                                                                id: account.id,
-                                                                            }
-                                                                        )}
-                                                                        className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                                    >
-                                                                        Statement
-                                                                    </Link>
-                                                                    <Link
-                                                                        href={route(
-                                                                            "payment.create"
-                                                                        )}
-                                                                        className="bg-blue-500 w-48 text-xs font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                                    >
-                                                                        Create
-                                                                        Transaction
-                                                                    </Link>
-                                                                    {account.id ===
-                                                                        5 && (
-                                                                        <Link
-                                                                            href={route(
-                                                                                "account.edit",
-                                                                                {
-                                                                                    id: account.id,
-                                                                                }
-                                                                            )}
-                                                                            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                                        >
-                                                                            Edit
-                                                                        </Link>
-                                                                    )}
-                                                                    {/* <DangerButton
-                                                                    onClick={() =>
-                                                                        confirmAccountDeletion(
-                                                                            account.id
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    Delete
-                                                                </DangerButton> */}
-                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center flex gap-2">
+    <Link
+        href={route("account.statement", { id: account.id })}
+        className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
+    >
+        Statement
+    </Link>
+    <Link
+        href={route("payment.create")}
+        className="bg-blue-500 w-40 text-xs font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center"
+    >
+        Create Transaction
+    </Link>
+    {account.id === 5 && (
+        <Link
+            href={route("account.edit", { id: account.id })}
+            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
+        >
+            Edit
+        </Link>
+    )}
+</td>
+
                                                             </tr>
                                                         )
                                                 )}

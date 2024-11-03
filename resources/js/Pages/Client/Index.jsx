@@ -153,7 +153,7 @@ console.log("clients",clients)
                                                             </td>
                                                         {/* </>
                                                     )} */}
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    <td className="py-2 px-4 border-b text-center flex gap-2 items-center justify-center">
                                                         {auth.user.role !==
                                                             "USER" && (
                                                             <Link
@@ -163,7 +163,7 @@ console.log("clients",clients)
                                                                         id: client.id,
                                                                     }
                                                                 )}
-                                                                className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                                className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
                                                             >
                                                                 Statement
                                                             </Link>
@@ -176,7 +176,7 @@ console.log("clients",clients)
                                                                         id: client.id,
                                                                     }
                                                                 )}
-                                                                className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                                className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
                                                             >
                                                                 Edit
                                                             </Link>
@@ -191,6 +191,7 @@ console.log("clients",clients)
                                                                             client.id
                                                                         )
                                                                     }
+                                                                    className="text-xs font-bold uppercase px-2 h-9 w-24 flex items-center justify-center"
                                                                 >
                                                                     Delete
                                                                 </DangerButton>

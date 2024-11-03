@@ -135,43 +135,31 @@ export default function Index({ auth, vendors }) {
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {vendor.balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                    {auth.user.role !==
-                                                            "USER" && (
+                                                    <td className="py-2 px-4 border-b text-center flex gap-2 items-center justify-center">
+                                                        {auth.user.role !== "USER" && (
+                                                            <Link
+                                                                href={route("vendor.statement", { id: vendor.id })}
+                                                                className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
+                                                            >
+                                                                Statement
+                                                            </Link>
+                                                        )}
                                                         <Link
-                                                            href={route(
-                                                                "vendor.statement",
-                                                                {
-                                                                    id: vendor.id,
-                                                                }
-                                                            )}
-                                                            className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
-                                                        >
-                                                            Statement
-                                                        </Link> )}
-                                                        <Link
-                                                            href={route(
-                                                                "vendor.edit",
-                                                                {
-                                                                    id: vendor.id,
-                                                                }
-                                                            )}
-                                                            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center inline-flex mx-2"
+                                                            href={route("vendor.edit", { id: vendor.id })}
+                                                            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
                                                         >
                                                             Edit
                                                         </Link>
-                                                        {auth.user.role !==
-                                                            "USER" && (
-                                                        <DangerButton
-                                                            onClick={() =>
-                                                                confirmVendorDeletion(
-                                                                    vendor.id
-                                                                )
-                                                            }
-                                                        >
-                                                            Delete
-                                                        </DangerButton>)}
+                                                        {auth.user.role !== "USER" && (
+                                                            <DangerButton
+                                                                onClick={() => confirmVendorDeletion(vendor.id)}
+                                                                className="text-xs font-bold uppercase px-2 h-9 w-24 flex items-center justify-center"
+                                                            >
+                                                                Delete
+                                                            </DangerButton>
+                                                        )}
                                                     </td>
+
                                                 </tr>
                                             ))}
                                         </tbody>
