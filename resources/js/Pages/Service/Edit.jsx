@@ -143,7 +143,7 @@ console.log("data inputt",data)
         setData("details", updatedDetails);
         generateVisaType(index);
     };
-
+console.log("data.details",data.details)
     const generateVisaType = (index) => {
         const updatedDetails = [...data.details];
         const visa_types = visa_prices.filter(
@@ -311,9 +311,11 @@ console.log("data inputt",data)
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Pax Type
                                                 </th>
+                                                {data.details.some(item => item.paxType !== "Regular") && (       
+   
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Family/Group Name
-                                                </th>
+                                                </th> )}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Pax Name
                                                 </th>
@@ -492,6 +494,9 @@ console.log("data inputt",data)
                                                             <option value="">
                                                                 Select
                                                             </option>
+                                                            <option value="Regular">
+                                                            Regular
+                                                            </option>
                                                             <option value="Group">
                                                                 Group
                                                             </option>
@@ -516,6 +521,7 @@ console.log("data inputt",data)
                                                             className="mt-2"
                                                         />
                                                     </td>
+                                                    {item.paxType !== "Regular" && (
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
                                                             id={`paxTypeName${index}`}
@@ -558,7 +564,7 @@ console.log("data inputt",data)
                                                             }
                                                             className="mt-2"
                                                         />
-                                                    </td>
+                                                    </td>)}
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
                                                             id={`customerName_${index}`}
