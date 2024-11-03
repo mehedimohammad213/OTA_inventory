@@ -25,22 +25,25 @@ export default function Dashboard({
     const [filterOption, setFilterOption] = useState("ALL");
 
  // Filter function based on the selected option
-    const filterData = (data) => {
-        const today = dayjs();
-        return data.filter((item) => {
-            const createdAt = dayjs(item.issueDate); // Assuming created_at is in your data
-            switch (filterOption) {
-                case "Today":
-                    return createdAt.isSame(today, "day");
-                case "This month":
-                    return createdAt.isSame(today, "month");
-                case "This week":
-                    return createdAt.isSame(today, "week");
-                default:
-                    return true; // "ALL" option shows all data
-            }
-        });
-    };
+ const filterData = (data) => {
+    const today = dayjs();
+    
+    return data.filter((item) => {
+        const createdAt = dayjs(item.issueDate);
+
+        switch (filterOption) {
+            case "Today":
+                return createdAt.isSame(today, "day");
+            case "This month":
+                return createdAt.isAfter(today.subtract(30, 'days')) && createdAt.isBefore(today.add(1, 'day'));
+            case "This week":
+                return createdAt.isAfter(today.subtract(7, 'days')) && createdAt.isBefore(today.add(1, 'day'));
+            default:
+                return true; // "ALL" option shows all data
+        }
+    });
+};
+
 
     // Function to get the appropriate balance based on the selected filter option
     const getBalance = () => {
@@ -228,8 +231,8 @@ console.log("filteredReceivableClientWise",filteredReceivableClientWise)
                                 className="border border-gray-300 rounded px-4 py-2 w-1/3" // Set width to 1/3
                             >
                                 <option value="ALL">ALL</option>
-                                <option value="This month">This Month</option>
-                                <option value="This week">This Week</option>
+                                <option value="This month">Monthly</option>
+                                <option value="This week">Weekly</option>
                                 <option value="Today">Today</option>
                             </select>
                         </div>

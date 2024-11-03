@@ -124,17 +124,17 @@ class DashboardController extends Controller
             $total_rejected_service = Service::where('status', 'REJECTED')->count();
             // $current_balance=0;
             $accountId = 4;
-            $accountData = Account::select('accounts.id', 'accounts.name as name', 'accounts.created_at')
+            $accountData = Account::select('accounts.id', 'accounts.name as name', 't.issueDate')
                 ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
                 ->where('accounts.id', $accountId)
-                ->groupBy('accounts.id', 'accounts.name', 'accounts.created_at')
+                ->groupBy('accounts.id', 'accounts.name', 't.issueDate')
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
                 // Today's balance
-                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.created_at) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS todays_balance", [Carbon::today()->toDateString()])
+                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.issueDate) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS todays_balance", [Carbon::today()->toDateString()])
                 // This week's balance
-                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.created_at) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS weekly_balance", [Carbon::now()->startOfWeek()->toDateString(), Carbon::now()->endOfWeek()->toDateString()])
+                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.issueDate) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS weekly_balance", [Carbon::now()->startOfWeek()->toDateString(), Carbon::now()->endOfWeek()->toDateString()])
                 // This month's balance
-                ->selectRaw("COALESCE(SUM(CASE WHEN MONTH(t.created_at) = ? AND YEAR(t.created_at) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS monthly_balance", [Carbon::now()->month, Carbon::now()->year])
+                ->selectRaw("COALESCE(SUM(CASE WHEN MONTH(t.issueDate) = ? AND YEAR(t.issueDate) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS monthly_balance", [Carbon::now()->month, Carbon::now()->year])
                 ->first();
 
             if ($accountData) {
@@ -160,11 +160,11 @@ class DashboardController extends Controller
                 ->groupBy('accounts.id', 'accounts.name')
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
                 // Total expense for today
-                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.created_at) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS todays_expense", [Carbon::today()->toDateString()])
+                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.issueDate) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS todays_expense", [Carbon::today()->toDateString()])
                 // Total expense for this month
-                ->selectRaw("COALESCE(SUM(CASE WHEN MONTH(t.created_at) = ? AND YEAR(t.created_at) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS monthly_expense", [Carbon::now()->month, Carbon::now()->year])
+                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.issueDate) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS monthly_expense", [Carbon::now()->subDays(30)->toDateString(), Carbon::now()->toDateString()])
                 // Total expense for this week
-                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.created_at) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS weekly_expense", [Carbon::now()->startOfWeek()->toDateString(), Carbon::now()->endOfWeek()->toDateString()])
+                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.issueDate) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS weekly_expense", [Carbon::now()->startOfWeek()->toDateString(), Carbon::now()->endOfWeek()->toDateString()])
                 ->first();
 
             if ($accountData) {
@@ -202,11 +202,14 @@ class DashboardController extends Controller
                 ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
                 // Today's balance for vendors
-                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.created_at) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS todays_balance", [Carbon::today()->toDateString()])
-                // This month's balance for vendors
-                ->selectRaw("COALESCE(SUM(CASE WHEN MONTH(t.created_at) = ? AND YEAR(t.created_at) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS monthly_balance", [Carbon::now()->month, Carbon::now()->year])
-                // This week's balance for vendors
-                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.created_at) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS weekly_balance", [Carbon::now()->startOfWeek()->toDateString(), Carbon::now()->endOfWeek()->toDateString()])
+                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.issueDate) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS todays_balance", [Carbon::today()->toDateString()])
+                // This month's balance for the last 30 days
+                ->selectRaw(
+                    "COALESCE(SUM(CASE WHEN DATE(t.issueDate) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS monthly_balance",
+                    [Carbon::now()->subDays(30)->toDateString(), Carbon::now()->toDateString()]
+                )
+
+                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.issueDate) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS weekly_balance", [Carbon::now()->startOfWeek()->toDateString(), Carbon::now()->endOfWeek()->toDateString()])
                 ->get();
 
 
@@ -249,15 +252,23 @@ class DashboardController extends Controller
                 ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
                 ->groupBy('clients.id', 'clients.name', 't.issueDate') // Add created_at to groupBy
                 // Calculate overall debit, credit, and balance
+
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
                 ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
                 // Today's balance using created_at
-                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.created_at) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS todays_balance", [Carbon::today()->toDateString()])
-                // This month's balance using created_at
-                ->selectRaw("COALESCE(SUM(CASE WHEN MONTH(t.created_at) = ? AND YEAR(t.created_at) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS monthly_balance", [Carbon::now()->month, Carbon::now()->year])
-                // This week's balance using created_at
-                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.created_at) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS weekly_balance", [Carbon::now()->startOfWeek()->toDateString(), Carbon::now()->endOfWeek()->toDateString()])
+                ->selectRaw("COALESCE(SUM(CASE WHEN DATE(t.issueDate) = ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS todays_balance", [Carbon::today()->toDateString()])
+                // This month's balance for the last 30 days
+                ->selectRaw(
+                    "COALESCE(SUM(CASE WHEN DATE(t.issueDate) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS monthly_balance",
+                    [Carbon::now()->subDays(30)->toDateString(), Carbon::now()->toDateString()]
+                )
+
+                // This week's balance for the last 7 days
+                ->selectRaw(
+                    "COALESCE(SUM(CASE WHEN DATE(t.issueDate) BETWEEN ? AND ? THEN t.debitAmount - t.creditAmount ELSE 0 END), 0) AS weekly_balance",
+                    [Carbon::now()->subDays(6)->toDateString(), Carbon::now()->toDateString()]
+                )
                 ->get();
 
             $payable_vendor_wise = $vendorsData;
