@@ -1,8 +1,8 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
+import { useState } from "react";
 import InputLabel from "@/Components/InputLabel.jsx";
 import TextInput from "@/Components/TextInput.jsx";
-import InputError from "@/Components/InputError.jsx";
 
 export default function Dashboard({
     auth,
@@ -25,6 +25,21 @@ export default function Dashboard({
     payable_vendor_wise,
     receivable_client_wise,
 }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [total_expense_purpose_wise, setTotal_expense_purpose_wise] =
+        useState([
+            { name: "Assets & Equipments", amount: 89798 },
+            { name: "Bank Charge", amount: 34343 },
+            { name: "Bike Fuel & Maintenance", amount: 54545 },
+            { name: "Bkash Merchant Charge", amount: 2323 },
+            { name: "Client Expense", amount: 54545 },
+            { name: "Conveyancee", amount: 232 },
+            { name: "Evening Snacks", amount: 4343 },
+            { name: "Food Subsidy", amount: 2323 },
+        ]);
+
+    const toggleAccordion = () => setIsOpen(!isOpen);
+
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -212,33 +227,96 @@ export default function Dashboard({
                                     /> */}
                                     </div>
                                 </div>
-                                <div className="flex p-6 pb-0">
-                                    <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg mr-4">
+                                <div className="flex p-6 pt-0 pb-0">
+                                    <div className="w-full p-4 bg-green-500 text-white rounded-lg">
                                         <p>Capital / Current Balance</p>
                                         <p className="text-3xl font-bold">
                                             {-current_balance.toLocaleString()}{" "}
                                             BDT
                                         </p>
                                     </div>
-                                    <div className="w-1/2 p-4 bg-red-500 text-white rounded-lg">
+                                </div>
+                                <div className="flex p-6 pb-0">
+                                    {/* <div className="w-full p-4 bg-red-500 text-white rounded-lg">
                                         <p>Total Expense</p>
                                         <p className="text-3xl font-bold">
                                             {total_expense.toLocaleString()} BDT
                                         </p>
+                                    </div> */}
+                                    <div className="w-full">
+                                        <div
+                                            className="cursor-pointer p-4 bg-red-500 text-white font-bold rounded-t-lg flex items-center justify-between"
+                                            onClick={toggleAccordion}
+                                        >
+                                            <span>
+                                                Total Expense:{" "}
+                                                {total_expense.toLocaleString()}{" "}
+                                                BDT
+                                            </span>
+                                            <span>{isOpen ? "▲" : "▼"}</span>
+                                        </div>
+                                        {isOpen && (
+                                            <div className="p-4 bg-blue-100 text-gray-800 rounded-b-lg">
+                                                <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                                    <table className="w-full bg-white border border-gray-300">
+                                                        <thead>
+                                                            <tr>
+                                                                <th className="py-2 px-4 border-b text-center">
+                                                                    Purpose
+                                                                </th>
+                                                                <th className="py-2 px-4 border-b text-center">
+                                                                    Amount (BDT)
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {total_expense_purpose_wise.map(
+                                                                (
+                                                                    purpose,
+                                                                    index
+                                                                ) => (
+                                                                    <tr
+                                                                        key={
+                                                                            index
+                                                                        }
+                                                                    >
+                                                                        <td className="py-2 px-4 border-b text-center">
+                                                                            {
+                                                                                purpose.name
+                                                                            }
+                                                                        </td>
+                                                                        <td className="py-2 px-4 border-b text-center">
+                                                                            {purpose.amount
+                                                                                .toString()
+                                                                                .replace(
+                                                                                    /\B(?=(\d{3})+(?!\d))/g,
+                                                                                    ","
+                                                                                )}
+                                                                        </td>
+                                                                    </tr>
+                                                                )
+                                                            )}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Total Visa</p>
                                         <p className="text-3xl font-bold">
-                                            {-current_balance.toLocaleString()}{" "}
-                                            BDT
+                                            {(
+                                                total_pending_service +
+                                                total_approved_service
+                                            ).toLocaleString()}{" "}
                                         </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg">
                                         <p>Total Air Ticket</p>
                                         <p className="text-3xl font-bold">
-                                            {total_expense.toLocaleString()} BDT
+                                            {0}
                                         </p>
                                     </div>
                                 </div>
@@ -246,23 +324,21 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Visa</p>
                                         <p className="text-1xl">
-                                            Payable:{" "}
+                                            Have to Pay:{" "}
                                             {visa_payable.toLocaleString()} BDT
                                         </p>
                                         <p className="text-1xl">
-                                            Receivable{" "}
+                                            Due{" "}
                                             {visa_receivable.toLocaleString()}{" "}
                                             BDT
                                         </p>
                                     </div>
-                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Air</p>
+                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg">
+                                        <p>Air Ticket</p>
                                         <p className="text-1xl">
-                                            Total Payable: {totalVendor} BDT
+                                            Have to Pay: {0} BDT
                                         </p>
-                                        <p className="text-1xl">
-                                            Total Receivable: {totalVendor} BDT
-                                        </p>
+                                        <p className="text-1xl">Due: {0} BDT</p>
                                     </div>
                                     {/* <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg mr-4">
                                         <p>Package</p>
@@ -286,7 +362,7 @@ export default function Dashboard({
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
                                         <p className="mb-1">
-                                            Total Payable Amount:{" "}
+                                            Total Have to Pay:{" "}
                                             <b>
                                                 {total_payable_amount.toLocaleString()}{" "}
                                                 BDT
@@ -328,9 +404,9 @@ export default function Dashboard({
                                             </table>
                                         </div>
                                     </div>
-                                    <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
+                                    <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
                                         <p className="mb-1">
-                                            Total Receivable Amount:{" "}
+                                            Total Due:{" "}
                                             <b>
                                                 {total_receivable_amount.toLocaleString()}{" "}
                                                 BDT

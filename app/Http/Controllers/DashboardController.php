@@ -176,6 +176,10 @@ class DashboardController extends Controller
 
             $payable_vendor_wise=$vendorsData;
             $receivable_client_wise=$clientsData;
+
+            $total_pending_service = Service::where('status','PENDING')->count();
+            $total_approved_service = Service::where('status','APPROVED')->count();
+            $total_rejected_service = Service::where('status','REJECTED')->count();
         }
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
 
