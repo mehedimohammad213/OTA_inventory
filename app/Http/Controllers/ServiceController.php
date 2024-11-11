@@ -46,7 +46,14 @@ class ServiceController extends Controller
     {
         set_time_limit(300);
         $urls = [
-            'https://script.google.com/macros/s/AKfycbxH67DuI2smAnm3NIXUYwPMO25syOUOksFD4-rDHB5OJB753aM8XXHbPVkm_54COA9q8g/exec',
+            //subroto
+            'https://script.google.com/macros/s/AKfycbxYhlBiBVhlMSGDbjRGEXlcEJEAsalMW0rIEUYlWcE2vmu4a6-xfYdnnX3_Azqi6K_TZw/exec',
+            //sneha
+            'https://script.google.com/macros/s/AKfycbwodEAkq4AV4R0I9xnWrRg-k_OKoQtlCqPFP1BIUrb1WyD29qxwYG58DHB6dUXMh7vPGg/exec',
+            //mahbuba
+            "https://script.google.com/macros/s/AKfycby018jqszAJqSSDg0xTck_NHKR70B13t18qDb9Hy56r086G35kzMiSeQHrk6_QxU3SgVQ/exec",
+            //bablo
+            'https://script.google.com/macros/s/AKfycbzrRJawl0nuj-yh28us7qaVqX4SWF3taVzVh2QOsdeWCn-iD-xGFIlVgtdVTH52yaXanw/exec'
         ];
 
         foreach ($urls as $url) {
