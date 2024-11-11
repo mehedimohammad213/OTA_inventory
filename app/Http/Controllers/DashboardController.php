@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Inertia\Inertia;
+use Illuminate\Support\Facades\DB;
 use App\Models\Client;
 use App\Models\Vendor;
 use App\Models\Service;
@@ -35,6 +36,8 @@ class DashboardController extends Controller
             $visa_receivable=0;
             $payable_vendor_wise=[];
             $receivable_client_wise=[];
+
+            $expenses = [];
             // demo amount end
         }
         else if(Auth::user()->role=='ACCOUNTANT'){
@@ -87,6 +90,8 @@ class DashboardController extends Controller
             $visa_receivable=0;
             $payable_vendor_wise=[];
             $receivable_client_wise=[];
+
+            $expenses = [];
             // demo amount end
         }
         else if(Auth::user()->role=='ADMIN'){
@@ -96,6 +101,8 @@ class DashboardController extends Controller
             $total_pending_service = 0;
             $total_approved_service = 0;
             $total_rejected_service = 0;
+
+            $expenses = [];
             // demo amount end
 
             // $current_balance=0;
@@ -121,7 +128,36 @@ class DashboardController extends Controller
                 ->groupBy('accounts.id', 'accounts.name')
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
                 ->first();
+            
+            $groupedTransactions = DB::table('transactions')
+                ->select('subType', DB::raw('SUM(debitAmount) AS total_debitAmount'))
+                ->groupBy('subType')
+                ->get();
+            
+            $account = DB::table('accounts')->where('id', $accountId)->first();
+            
+            // Convert the subNames JSON to an array
+            $subNames = json_decode($account->subNames, true);
+            
+            foreach ($groupedTransactions as $transaction) {
+                foreach ($subNames as $subName) {
+                    // Match the subType with the id from subNames
+                    if ((string) $transaction->subType === (string) $subName['id']) {
+                        $expenses[] = [
+                            'purpose' => $subName['name'],  // Use 'name' from subNames
+                            'total' => $transaction->total_debitAmount, // Total debitAmount
+                        ];
+                        break; // Break once the match is found
+                    }
+                }
+            }
 
+            usort($expenses, function ($a, $b) {
+                return $b['total'] <=> $a['total'];  // Compare in descending order
+            });
+
+            // dd($expenses);
+            
             if ($accountData) {
                 $total_expense = $accountData->balance;
             } else {
@@ -183,7 +219,7 @@ class DashboardController extends Controller
         }
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
 
-        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise]);
+        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses]);
     }
 
     /**

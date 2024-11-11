@@ -24,7 +24,10 @@ export default function Dashboard({
 
     payable_vendor_wise,
     receivable_client_wise,
+
+    expenses,
 }) {
+    // console.log(expenses);
     const [isOpen, setIsOpen] = useState(false);
     const [total_expense_purpose_wise, setTotal_expense_purpose_wise] =
         useState([
@@ -192,7 +195,7 @@ export default function Dashboard({
                                             value=""
                                             className="mt-1 block w-full"
                                             autoComplete="name"
-                                            isFocused={true}
+                                            isFocused={false}
                                             required
                                             onChange={(e) =>
                                                 setData("name", e.target.value)
@@ -215,7 +218,7 @@ export default function Dashboard({
                                             value=""
                                             className="mt-1 block w-full"
                                             autoComplete="name"
-                                            isFocused={true}
+                                            isFocused={false}
                                             required
                                             onChange={(e) =>
                                                 setData("name", e.target.value)
@@ -270,7 +273,7 @@ export default function Dashboard({
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            {total_expense_purpose_wise.map(
+                                                            {expenses.map(
                                                                 (
                                                                     purpose,
                                                                     index
@@ -282,11 +285,11 @@ export default function Dashboard({
                                                                     >
                                                                         <td className="py-2 px-4 border-b text-center">
                                                                             {
-                                                                                purpose.name
+                                                                                purpose.purpose
                                                                             }
                                                                         </td>
                                                                         <td className="py-2 px-4 border-b text-center">
-                                                                            {purpose.amount
+                                                                            {purpose.total
                                                                                 .toString()
                                                                                 .replace(
                                                                                     /\B(?=(\d{3})+(?!\d))/g,
