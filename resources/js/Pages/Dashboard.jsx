@@ -1,8 +1,9 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Head } from "@inertiajs/react";
+import { Head, useForm } from "@inertiajs/react";
 import { useState } from "react";
 import InputLabel from "@/Components/InputLabel.jsx";
 import TextInput from "@/Components/TextInput.jsx";
+import PrimaryButton from "@/Components/PrimaryButton.jsx";
 
 export default function Dashboard({
     auth,
@@ -28,20 +29,18 @@ export default function Dashboard({
     expenses,
 }) {
     // console.log(expenses);
-    const [isOpen, setIsOpen] = useState(false);
-    const [total_expense_purpose_wise, setTotal_expense_purpose_wise] =
-        useState([
-            { name: "Assets & Equipments", amount: 89798 },
-            { name: "Bank Charge", amount: 34343 },
-            { name: "Bike Fuel & Maintenance", amount: 54545 },
-            { name: "Bkash Merchant Charge", amount: 2323 },
-            { name: "Client Expense", amount: 54545 },
-            { name: "Conveyancee", amount: 232 },
-            { name: "Evening Snacks", amount: 4343 },
-            { name: "Food Subsidy", amount: 2323 },
-        ]);
+    const { data, setData, post, processing, errors, reset } = useForm({
+        from_date: "",
+        to_date: "",
+    });
 
+    const [isOpen, setIsOpen] = useState(false);
     const toggleAccordion = () => setIsOpen(!isOpen);
+
+    const submit = (e) => {
+        e.preventDefault();
+        post(route("vendor.store"));
+    };
 
     return (
         <AuthenticatedLayout
@@ -147,8 +146,8 @@ export default function Dashboard({
                         )}
                         {auth.user.role === "ADMIN" && (
                             <>
-                                <div className="flex  p-6 space-x-4">
-                                    <div className="w-1/3">
+                                <div className="flex p-6 space-x-4">
+                                    <div className="w-1/2">
                                         <InputLabel
                                             htmlFor="name"
                                             className="invisible"
@@ -183,51 +182,73 @@ export default function Dashboard({
                                             Generate Report
                                         </button>
                                     </div>
-                                    <div className="w-1/3">
-                                        <InputLabel
-                                            htmlFor="name"
-                                            value={<>From</>}
-                                        />
-                                        <TextInput
-                                            id="name"
-                                            type="date"
-                                            name="name"
-                                            value=""
-                                            className="mt-1 block w-full"
-                                            autoComplete="name"
-                                            isFocused={false}
-                                            required
-                                            onChange={(e) =>
-                                                setData("name", e.target.value)
-                                            }
-                                        />
-                                        {/* <InputError
+                                    <div className="w-1/2">
+                                        <form onSubmit={submit}>
+                                            <div className="flex">
+                                                <div className="w-1/2 mr-4">
+                                                    <InputLabel
+                                                        htmlFor="name"
+                                                        value={<>From</>}
+                                                    />
+                                                    <TextInput
+                                                        id="from_date"
+                                                        type="date"
+                                                        name="from_date"
+                                                        value={data.from_date}
+                                                        className="mt-1 block w-full"
+                                                        autoComplete="from_date"
+                                                        isFocused={false}
+                                                        required
+                                                        onChange={(e) =>
+                                                            setData(
+                                                                "from_date",
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                    />
+                                                    {/* <InputError
                                         message={errors.name}
                                         className="mt-2"
                                     /> */}
-                                    </div>
-                                    <div className="w-1/3">
-                                        <InputLabel
-                                            htmlFor="name"
-                                            value={<>To</>}
-                                        />
-                                        <TextInput
-                                            id="name"
-                                            type="date"
-                                            name="name"
-                                            value=""
-                                            className="mt-1 block w-full"
-                                            autoComplete="name"
-                                            isFocused={false}
-                                            required
-                                            onChange={(e) =>
-                                                setData("name", e.target.value)
-                                            }
-                                        />
-                                        {/* <InputError
+                                                </div>
+                                                <div className="w-1/2 mr-4">
+                                                    <InputLabel
+                                                        htmlFor="name"
+                                                        value={<>To</>}
+                                                    />
+                                                    <TextInput
+                                                        id="to_date"
+                                                        type="date"
+                                                        name="to_date"
+                                                        value={data.to_date}
+                                                        className="mt-1 block w-full"
+                                                        autoComplete="to_date"
+                                                        isFocused={false}
+                                                        required
+                                                        onChange={(e) =>
+                                                            setData(
+                                                                "to_date",
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                    />
+                                                    {/* <InputError
                                         message={errors.name}
                                         className="mt-2"
                                     /> */}
+                                                </div>
+                                                <div className="w-1/">
+                                                    <InputLabel
+                                                        htmlFor="apply"
+                                                        className="invisible"
+                                                        value={<>Apply</>}
+                                                    />
+                                                    <PrimaryButton className="bg-green-500 text-white px-4 mt-1 py-3 rounded w-full">
+                                                        Apply
+                                                    </PrimaryButton>
+                                                </div>
+                                            </div>
+                                        </form>
                                     </div>
                                 </div>
                                 <div className="flex p-6 pt-0 pb-0">
