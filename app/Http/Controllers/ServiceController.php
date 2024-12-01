@@ -23,24 +23,61 @@ class ServiceController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        $user=Auth::user();
-        if ($user->role === 'USER') {
-            $services = Service::where('addedBy', Auth::id())
-                                ->with('client', 'reviewer')
-                                ->orderBy('id', 'desc')
-                                ->get();
-        } else {
-            $services = Service::with('client', 'addedBy')
-                                ->orderBy('id', 'desc')
-                                ->get();
-        }
-        return Inertia::render('Service/Index',[
-            'services'=>$services,
-        ]);
+   public function index()
+{
+    $user = Auth::user();
+
+    if ($user->role === 'USER') {
+        $services = Service::where('addedBy', Auth::id())
+                            ->with('client', 'reviewer')
+                            ->orderBy('id', 'desc')
+                            ->get();
+    } else {
+        $services = Service::with('client', 'addedBy')
+                            ->orderBy('id', 'desc')
+                            ->get();
     }
 
+
+    $transactions = DB::table('transactions')
+                        ->select('creditAmount', 'tagged_services', 'client')
+                        ->orderBy('id', 'desc')
+                        ->get();
+
+    $services = $services->map(function ($service) use ($transactions) {
+
+        $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
+            if ($transaction->tagged_services) {
+
+                $taggedServices = json_decode($transaction->tagged_services, true);
+
+                return is_array($taggedServices) &&
+                       in_array($service->id, $taggedServices) &&
+                       $transaction->client == $service->client;
+            }
+            return false;
+        });
+
+        $creditAmount = $matchingTransaction->creditAmount ?? 0;
+
+        if ($creditAmount >= $service->sale) {
+            $service->payment_status = ucwords('paid');
+        } elseif ($creditAmount < $service->sale && $creditAmount > 0) {
+            $service->payment_status = ucwords('partial paid');
+        } else {
+            $service->payment_status = ucwords('not paid');
+        }
+
+        $service->payment_amount = $creditAmount;
+
+        return $service;
+    });
+
+    return Inertia::render('Service/Index', [
+        'services' => $services,
+        'transactions' => $transactions,
+    ]);
+}
 
     public function fetchAndSaveBookings()
     {

@@ -33,6 +33,10 @@ class PaymentController extends Controller
     {
         $clients=Client::all();
         $vendors=Vendor::all();
+        $services = Service::where('status', 'APPROVED')
+                                ->with('client', 'client')
+                                ->orderBy('id', 'desc')
+                                ->get();
         // $accounts=Account::all();
         $accounts = Account::select('accounts.id', 'accounts.name as name', 'accounts.type', 'accounts.subNames')
         ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
@@ -41,7 +45,7 @@ class PaymentController extends Controller
         ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
         ->get();
-        return Inertia::render('Payment/Add',['clients'=>$clients, 'vendors'=>$vendors, 'accounts'=> $accounts]);
+        return Inertia::render('Payment/Add',['clients'=>$clients, 'vendors'=>$vendors, 'accounts'=> $accounts, 'services'=> $services]);
     }
 
     /**
@@ -121,6 +125,9 @@ class PaymentController extends Controller
 
                         $entryDetails['debitAmount']=$detail['credit'];
                         $entryDetails['creditAmount']=0.00;
+                        $entryDetails['tagged_services'] = json_encode($detail['tagged_services']);
+                        $methodEntryDetails['tagged_services'] = json_encode($detail['tagged_services']);
+
                         $entryDetails['type']='Visa Payment';
                         $entryDetails['balance']=$clientBalance;
                         $entryDetails['client']=$client->id;
@@ -130,6 +137,9 @@ class PaymentController extends Controller
                         $entryDetails['refNo']=$detail['invoiceNo'];
 
                         $methodEntryDetails['creditAmount']=$detail['credit'];
+                        $entryDetails['tagged_services'] = json_encode($detail['tagged_services']);
+                        $methodEntryDetails['tagged_services'] = json_encode($detail['tagged_services']);
+
                         $methodEntryDetails['debitAmount']=0.00;
                         $methodEntryDetails['balance']=$accountBalance;
                         if($request->input('mode')=='Unknown Client'){
@@ -165,6 +175,9 @@ class PaymentController extends Controller
                         }
 
                         $entryDetails['creditAmount']=$detail['debit'];
+                        $entryDetails['tagged_services'] = json_encode($detail['tagged_services']);
+                        $methodEntryDetails['tagged_services'] = json_encode($detail['tagged_services']);
+
                         $entryDetails['debitAmount']=0.00;
                         $entryDetails['type']='Visa Payment';
                         $entryDetails['balance']=$clientBalance;
@@ -176,6 +189,9 @@ class PaymentController extends Controller
 
                         $methodEntryDetails['debitAmount']=$detail['debit'];
                         $methodEntryDetails['creditAmount']=0.00;
+                        $entryDetails['tagged_services'] = json_encode($detail['tagged_services']);
+                        $methodEntryDetails['tagged_services'] = json_encode($detail['tagged_services']);
+
                         $methodEntryDetails['balance']=$accountBalance;
                         if($request->input('mode')=='Unknown Client'){
                             $methodEntryDetails['client']=$account->id;
