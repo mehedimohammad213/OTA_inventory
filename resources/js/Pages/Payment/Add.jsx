@@ -801,7 +801,8 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
             >
                 Close
             </button>
-
+            <br />
+            <br />
             {filteredServices.length > 0 ? (
                 <table className="table-auto w-full border-collapse">
                     <thead>
