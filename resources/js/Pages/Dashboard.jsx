@@ -1,6 +1,6 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, useForm } from "@inertiajs/react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import InputLabel from "@/Components/InputLabel.jsx";
 import TextInput from "@/Components/TextInput.jsx";
 import PrimaryButton from "@/Components/PrimaryButton.jsx";
@@ -29,9 +29,9 @@ export default function Dashboard({
     expenses,
 }) {
     // console.log(expenses);
-    const { data, setData, post, processing, errors, reset } = useForm({
-        from_date: "",
-        to_date: "",
+    const { data, setData, get, processing, errors, reset } = useForm({
+        from: "",
+        to: "",
     });
 
     const [isOpen, setIsOpen] = useState(false);
@@ -39,8 +39,17 @@ export default function Dashboard({
 
     const submit = (e) => {
         e.preventDefault();
-        post(route("vendor.store"));
+        get(route("dashboard"));
     };
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const fromDate = params.get("from");
+        const toDate = params.get("to");
+
+        if (fromDate) setData("from", fromDate);
+        if (toDate) setData("to", toDate);
+    }, []);
 
     return (
         <AuthenticatedLayout
@@ -194,14 +203,14 @@ export default function Dashboard({
                                                         id="from_date"
                                                         type="date"
                                                         name="from_date"
-                                                        value={data.from_date}
+                                                        value={data.from}
                                                         className="mt-1 block w-full"
                                                         autoComplete="from_date"
                                                         isFocused={false}
                                                         required
                                                         onChange={(e) =>
                                                             setData(
-                                                                "from_date",
+                                                                "from",
                                                                 e.target.value
                                                             )
                                                         }
@@ -220,14 +229,14 @@ export default function Dashboard({
                                                         id="to_date"
                                                         type="date"
                                                         name="to_date"
-                                                        value={data.to_date}
+                                                        value={data.to}
                                                         className="mt-1 block w-full"
                                                         autoComplete="to_date"
                                                         isFocused={false}
                                                         required
                                                         onChange={(e) =>
                                                             setData(
-                                                                "to_date",
+                                                                "to",
                                                                 e.target.value
                                                             )
                                                         }
@@ -255,7 +264,9 @@ export default function Dashboard({
                                     <div className="w-full p-4 bg-green-500 text-white rounded-lg">
                                         <p>Capital / Current Balance</p>
                                         <p className="text-3xl font-bold">
-                                            {-current_balance.toLocaleString()}{" "}
+                                            {Math.abs(
+                                                current_balance
+                                            ).toLocaleString()}{" "}
                                             BDT
                                         </p>
                                     </div>
@@ -274,7 +285,9 @@ export default function Dashboard({
                                         >
                                             <span>
                                                 Total Expense:{" "}
-                                                {total_expense.toLocaleString()}{" "}
+                                                {Math.abs(
+                                                    total_expense
+                                                ).toLocaleString()}{" "}
                                                 BDT
                                             </span>
                                             <span>{isOpen ? "▲" : "▼"}</span>
@@ -352,7 +365,7 @@ export default function Dashboard({
                                             {visa_payable.toLocaleString()} BDT
                                         </p>
                                         <p className="text-1xl">
-                                            Due{" "}
+                                            Due:{" "}
                                             {visa_receivable.toLocaleString()}{" "}
                                             BDT
                                         </p>

@@ -9,6 +9,14 @@ export default function Authenticated({ user, header, children }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
 
+    const fromDate = new Date();
+    fromDate.setMonth(fromDate.getMonth() - 1); // Set to one month before
+    const formattedFromDate = fromDate.toISOString().split("T")[0]; // Format as YYYY-MM-DD
+    const toDate = new Date().toISOString().split("T")[0];
+
+    console.log(formattedFromDate);
+    console.log(toDate);
+
     return (
         <div className="min-h-screen bg-gray-100">
             <nav className="bg-white border-b border-gray-100">
@@ -24,10 +32,20 @@ export default function Authenticated({ user, header, children }) {
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink
-                                    href={route("dashboard")}
+                                    // href={route("dashboard")}
+                                    href={route("dashboard", {
+                                        from: "formattedFromDate",
+                                        to: toDate,
+                                    })}
                                     active={route().current("dashboard")}
                                 >
-                                <img width="14px" className="me-2" alt="not found" src="../../../assets/gauge-high-solid.svg"/>    Dashboard
+                                    <img
+                                        width="14px"
+                                        className="me-2"
+                                        alt="not found"
+                                        src="../../../assets/gauge-high-solid.svg"
+                                    />{" "}
+                                    Dashboard
                                 </NavLink>
                             </div>
 
@@ -39,12 +57,19 @@ export default function Authenticated({ user, header, children }) {
                                         route().current("client.*")
                                     }
                                 >
-                                   <img width="14px" className="me-2" alt="not found" src="../../../assets/people-group-solid.svg"/>    Client
+                                    <img
+                                        width="14px"
+                                        className="me-2"
+                                        alt="not found"
+                                        src="../../../assets/people-group-solid.svg"
+                                    />{" "}
+                                    Client
                                 </NavLink>
                             </div>
 
                             {(user.role === "ACCOUNTANT" ||
-                                user.role === "ADMIN" || user.role === "USER") && (
+                                user.role === "ADMIN" ||
+                                user.role === "USER") && (
                                 <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                     <NavLink
                                         href={route("vendor.index")}
@@ -53,7 +78,13 @@ export default function Authenticated({ user, header, children }) {
                                             route().current("vendor.*")
                                         }
                                     >
-                                      <img width="14px" alt="not found" className="me-2" src="../../../assets/store-solid.svg"/>     Vendor
+                                        <img
+                                            width="14px"
+                                            alt="not found"
+                                            className="me-2"
+                                            src="../../../assets/store-solid.svg"
+                                        />{" "}
+                                        Vendor
                                     </NavLink>
                                 </div>
                             )}
@@ -66,7 +97,13 @@ export default function Authenticated({ user, header, children }) {
                                         route().current("service.*")
                                     }
                                 >
-                                  <img width="14px" className="me-2" alt="not found" src="../../../assets/screwdriver-wrench-solid.svg"/>     Service Entry
+                                    <img
+                                        width="14px"
+                                        className="me-2"
+                                        alt="not found"
+                                        src="../../../assets/screwdriver-wrench-solid.svg"
+                                    />{" "}
+                                    Service Entry
                                 </NavLink>
                             </div>
 
@@ -80,7 +117,13 @@ export default function Authenticated({ user, header, children }) {
                                             route().current("payment.*")
                                         }
                                     >
-                                        <img width="14px" className="me-2" alt="not found" src="../../../assets/money-bill-transfer-solid.svg"/>   Transaction
+                                        <img
+                                            width="14px"
+                                            className="me-2"
+                                            alt="not found"
+                                            src="../../../assets/money-bill-transfer-solid.svg"
+                                        />{" "}
+                                        Transaction
                                     </NavLink>
                                 </div>
                             )}
@@ -95,7 +138,13 @@ export default function Authenticated({ user, header, children }) {
                                             route().current("account.*")
                                         }
                                     >
-                                      <img width="14px" className="me-2" alt="not found" src="../../../assets/coins-solid.svg"/>     Finance
+                                        <img
+                                            width="14px"
+                                            className="me-2"
+                                            alt="not found"
+                                            src="../../../assets/coins-solid.svg"
+                                        />{" "}
+                                        Finance
                                     </NavLink>
                                 </div>
                             )}
@@ -110,8 +159,13 @@ export default function Authenticated({ user, header, children }) {
                                                 type="button"
                                                 className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150"
                                             >
-                                             <img width="14px" alt="not found" className="me-2" src="../../../assets/user-tie-solid.svg"/>     {user.name}
-
+                                                <img
+                                                    width="14px"
+                                                    alt="not found"
+                                                    className="me-2"
+                                                    src="../../../assets/user-tie-solid.svg"
+                                                />{" "}
+                                                {user.name}
                                                 <svg
                                                     className="ms-2 -me-0.5 h-4 w-4"
                                                     xmlns="http://www.w3.org/2000/svg"
@@ -200,7 +254,13 @@ export default function Authenticated({ user, header, children }) {
                             href={route("dashboard")}
                             active={route().current("dashboard")}
                         >
-                          <img width="14px" className="me-2" alt="not found" src="../../../assets/gauge-high-solid.svg"/>    Dashboard
+                            <img
+                                width="14px"
+                                className="me-2"
+                                alt="not found"
+                                src="../../../assets/gauge-high-solid.svg"
+                            />{" "}
+                            Dashboard
                         </ResponsiveNavLink>
                     </div>
 
