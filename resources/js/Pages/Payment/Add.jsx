@@ -8,7 +8,11 @@ import { useState, useEffect } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 
-export default function Index({ auth, clients, vendors, accounts }) {
+export default function Index({ auth, clients, vendors, accounts, services}) {
+    console.log('services',services);
+    console.log('clients',clients);
+    console.log('vendor',vendors);
+    console.log('accounts',accounts);
     const { data, setData, post, processing, errors, reset } = useForm({
         mode: "",
         details: [
@@ -17,6 +21,7 @@ export default function Index({ auth, clients, vendors, accounts }) {
                 transactionDetails: "",
                 debit: 0,
                 credit: 0,
+                tagged_services:[],
                 // balance: "",
                 // amount: "",
                 transactionCategory: "",
@@ -27,6 +32,9 @@ export default function Index({ auth, clients, vendors, accounts }) {
             },
         ],
     });
+    console.log('details',data.details); // Check if changes are reflected after setData
+    console.log("tagged_services",data.details[0].tagged_services); // Should log the updated selectedRows
+
 
     const [balance, setBalance] = useState(0.0);
 
@@ -121,6 +129,34 @@ export default function Index({ auth, clients, vendors, accounts }) {
             console.log("Balance: ", balance);
         } else {
             setBalance(0.0);
+        }
+    };
+
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedSubCategory, setSelectedSubCategory] = useState(null);
+    console.log('selectedSubCategory', selectedSubCategory);
+    const [filteredServices, setFilteredServices] = useState([]);
+    const [selectedRows, setSelectedRows] = useState([]);
+
+    const handleSelectChange = (e, index) => {
+        const updatedDetails = [...data.details];
+        console.log('updatedDetails',updatedDetails)
+        const selectedValue = e.target.value;
+        console.log('selectedValue',selectedValue)
+
+        updatedDetails[index].transactionSubCategory = selectedValue;
+        setData("details", updatedDetails);
+
+        setSelectedSubCategory(selectedValue);
+        setIsModalOpen(true);
+
+        if (selectedValue) {
+            const filtered = services.filter(service =>
+                service.client.id == selectedValue
+                // || service.vendor === selectedValue
+            );
+            console.log('filtered',filtered)
+            setFilteredServices(filtered);
         }
     };
 
@@ -593,73 +629,36 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    <td className="py-2 px-2 w-0  border-b text-center">
-                                                        <select
-                                                            id={`transactionSubCategory_${index}`}
-                                                            name="transactionSubCategory"
-                                                            className="mt-1 text-[12px] select_custom_padding  block input_width_custom  border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                                            value={
-                                                                item.transactionSubCategory
-                                                            }
-                                                            required
-                                                            onChange={(e) => {
-                                                                const updatedDetails =
-                                                                    [
-                                                                        ...data.details,
-                                                                    ];
-                                                                updatedDetails[
-                                                                    index
-                                                                ].transactionSubCategory =
-                                                                    e.target.value;
-                                                                setData(
-                                                                    "details",
-                                                                    updatedDetails
-                                                                );
-                                                            }}
-                                                        >
-                                                            <option
-                                                                value=""
-                                                                disabled
-                                                            >
-                                                                Select
-                                                            </option>
-                                                            {item.subCategories.map(
-                                                                (
-                                                                    subcategory,
-                                                                    index
-                                                                ) => (
-                                                                    <option
-                                                                        key={
-                                                                            index
-                                                                        }
-                                                                        value={
-                                                                            subcategory.id
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            subcategory.name
-                                                                        }
-                                                                    </option>
-                                                                )
-                                                            )}
-                                                        </select>
-                                                        <InputError
-                                                            message={
-                                                                errors &&
-                                                                errors.details &&
-                                                                errors.details[
-                                                                    index
-                                                                ]
-                                                                    ? errors
-                                                                          .details[
-                                                                          index
-                                                                      ]
-                                                                          .transactionSubCategory
-                                                                    : ""
-                                                            }
-                                                            className="mt-2"
-                                                        />
-                                                    </td>
+                                                    <td className="py-2 px-2 w-0 border-b text-center">
+                            <select
+                                id={`transactionSubCategory_${index}`}
+                                name="transactionSubCategory"
+                                className="mt-1 text-[12px] select_custom_padding block input_width_custom border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                value={item.transactionSubCategory}
+                                required
+                                onChange={(e) => handleSelectChange(e, index)}
+                            >
+                                <option value="" disabled>
+                                    Select
+                                </option>
+                                {item.subCategories.map((subcategory, i) => (
+                                    <option key={i} value={subcategory.id}>
+                                        {subcategory.name}
+                                    </option>
+                                ))}
+                            </select>
+                            <InputError
+                                message={
+                                    errors &&
+                                    errors.details &&
+                                    errors.details[index]
+                                        ? errors.details[index]
+                                              .transactionSubCategory
+                                        : ""
+                                }
+                                className="mt-2"
+                            />
+                        </td>
                                                     <td className="py-2 px-2  border-b text-center">
                                                         <TextInput
                                                             id={`invoiceNo_${index}`}
@@ -772,6 +771,106 @@ export default function Index({ auth, clients, vendors, accounts }) {
                                                 </tr>
                                             ))}
                                         </tbody>
+
+                                        {isModalOpen && selectedSubCategory && (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="bg-white w-3/5 h-4/5 p-8 overflow-auto rounded-lg shadow-xl relative">
+            {/* Close Button */}
+            <button
+                onClick={() => {
+                    console.log("Modal closing. Selected Rows:", selectedRows);
+                    console.log("Previous Data:", data);
+
+                    setData((prevData) => {
+                        const updatedDetails = prevData.details.map((detail) => ({
+                            ...detail,
+                            tagged_services: selectedRows,
+                        }));
+
+                        console.log("Updated Details:", updatedDetails);
+
+                        return {
+                            ...prevData,
+                            details: updatedDetails,
+                        };
+                    });
+
+                    setIsModalOpen(false);
+                }}
+                className="absolute top-4 right-4 bg-red-500 text-white p-2 rounded-md hover:bg-red-600"
+            >
+                Close
+            </button>
+            <br />
+            <br />
+            {filteredServices.length > 0 ? (
+                <table className="table-auto w-full border-collapse">
+                    <thead>
+                        <tr className="bg-gray-100">
+                            <th className="px-4 py-2 border-l border-gray-300">Select</th>
+                            <th className="px-4 py-2"> ID</th>
+                            <th className="px-4 py-2">Client Name</th>
+                            <th className="px-4 py-2">Service Type</th>
+                            <th className="px-4 py-2">Pax Type</th>
+                            <th className="px-4 py-2">Visa Country</th>
+                            <th className="px-4 py-2">Cost</th>
+                            <th className="px-4 py-2">Sale</th>
+                            <th className="px-4 py-2">Profit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {filteredServices
+                            .filter((service) => service.client.id == selectedSubCategory)
+                            .map((service) => (
+                                <tr
+                                    key={service.id}
+                                    className="hover:bg-gray-50 border-b border-gray-300"
+                                >
+                                    <td className="px-4 py-2 border-l border-gray-300">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedRows.includes(service.id)}
+                                            onChange={(e) => {
+                                                const isChecked = e.target.checked;
+                                                console.log(
+                                                    "Checkbox changed:",
+                                                    isChecked,
+                                                    service.id
+                                                );
+
+                                                setSelectedRows((prevSelected) =>
+                                                    isChecked
+                                                        ? [...prevSelected, service.id]
+                                                        : prevSelected.filter(
+                                                              (id) => id !== service.id
+                                                          )
+                                                );
+
+                                                console.log(
+                                                    "Updated selectedRows:",
+                                                    selectedRows
+                                                );
+                                            }}
+                                        />
+                                    </td>
+                                    <td className="px-4 py-2">{service.client ? service.id : "N/A"}</td>
+                        <td className="px-4 py-2">{service.client ? service.client.name : "N/A"}</td>
+                                    <td className="px-4 py-2">{service.service || "N/A"}</td>
+                                    <td className="px-4 py-2">{service.paxType || "N/A"}</td>
+                                    <td className="px-4 py-2">{service.visaCountry || "N/A"}</td>
+                                    <td className="px-4 py-2">{service.cost || "N/A"}</td>
+                                    <td className="px-4 py-2">{service.sale || "N/A"}</td>
+                                    <td className="px-4 py-2">{service.profit || "N/A"}</td>
+                                </tr>
+                            ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No data found</p>
+            )}
+        </div>
+    </div>
+)}
                                     </table>
                                 </div>
                                 <div className="flex items-center justify-end mt-4">

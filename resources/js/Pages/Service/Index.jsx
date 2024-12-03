@@ -50,6 +50,8 @@ export default function Index({ auth, services }) {
 
 
     const filteredServices = services.filter((service) => {
+        console.log('first',service.payment_amount);
+        console.log('first',service.payment_status);
         const clientNameMatch = service.client.name && service.client.name.toLowerCase().includes(searchKeyword.toLowerCase());
         // const paxTypeMatch = service.paxType && service.paxType.toLowerCase().includes(searchKeyword.toLowerCase());
         // const remarksMatch = service.remarks && service.remarks.toLowerCase().includes(searchKeyword.toLowerCase());
@@ -380,6 +382,12 @@ viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368
                                                     Profit
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
+                                                    Payment Amount
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Payment Status
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
                                                      Pax Type
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
@@ -457,6 +465,28 @@ viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368
                                                                     ","
                                                                 )}
                                                         </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.payment_amount
+                                                                .toString()
+                                                                .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            <div
+                                                                className={`inline-block ${
+                                                                    service.payment_status === "Paid"
+                                                                        ? "bg-green-500"
+                                                                        : service.payment_status === "Not Paid"
+                                                                        ? "bg-red-500"
+                                                                        : "bg-yellow-500"
+                                                                } text-sm text-white rounded-full px-4`}
+                                                                style={{ whiteSpace: "nowrap" }} // This ensures the content stays on the same line
+                                                            >
+                                                                {service.payment_status
+                                                                    .toString()
+                                                                    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                            </div>
+                                                        </td>
+
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
                                                                 service.paxType?service.paxType:"N/A"
