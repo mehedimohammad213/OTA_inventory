@@ -34,8 +34,8 @@ export default function Authenticated({ user, header, children }) {
                                 <NavLink
                                     // href={route("dashboard")}
                                     href={route("dashboard", {
-                                        from: "formattedFromDate",
-                                        to: toDate,
+                                        // from: fromDate,
+                                        // to: toDate,
                                     })}
                                     active={route().current("dashboard")}
                                 >

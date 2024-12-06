@@ -104,8 +104,19 @@ class DashboardController extends Controller
 
             $expenses = [];
             // demo amount end
+            // $startDate = request()->query('from');
+            // $endDate = request()->query('to');
+            $startDate = request()->query('from') ?: Carbon::now()->subDays(30)->format('Y-m-d');
+            $endDate = request()->query('to') ?: Carbon::now()->format('Y-m-d');
 
-            // $current_balance=0;
+            // If the from and to date are the same, adjust the end date to be the end of the day
+            if ($startDate === $endDate) {
+                $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
+            } else {
+                // Adjust the end date to be the end of the day for a general range
+                $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
+            }
+             // $current_balance=0;
             $accountId = 4;
             $accountData = Account::select('accounts.id', 'accounts.name as name')
                 ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
@@ -119,50 +130,56 @@ class DashboardController extends Controller
             } else {
                 $current_balance=0;
             }
-            
+
             // $total_expense=0;
             $accountId = 5;
+
+            // Filter for account balance with date range
             $accountData = Account::select('accounts.id', 'accounts.name as name')
                 ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
                 ->where('accounts.id', $accountId)
                 ->groupBy('accounts.id', 'accounts.name')
                 ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+                ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
+                    return $query->whereBetween('t.issueDate', [$startDate, $endDate]);
+                })
                 ->first();
-            
+
+            // Grouped transactions filtered by date range
             $groupedTransactions = DB::table('transactions')
                 ->select('subType', DB::raw('SUM(debitAmount) AS total_debitAmount'))
+                ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
+                    return $query->whereBetween('issueDate', [$startDate, $endDate]);
+                })
                 ->groupBy('subType')
                 ->get();
-            
+
             $account = DB::table('accounts')->where('id', $accountId)->first();
-            
+
             // Convert the subNames JSON to an array
             $subNames = json_decode($account->subNames, true);
-            
+            $expenses = [];
+
+            // Match transactions with subNames for purpose mapping
             foreach ($groupedTransactions as $transaction) {
                 foreach ($subNames as $subName) {
-                    // Match the subType with the id from subNames
                     if ((string) $transaction->subType === (string) $subName['id']) {
                         $expenses[] = [
-                            'purpose' => $subName['name'],  // Use 'name' from subNames
+                            'purpose' => $subName['name'],  // Map 'name' from subNames
                             'total' => $transaction->total_debitAmount, // Total debitAmount
                         ];
-                        break; // Break once the match is found
+                        break; // Stop inner loop once match is found
                     }
                 }
             }
 
+            // Sort expenses in descending order of total
             usort($expenses, function ($a, $b) {
-                return $b['total'] <=> $a['total'];  // Compare in descending order
+                return $b['total'] <=> $a['total'];
             });
 
-            // dd($expenses);
-            
-            if ($accountData) {
-                $total_expense = $accountData->balance;
-            } else {
-                $total_expense=0;
-            }
+            // Calculate total expense
+            $total_expense = $accountData ? $accountData->balance : 0;
             // $visa_payable=0;
             // $visa_receivable=0;
 
@@ -173,6 +190,9 @@ class DashboardController extends Controller
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
             ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+            ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
+                return $query->whereBetween('t.issueDate', [$startDate, $endDate]);
+            })
             ->get();
 
             $total_payable_amount = $vendorsData->sum('balance');
@@ -184,6 +204,9 @@ class DashboardController extends Controller
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
             ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+            ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
+                return $query->whereBetween('t.issueDate', [$startDate, $endDate]);
+            })
             ->get();
 
             $visa_payable = $vendorsDataTwo->sum('balance');
@@ -195,6 +218,9 @@ class DashboardController extends Controller
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
             ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+            ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
+                return $query->whereBetween('t.issueDate', [$startDate, $endDate]);
+            })
             ->get();
 
             $total_receivable_amount = $clientsData->sum('balance');
@@ -206,6 +232,9 @@ class DashboardController extends Controller
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
             ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+            ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
+                return $query->whereBetween('t.issueDate', [$startDate, $endDate]);
+            })
             ->get();
 
             $visa_receivable = $clientsDataTwo->sum('balance');
@@ -213,9 +242,24 @@ class DashboardController extends Controller
             $payable_vendor_wise=$vendorsData;
             $receivable_client_wise=$clientsData;
 
-            $total_pending_service = Service::where('status','PENDING')->count();
-            $total_approved_service = Service::where('status','APPROVED')->count();
-            $total_rejected_service = Service::where('status','REJECTED')->count();
+            $total_pending_service = Service::where('status', 'PENDING')
+            ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
+                return $query->whereBetween('created_at', [$startDate, $endDate]);
+            })
+            ->count();
+
+        $total_approved_service = Service::where('status', 'APPROVED')
+            ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
+                return $query->whereBetween('created_at', [$startDate, $endDate]);
+            })
+            ->count();
+
+        $total_rejected_service = Service::where('status', 'REJECTED')
+            ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
+                return $query->whereBetween('created_at', [$startDate, $endDate]);
+            })
+            ->count();
+
         }
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
 

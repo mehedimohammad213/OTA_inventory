@@ -37,9 +37,12 @@ export default function Dashboard({
     const [isOpen, setIsOpen] = useState(false);
     const toggleAccordion = () => setIsOpen(!isOpen);
 
-    const submit = (e) => {
+   const submit = (e) => {
         e.preventDefault();
-        get(route("dashboard"));
+        const queryParams = new URLSearchParams();
+        if (data.from) queryParams.append("from", data.from);
+        if (data.to) queryParams.append("to", data.to);
+        get(route("dashboard") + "?" + queryParams.toString());
     };
 
     useEffect(() => {
@@ -47,8 +50,20 @@ export default function Dashboard({
         const fromDate = params.get("from");
         const toDate = params.get("to");
 
-        if (fromDate) setData("from", fromDate);
-        if (toDate) setData("to", toDate);
+        if (fromDate && toDate) {
+            setData({ from: fromDate, to: toDate });
+        } else {
+            const today = new Date();
+            const oneMonthAgo = new Date();
+            oneMonthAgo.setDate(today.getDate() - 30);
+
+            const formatDate = (date) => date.toISOString().split("T")[0];
+
+            setData({
+                from: formatDate(oneMonthAgo),
+                to: formatDate(today),
+            });
+        }
     }, []);
 
     return (
@@ -283,16 +298,22 @@ export default function Dashboard({
                                             className="cursor-pointer p-4 bg-red-500 text-white font-bold rounded-t-lg flex items-center justify-between"
                                             onClick={toggleAccordion}
                                         >
-                                            <span>
-                                                Total Expense:{" "}
-                                                {Math.abs(
-                                                    total_expense
-                                                ).toLocaleString()}{" "}
-                                                BDT
-                                            </span>
-                                            <span>{isOpen ? "▲" : "▼"}</span>
+             <span>
+            Total Expense:{" "}
+            {new Intl.NumberFormat("en-GB").format(
+                Math.floor(
+                    expenses.reduce((sum, purpose) => {
+                        // Ensure the purpose.total is a valid number before adding it to the sum
+                        const total = Number(purpose.total);
+                        return isNaN(total) ? sum : sum + total;
+                    }, 0)
+                )
+            )}{" "}
+            BDT
+        </span>
+                                            {/* <span>{isOpen ? "▲" : "▼"}</span> */}
                                         </div>
-                                        {isOpen && (
+                                        {/* {isOpen && ( */}
                                             <div className="p-4 bg-blue-100 text-gray-800 rounded-b-lg">
                                                 <div className="overflow-x-auto overflow-y-auto h-37vh">
                                                     <table className="w-full bg-white border border-gray-300">
@@ -337,7 +358,7 @@ export default function Dashboard({
                                                     </table>
                                                 </div>
                                             </div>
-                                        )}
+                                        {/* )} */}
                                     </div>
                                 </div>
                                 <div className="flex p-6 pb-0">
@@ -362,11 +383,11 @@ export default function Dashboard({
                                         <p>Visa</p>
                                         <p className="text-1xl">
                                             Have to Pay:{" "}
-                                            {visa_payable.toLocaleString()} BDT
+                                            {total_payable_amount.toLocaleString()} BDT
                                         </p>
                                         <p className="text-1xl">
                                             Due:{" "}
-                                            {visa_receivable.toLocaleString()}{" "}
+                                            {total_receivable_amount.toLocaleString()}{" "}
                                             BDT
                                         </p>
                                     </div>
@@ -397,9 +418,95 @@ export default function Dashboard({
                                     </div> */}
                                 </div>
                                 <div className="flex p-6 pb-0">
+                                <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
+                                    <p className="mb-1">
+                                        Total Vendor Payment:{" "}
+                                        <b>
+                                            BDT{" "}
+                                            {/* Ensure the total debit amount is properly calculated and formatted */}
+                                            {new Intl.NumberFormat('en-BD', {
+                                                style: 'decimal',
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }).format(
+                                                payable_vendor_wise.reduce((total, vendor) => total + (parseFloat(vendor.debit) || 0), 0)
+                                            )}
+                                        </b>
+                                    </p>
+                                    <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                        <table className="w-full bg-white border border-gray-300">
+                                            <thead>
+                                                <tr>
+                                                    <th className="py-2 px-4 border-b text-center">Vendor</th>
+                                                    <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {payable_vendor_wise.map((vendor, index) => (
+                                                    <tr key={index}>
+                                                        <td className="py-2 px-4 border-b text-center">{vendor.name}</td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {/* Ensure vendor.debit is parsed correctly as a number */}
+                                                            {new Intl.NumberFormat('en-BD', {
+                                                                style: 'decimal',
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2
+                                                            }).format(parseFloat(vendor.debit) || 0)}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
+                                <p className="mb-1">
+                                    Total Collection:{" "}
+                                    <b>
+                                        BDT{" "}
+                                        {/* Format the total credit amount with commas and two decimals */}
+                                        {new Intl.NumberFormat('en-BD', {
+                                            style: 'decimal',
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        }).format(
+                                            receivable_client_wise.reduce((total, client) => total + (parseFloat(client.credit) || 0), 0)
+                                        )}
+                                    </b>
+                                </p>
+                                <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                    <table className="w-full bg-white border border-gray-300">
+                                        <thead>
+                                            <tr>
+                                                <th className="py-2 px-4 border-b text-center">Client</th>
+                                                <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {receivable_client_wise.map((client, index) => (
+                                                <tr key={index}>
+                                                    <td className="py-2 px-4 border-b text-center">{client.name}</td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {/* Format client credit amount with commas */}
+                                                        {new Intl.NumberFormat('en-BD', {
+                                                            style: 'decimal',
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2
+                                                        }).format(parseFloat(client.credit) || 0)}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                                </div>
+                                <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
                                         <p className="mb-1">
-                                            Total Have to Pay:{" "}
+                                            Total Vendor Due:{" "}
                                             <b>
                                                 {total_payable_amount.toLocaleString()}{" "}
                                                 BDT
@@ -443,7 +550,7 @@ export default function Dashboard({
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
                                         <p className="mb-1">
-                                            Total Due:{" "}
+                                            Total Client Due:{" "}
                                             <b>
                                                 {total_receivable_amount.toLocaleString()}{" "}
                                                 BDT
