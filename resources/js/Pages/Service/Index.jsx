@@ -367,7 +367,16 @@ viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368
                                                     Client / Company Name
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
+                                                    Vendor / Company Name
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
                                                     Pax Name
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Passport No
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Mobile No
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Service Type
@@ -382,10 +391,16 @@ viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368
                                                     Profit
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Payment Amount
+                                                    Client Payment Amount
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Payment Status
+                                                   Client Payment Status
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Vendor Payment Amount
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                   Vendor Payment Status
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                      Pax Type
@@ -435,7 +450,23 @@ viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
+                                                                service.vendor
+                                                                    .name
+                                                            }
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {
                                                                 service.customerName
+                                                            }
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                                service.passportNo
+                                                            }
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                                service.mobileNo
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
@@ -482,6 +513,27 @@ viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368
                                                                 style={{ whiteSpace: "nowrap" }} // This ensures the content stays on the same line
                                                             >
                                                                 {service.payment_status
+                                                                    .toString()
+                                                                    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                            </div>
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.payment_amount_vendor
+                                                                .toString()
+                                                                .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            <div
+                                                                className={`inline-block ${
+                                                                    service.payment_status_vendor === "Paid"
+                                                                        ? "bg-green-500"
+                                                                        : service.payment_status_vendor === "Not Paid"
+                                                                        ? "bg-red-500"
+                                                                        : "bg-yellow-500"
+                                                                } text-sm text-white rounded-full px-4`}
+                                                                style={{ whiteSpace: "nowrap" }} // This ensures the content stays on the same line
+                                                            >
+                                                                {service.payment_status_vendor
                                                                     .toString()
                                                                     .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                                                             </div>
