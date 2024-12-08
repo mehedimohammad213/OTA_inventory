@@ -449,10 +449,16 @@ class PaymentController extends Controller
 
                 // expense
                 if ($detail['transactionCategory'] == '5') {
-                    $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                    $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
+                    // Check for tagged_services and set to null if not available
+                    $tagged_services = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
+
+                    // Add tagged_services field to both entryDetails and methodEntryDetails
+                    $entryDetails['tagged_services'] = $tagged_services;
+                    $methodEntryDetails['tagged_services'] = $tagged_services;
+                    $entryDetailsTwo['tagged_services'] = $tagged_services; // Add tagged_services to entryDetailsTwo as well
 
                     if ($detail['debit'] == 0) {
+                        // Debit case: Expense and capital adjustments
                         $expense = Account::findOrFail($detail['transactionCategory']);
                         $expenseBalance = $expense->balance + 0 - ($detail['credit']);
                         $expense->balance = $expenseBalance;
@@ -468,6 +474,7 @@ class PaymentController extends Controller
                         $capital->balance = $capital_balance;
                         $capital->save();
 
+                        // Entry details setup for debit case
                         $entryDetails['creditAmount'] = 0.00;
                         $entryDetails['debitAmount'] = $detail['credit'];
                         $entryDetails['balance'] = $expenseBalance;
@@ -495,6 +502,7 @@ class PaymentController extends Controller
                         $methodEntryDetails['subType'] = null;
                         $methodEntryDetails['refNo'] = $detail['invoiceNo'];
                     } elseif ($detail['credit'] == 0) {
+                        // Credit case: Expense and capital adjustments
                         $expense = Account::findOrFail($detail['transactionCategory']);
                         $expenseBalance = $expense->balance + ($detail['debit']);
                         $expense->balance = $expenseBalance;
@@ -510,6 +518,7 @@ class PaymentController extends Controller
                         $capital->balance = $capital_balance;
                         $capital->save();
 
+                        // Entry details setup for credit case
                         $entryDetails['debitAmount'] = 0.00;
                         $entryDetails['creditAmount'] = $detail['debit'];
                         $entryDetails['balance'] = $expenseBalance;
@@ -538,10 +547,13 @@ class PaymentController extends Controller
                         $methodEntryDetails['refNo'] = $detail['invoiceNo'];
                     }
 
+                    // Add the entries to the transactions array
                     $transactions[] = $entryDetails;
                     $transactions[] = $methodEntryDetails;
                     $transactions[] = $entryDetailsTwo;
                 }
+
+
 
                 // loan
                 if ($detail['transactionCategory'] == '12') {
