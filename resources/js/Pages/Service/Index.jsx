@@ -25,6 +25,8 @@ export default function Index({ auth, services }) {
     const [filteredStatus, setFilteredStatus] = useState("All");
     const [filteredService, setFilteredService] = useState("All");
     const [filteredType, setFilteredType] = useState("All");
+    const [filteredType1, setFilteredType1] = useState("All");
+    const [filteredType2, setFilteredType2] = useState("All");
     const [confirmingServiceDeletion, setConfirmingServiceDeletion] =
         useState(false);
     const [confirmingServiceApproval, setConfirmingServiceApproval] =
@@ -47,6 +49,12 @@ export default function Index({ auth, services }) {
     const handleTypeChange = (e) => {
         setFilteredType(e.target.value);
     };
+    const handleTypeChange1 = (e) => {
+        setFilteredType1(e.target.value);
+    };
+    const handleTypeChange2 = (e) => {
+        setFilteredType2(e.target.value);
+    };
 
 
     const filteredServices = services.filter((service) => {
@@ -64,6 +72,8 @@ export default function Index({ auth, services }) {
         const statusMatch = filteredStatus === "All" || service.status.toLowerCase().includes(filteredStatus.toLowerCase());
         const serviceMatch = filteredService === "All" || service.service.toLowerCase().includes(filteredService.toLowerCase());
         const typeMatch = filteredType === "All" || (service.paxType && service.paxType.toLowerCase() === filteredType.toLowerCase());
+        const typeMatch1 = filteredType1 === "All" || (service.payment_status && service.payment_status.toLowerCase() === filteredType1.toLowerCase());
+        const typeMatch2 = filteredType2 === "All" || (service.payment_status_vendor && service.payment_status_vendor.toLowerCase() === filteredType2.toLowerCase());
 
         // console.log(`Checking service paxType: ${service.paxType} against filteredType: ${filteredType}`);
         // console.log("Type Match:", typeMatch);
@@ -72,7 +82,9 @@ export default function Index({ auth, services }) {
             (clientNameMatch || userRoleMatch || paxTypeNameMatch) &&
             statusMatch &&
             serviceMatch &&
-            typeMatch
+            typeMatch &&
+            typeMatch1 &&
+            typeMatch2
         );
     });
 
@@ -256,6 +268,23 @@ const downloadExcel = () => {
         id="client"
         name="client"
         className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+        value={filteredType1}
+        onChange={handleTypeChange1}
+    >
+        <option value="" disabled>
+            Select Type
+        </option>
+        <option value="All">All</option>
+        <option value="Paid"> Client Paid</option>
+        <option value="Partial Paid">Partial Paid</option>
+        <option value="Not Paid">Not Paid</option>
+    </select>
+</div>
+                        <div className="w-1/4 mr-4">
+    <select
+        id="client"
+        name="client"
+        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
         value={filteredType}
         onChange={handleTypeChange}
     >
@@ -265,6 +294,23 @@ const downloadExcel = () => {
         <option value="All">All</option>
         <option value="Group">Group</option>
         <option value="Family">Family</option>
+    </select>
+</div>
+<div className="w-1/4 mr-4">
+    <select
+        id="client"
+        name="client"
+        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+        value={filteredType2}
+        onChange={handleTypeChange2}
+    >
+        <option value="" disabled>
+            Select Type
+        </option>
+        <option value="All">All</option>
+        <option value="Paid"> Vendor Paid</option>
+        <option value="Partial Paid">Partial Paid</option>
+        <option value="Not Paid">Not Paid</option>
     </select>
 </div>
 
