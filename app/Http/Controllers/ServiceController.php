@@ -29,18 +29,18 @@ class ServiceController extends Controller
 
     if ($user->role === 'USER') {
         $services = Service::where('addedBy', Auth::id())
-                            ->with('client', 'reviewer')
+                            ->with('client', 'reviewer', 'vendor')
                             ->orderBy('id', 'desc')
                             ->get();
     } else {
-        $services = Service::with('client', 'addedBy')
+        $services = Service::with('client', 'addedBy', 'vendor')
                             ->orderBy('id', 'desc')
                             ->get();
     }
 
 
     $transactions = DB::table('transactions')
-                        ->select('creditAmount', 'tagged_services', 'client')
+                        ->select('creditAmount', 'debitAmount', 'tagged_services', 'client', 'vendor')
                         ->orderBy('id', 'desc')
                         ->get();
 
@@ -69,6 +69,39 @@ class ServiceController extends Controller
         }
 
         $service->payment_amount = $creditAmount;
+
+        return $service;
+    });
+    // $transactions = DB::table('transactions')
+    //                     ->select('debitAmount', 'tagged_services', 'client', 'vendor')
+    //                     ->orderBy('id', 'desc')
+    //                     ->get();
+
+    $services = $services->map(function ($service) use ($transactions) {
+
+        $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
+            if ($transaction->tagged_services) {
+
+                $taggedServices = json_decode($transaction->tagged_services, true);
+
+                return is_array($taggedServices) &&
+                       in_array($service->id, $taggedServices) &&
+                       $transaction->vendor == $service->vendor;
+            }
+            return false;
+        });
+
+        $debitAmount = $matchingTransaction->debitAmount ?? 0;
+
+        if ($debitAmount >= $service->sale) {
+            $service->payment_status_vendor = ucwords('paid');
+        } elseif ($debitAmount < $service->sale && $debitAmount > 0) {
+            $service->payment_status_vendor = ucwords('partial paid');
+        } else {
+            $service->payment_status_vendor = ucwords('not paid');
+        }
+
+        $service->payment_amount_vendor = $debitAmount;
 
         return $service;
     });
@@ -431,57 +464,61 @@ if ($clientName) {
             $id = $request->input('serviceId');
 
             $service = Service::findOrFail($id);
-            $service->status='APPROVED';
-            $service->reviewedBy=Auth::id();
+            $service->status = 'APPROVED';
+            $service->reviewedBy = Auth::id();
+            $service->issueDate = now();  // Set the issue date as the current date and time
             $service->save();
 
             $client = Client::findOrFail($service->client);
-            $clientBalance=$client->balance+($service->sale);
-            $client->balance=$clientBalance;
+            $clientBalance = $client->balance + ($service->sale);
+            $client->balance = $clientBalance;
             $client->save();
 
-            $transactionOne=new Transaction();
-            $transactionOne->type='Client '.$service->service.' Service';
-            $transactionOne->status='APPROVED';
-            $transactionOne->debitAmount=$service->sale;
-            $transactionOne->creditAmount=0.00;
-            $transactionOne->balance=$clientBalance;
-            $transactionOne->service=$service->id;
-            $transactionOne->client=$service->client;
-            $transactionOne->addedBy=Auth::id();
+            $transactionOne = new Transaction();
+            $transactionOne->type = 'Client ' . $service->service . ' Service';
+            $transactionOne->status = 'APPROVED';
+            $transactionOne->debitAmount = $service->sale;
+            $transactionOne->creditAmount = 0.00;
+            $transactionOne->balance = $clientBalance;
+            $transactionOne->service = $service->id;
+            $transactionOne->client = $service->client;
+            $transactionOne->addedBy = Auth::id();
+            $transactionOne->issueDate = now();  // Set issue date for transaction
             $transactionOne->save();
 
             $vendor = Vendor::findOrFail($service->vendor);
-            $vendorBalance=$vendor->balance+($service->cost);
-            $vendor->balance=$vendorBalance;
+            $vendorBalance = $vendor->balance + ($service->cost);
+            $vendor->balance = $vendorBalance;
             $vendor->save();
 
-            $transactionTwo=new Transaction();
-            $transactionTwo->type='Vendor '.$service->service.' Service';
-            $transactionTwo->status='APPROVED';
-            $transactionTwo->debitAmount=0.00;
-            $transactionTwo->creditAmount=$service->cost;
-            $transactionTwo->balance=$vendorBalance;
-            $transactionTwo->service=$service->id;
-            $transactionTwo->vendor=$service->vendor;
-            $transactionTwo->addedBy=Auth::id();
+            $transactionTwo = new Transaction();
+            $transactionTwo->type = 'Vendor ' . $service->service . ' Service';
+            $transactionTwo->status = 'APPROVED';
+            $transactionTwo->debitAmount = 0.00;
+            $transactionTwo->creditAmount = $service->cost;
+            $transactionTwo->balance = $vendorBalance;
+            $transactionTwo->service = $service->id;
+            $transactionTwo->vendor = $service->vendor;
+            $transactionTwo->addedBy = Auth::id();
+            $transactionTwo->issueDate = now();  // Set issue date for transaction
             $transactionTwo->save();
 
-            $capitalAccountId=4;
+            $capitalAccountId = 4;
             $capital = Account::findOrFail($capitalAccountId);
-            $capitalBalance=$capital->balance+0-($service->profit);
-            $capital->balance=$capitalBalance;
+            $capitalBalance = $capital->balance + 0 - ($service->profit);
+            $capital->balance = $capitalBalance;
             $capital->save();
 
-            $transactionThree=new Transaction();
-            $transactionThree->type=$service->service.' Service Profit';
-            $transactionThree->status='APPROVED';
-            $transactionThree->debitAmount=0.00;
-            $transactionThree->creditAmount=$service->profit;
-            $transactionThree->balance=$capitalBalance;
-            $transactionThree->service=$service->id;
-            $transactionThree->account=$capitalAccountId;
-            $transactionThree->addedBy=Auth::id();
+            $transactionThree = new Transaction();
+            $transactionThree->type = $service->service . ' Service Profit';
+            $transactionThree->status = 'APPROVED';
+            $transactionThree->debitAmount = 0.00;
+            $transactionThree->creditAmount = $service->profit;
+            $transactionThree->balance = $capitalBalance;
+            $transactionThree->service = $service->id;
+            $transactionThree->account = $capitalAccountId;
+            $transactionThree->addedBy = Auth::id();
+            $transactionThree->issueDate = now();  // Set issue date for transaction
             $transactionThree->save();
 
             DB::commit();
