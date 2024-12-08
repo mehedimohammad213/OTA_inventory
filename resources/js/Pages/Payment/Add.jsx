@@ -34,7 +34,18 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
     });
     console.log('details',data.details); // Check if changes are reflected after setData
     console.log("tagged_services",data.details[0].tagged_services); // Should log the updated selectedRows
+    console.log("Current transactionCategory:", data.details[0]?.transactionCategory);
 
+    const [modalType, setModalType] = useState(null); // Track modal type
+
+    const handleButtonClick = (service) => {
+        if (service.client?.id) {
+            setModalType("client");
+        } else if (service.vendor?.id) {
+            setModalType("vendor");
+        }
+        setIsModalOpen(true);
+    };
 
     const [balance, setBalance] = useState(0.0);
 
@@ -66,7 +77,27 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
             setData("details", updatedDetails);
         }
     };
+    const [searchQuery, setSearchQuery] = useState("");
+    const handleSearch = (query) => {
+        setSearchQuery(query);
 
+        if (!query) {
+            // If query is empty, reset to the original services list
+            setFilteredServices(services);
+            return;
+        }
+
+        const lowercasedQuery = query.toLowerCase();
+        setFilteredServices(
+            services.filter(
+                (service) =>
+                    service.id.toString().includes(lowercasedQuery) ||
+                    service.client?.name.toLowerCase().includes(lowercasedQuery) ||
+                    service.vendor?.name.toLowerCase().includes(lowercasedQuery) ||
+                    service.mobileNo?.toString().includes(lowercasedQuery)
+            )
+        );
+    };
     const generateSubCategory = (index) => {
         const updatedDetails = [...data.details];
         if (data.details[index].transactionCategory === "1") {
@@ -148,12 +179,12 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
         setData("details", updatedDetails);
 
         setSelectedSubCategory(selectedValue);
-        setIsModalOpen(true);
+        // setIsModalOpen(true);
 
         if (selectedValue) {
             const filtered = services.filter(service =>
                 service.client.id == selectedValue
-                // || service.vendor === selectedValue
+                || service.vendor.id == selectedValue
             );
             console.log('filtered',filtered)
             setFilteredServices(filtered);
@@ -292,6 +323,12 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                                 <th className="py-2 px-2 border-b text-center">
                                                     Transaction Sub Category
                                                 </th>
+                                                <th className="py-2 px-2 border-b text-center">
+                                                {(data.details[0]?.transactionCategory === 1 ||
+                                                data.details[0]?.transactionCategory === 2) && (
+                                                        button
+                                                    )}
+                                                    </th>
                                                 <th className="py-2 px-2 border-b text-center">
                                                     Invoice No/Ref No
                                                 </th>
@@ -659,6 +696,56 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                 className="mt-2"
                             />
                         </td>
+                        <td className="py-2 px-2 border-b text-center">
+    {item.isPending ? (
+        <div className="flex justify-center items-center">
+            <svg
+                className="animate-spin h-5 w-5 text-gray-500"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+            >
+                <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                ></circle>
+                <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                ></path>
+            </svg>
+        </div>
+    ) : (
+        (item.transactionCategory == 1 || item.transactionCategory == 2) ? (
+            <button
+                className="flex items-center justify-center w-8 h-8 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none"
+                onClick={() => handleButtonClick(item)}
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 4v16m8-8H4"
+                    />
+                </svg>
+            </button>
+        ) : null
+    )}
+</td>
+
+
                                                     <td className="py-2 px-2  border-b text-center">
                                                         <TextInput
                                                             id={`invoiceNo_${index}`}
@@ -771,7 +858,6 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                                 </tr>
                                             ))}
                                         </tbody>
-
                                         {isModalOpen && selectedSubCategory && (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
         <div className="bg-white w-3/5 h-4/5 p-8 overflow-auto rounded-lg shadow-xl relative">
@@ -801,6 +887,15 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
             >
                 Close
             </button>
+            <div className="absolute top-4 left-4 flex items-center space-x-2">
+                <input
+                    type="text"
+                    placeholder="Search by ID, Name, or Mobile"
+                    value={searchQuery}
+                    onChange={(e) => handleSearch(e.target.value)}
+                    className="border border-gray-300 rounded-md p-2 w-80"
+                />
+            </div>
             <br />
             <br />
             {filteredServices.length > 0 ? (
@@ -808,8 +903,11 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                     <thead>
                         <tr className="bg-gray-100">
                             <th className="px-4 py-2 border-l border-gray-300">Select</th>
+                            <th className="px-4 py-2">Issue Date</th>
                             <th className="px-4 py-2"> ID</th>
                             <th className="px-4 py-2">Client Name</th>
+                            <th className="px-4 py-2">Mobile Number</th>
+                            <th className="px-4 py-2">Vendor Name</th>
                             <th className="px-4 py-2">Service Type</th>
                             <th className="px-4 py-2">Pax Type</th>
                             <th className="px-4 py-2">Visa Country</th>
@@ -820,7 +918,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                     </thead>
                     <tbody>
                         {filteredServices
-                            .filter((service) => service.client.id == selectedSubCategory)
+                            .filter((service) => service.client.id == selectedSubCategory || service.vendor.id == selectedSubCategory)
                             .map((service) => (
                                 <tr
                                     key={service.id}
@@ -853,8 +951,11 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                             }}
                                         />
                                     </td>
-                                    <td className="px-4 py-2">{service.client ? service.id : "N/A"}</td>
-                        <td className="px-4 py-2">{service.client ? service.client.name : "N/A"}</td>
+                                    <td className="px-4 py-2">{service.issueDate ? new Date(service.issueDate).toLocaleDateString() : "N/A"}</td>
+                                    <td className="px-4 py-2">{service.id || "N/A"}</td>
+                                    <td className="px-4 py-2">{service.client ? service.client.name : "N/A"}</td>
+                                    <td className="px-4 py-2">{service.mobileNo || "N/A"}</td>
+                                    <td className="px-4 py-2">{service.vendor ? service.vendor.name : "N/A"}</td>
                                     <td className="px-4 py-2">{service.service || "N/A"}</td>
                                     <td className="px-4 py-2">{service.paxType || "N/A"}</td>
                                     <td className="px-4 py-2">{service.visaCountry || "N/A"}</td>
@@ -871,6 +972,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
         </div>
     </div>
 )}
+
                                     </table>
                                 </div>
                                 <div className="flex items-center justify-end mt-4">

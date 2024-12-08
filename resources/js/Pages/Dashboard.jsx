@@ -382,11 +382,11 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Visa</p>
                                         <p className="text-1xl">
-                                            Have to Pay:{" "}
+                                           Vendor Due:{" "}
                                             {total_payable_amount.toLocaleString()} BDT
                                         </p>
                                         <p className="text-1xl">
-                                            Due:{" "}
+                                            Client Due:{" "}
                                             {total_receivable_amount.toLocaleString()}{" "}
                                             BDT
                                         </p>
@@ -394,9 +394,9 @@ export default function Dashboard({
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg">
                                         <p>Air Ticket</p>
                                         <p className="text-1xl">
-                                            Have to Pay: {0} BDT
+                                          Vendor Due: {0} BDT
                                         </p>
-                                        <p className="text-1xl">Due: {0} BDT</p>
+                                        <p className="text-1xl">Client Due: {0} BDT</p>
                                     </div>
                                     {/* <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg mr-4">
                                         <p>Package</p>
@@ -417,48 +417,8 @@ export default function Dashboard({
                                         </p>
                                     </div> */}
                                 </div>
+
                                 <div className="flex p-6 pb-0">
-                                <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
-                                    <p className="mb-1">
-                                        Total Vendor Payment:{" "}
-                                        <b>
-                                            BDT{" "}
-                                            {/* Ensure the total debit amount is properly calculated and formatted */}
-                                            {new Intl.NumberFormat('en-BD', {
-                                                style: 'decimal',
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            }).format(
-                                                payable_vendor_wise.reduce((total, vendor) => total + (parseFloat(vendor.debit) || 0), 0)
-                                            )}
-                                        </b>
-                                    </p>
-                                    <div className="overflow-x-auto overflow-y-auto h-37vh">
-                                        <table className="w-full bg-white border border-gray-300">
-                                            <thead>
-                                                <tr>
-                                                    <th className="py-2 px-4 border-b text-center">Vendor</th>
-                                                    <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {payable_vendor_wise.map((vendor, index) => (
-                                                    <tr key={index}>
-                                                        <td className="py-2 px-4 border-b text-center">{vendor.name}</td>
-                                                        <td className="py-2 px-4 border-b text-center">
-                                                            {/* Ensure vendor.debit is parsed correctly as a number */}
-                                                            {new Intl.NumberFormat('en-BD', {
-                                                                style: 'decimal',
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2
-                                                            }).format(parseFloat(vendor.debit) || 0)}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
 
                                 <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
                                 <p className="mb-1">
@@ -501,7 +461,47 @@ export default function Dashboard({
                                     </table>
                                 </div>
                             </div>
-
+                                <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
+                                    <p className="mb-1">
+                                        Total Vendor Payment:{" "}
+                                        <b>
+                                            BDT{" "}
+                                            {/* Ensure the total debit amount is properly calculated and formatted */}
+                                            {new Intl.NumberFormat('en-BD', {
+                                                style: 'decimal',
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }).format(
+                                                payable_vendor_wise.reduce((total, vendor) => total + (parseFloat(vendor.debit) || 0), 0)
+                                            )}
+                                        </b>
+                                    </p>
+                                    <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                        <table className="w-full bg-white border border-gray-300">
+                                            <thead>
+                                                <tr>
+                                                    <th className="py-2 px-4 border-b text-center">Vendor</th>
+                                                    <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {payable_vendor_wise.map((vendor, index) => (
+                                                    <tr key={index}>
+                                                        <td className="py-2 px-4 border-b text-center">{vendor.name}</td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {/* Ensure vendor.debit is parsed correctly as a number */}
+                                                            {new Intl.NumberFormat('en-BD', {
+                                                                style: 'decimal',
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2
+                                                            }).format(parseFloat(vendor.debit) || 0)}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
                                 </div>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
