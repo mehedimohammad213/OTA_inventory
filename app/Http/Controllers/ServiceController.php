@@ -464,9 +464,19 @@ if ($clientName) {
             $id = $request->input('serviceId');
 
             $service = Service::findOrFail($id);
+
+            // Store the original issueDate (if it's already set)
+            $originalIssueDate = $service->issueDate;
+
+            // Set status and reviewedBy, but don't change the issueDate
             $service->status = 'APPROVED';
             $service->reviewedBy = Auth::id();
-            $service->issueDate = now();  // Set the issue date as the current date and time
+
+            // Only update issueDate if it's not already set
+            if (!$originalIssueDate) {
+                $service->issueDate = now();
+            }
+
             $service->save();
 
             $client = Client::findOrFail($service->client);
@@ -483,7 +493,7 @@ if ($clientName) {
             $transactionOne->service = $service->id;
             $transactionOne->client = $service->client;
             $transactionOne->addedBy = Auth::id();
-            $transactionOne->issueDate = now();  // Set issue date for transaction
+            $transactionOne->issueDate = $originalIssueDate ?: now();  // Use original issueDate
             $transactionOne->save();
 
             $vendor = Vendor::findOrFail($service->vendor);
@@ -500,7 +510,7 @@ if ($clientName) {
             $transactionTwo->service = $service->id;
             $transactionTwo->vendor = $service->vendor;
             $transactionTwo->addedBy = Auth::id();
-            $transactionTwo->issueDate = now();  // Set issue date for transaction
+            $transactionTwo->issueDate = $originalIssueDate ?: now();  // Use original issueDate
             $transactionTwo->save();
 
             $capitalAccountId = 4;
@@ -518,7 +528,7 @@ if ($clientName) {
             $transactionThree->service = $service->id;
             $transactionThree->account = $capitalAccountId;
             $transactionThree->addedBy = Auth::id();
-            $transactionThree->issueDate = now();  // Set issue date for transaction
+            $transactionThree->issueDate = $originalIssueDate ?: now();  // Use original issueDate
             $transactionThree->save();
 
             DB::commit();
@@ -529,6 +539,7 @@ if ($clientName) {
             return redirect()->route('service.index')->with('error', 'Failed to approve service');
         }
     }
+
 
     public function reject(Request $request)
     {
