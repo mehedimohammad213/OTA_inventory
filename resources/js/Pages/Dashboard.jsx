@@ -397,7 +397,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
             BDT
         </span>
         <span> <Link
-                                                                    className="bg-yellow-500 text-white px-4 py-2 rounded"
+                                                                    className="bg-green-500 text-white px-4 py-2 rounded"
                                                                     href={route("payment.index")}
                                                                 >
                                                                     Details
@@ -482,7 +482,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Partial Visa: {paymentCounts1.partialPaid} </p>
+                                        <p>Partially Visa: {paymentCounts1.partialPaid} </p>
                                         <p>Amount:{paymentCounts.partialPaid.toLocaleString()} {" "} BDT</p>
 
                                     </div>
@@ -534,7 +534,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
 
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
-                                        <p className="mb-1">
+                                        <p className="mb-1 font-bold">
                                             Visa
                                             {/* Total Vendor Due:{" "} */}
                                             {/* <b>
@@ -606,7 +606,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                         </div>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
-                                        <p className="mb-1">
+                                        <p className="mb-1 font-bold">
                                             Paid
                                             {/* Total Client Due:{" "} */}
                                             {/* <b>
@@ -682,8 +682,8 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                 </div>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
-                                        <p className="mb-1">
-                                           Partial Paid
+                                        <p className="mb-1 font-bold">
+                                           Partially Paid
                                             {/* Total Vendor Due:{" "} */}
                                             {/* <b>
                                                 {total_payable_amount.toLocaleString()}{" "}
@@ -760,7 +760,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                         </div>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
-                                        <p className="mb-1">
+                                        <p className="mb-1 font-bold">
                                             Not Paid
                                             {/* Total Client Due:{" "} */}
                                             {/* <b>
