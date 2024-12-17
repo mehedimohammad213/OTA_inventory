@@ -444,18 +444,20 @@ const clientNameCounts1 = services.reduce((acc, service) => {
     //     </td>
     // </tr>
 ) : (
-    expenses.map((purpose, index) => (
-        <tr key={index}>
-            <td className="py-2 px-4 border-b text-center">
-                {purpose.purpose}
-            </td>
-            <td className="py-2 px-4 border-b text-center">
-                {purpose.total
-                    .toString()
-                    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
-            </td>
-            <td className="py-2 px-4 border-b text-center"></td>
-        </tr>
+    expenses
+    .filter(purpose => parseFloat(purpose.total) > 0) // Filter out entries with total <= 0
+    .map((purpose, index) => (
+      <tr key={index}>
+        <td className="py-2 px-4 border-b text-center">
+          {purpose.purpose}
+        </td>
+        <td className="py-2 px-4 border-b text-center">
+          {purpose.total
+            .toString()
+            .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+        </td>
+        <td className="py-2 px-4 border-b text-center"></td>
+      </tr>
     ))
 )}
 
@@ -471,22 +473,22 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                         <p>Visa:                      {(
                                                 paymentCounts1.paid + paymentCounts1.partialPaid + paymentCounts1.notPaid
                                             ).toLocaleString()}{" "}</p>
-                                        <p>Amount: {totalSaleAmount.toLocaleString()}</p>
+                                        <p>Amount: {totalSaleAmount.toLocaleString()} {" "} BDT</p>
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Paid Visa: {paymentCounts1.paid} </p>
-                                        <p>Amount: {paymentCounts.paid.toLocaleString()}</p>
+                                        <p>Amount: {paymentCounts.paid.toLocaleString()} {" "} BDT</p>
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Partial Visa: {paymentCounts1.partialPaid} </p>
-                                        <p>Amount:{paymentCounts.partialPaid.toLocaleString()}</p>
+                                        <p>Amount:{paymentCounts.partialPaid.toLocaleString()} {" "} BDT</p>
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Not Paid Visa: {paymentCounts1.notPaid}</p>
-                                        <p>Amount: {paymentCounts.notPaid.toLocaleString()}</p>
+                                        <p>Amount: {paymentCounts.notPaid.toLocaleString()} {" "} BDT</p>
 
                                     </div>
                                 </div>
@@ -615,7 +617,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
-                                                {services.length === 0 ? (
+                                                {services.filter((service) => service?.payment_status === "Paid").length === 0 ? (
     <tr>
         <td colSpan="3" className="py-2 px-4 border-b text-center">
             No data
@@ -691,7 +693,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
-                                                {services.length === 0 ? (
+                                                {services.filter((service) => service?.payment_status === "Partial Paid").length === 0 ? (
     <tr>
         <td colSpan="3" className="py-2 px-4 border-b text-center">
             No data
@@ -769,7 +771,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
-                                                {services.length === 0 ? (
+                                                {services.filter((service) => service?.payment_status === "Not Paid").length === 0 ? (
     <tr>
         <td colSpan="3" className="py-2 px-4 border-b text-center">
             No data
@@ -844,7 +846,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
 <p className="mb-1">
     Total Collection:{" "}
     <b>
-        BDT{" "}
+
         {/* Format the total credit amount with commas and two decimals */}
         {new Intl.NumberFormat('en-BD', {
             style: 'decimal',
@@ -853,24 +855,25 @@ const clientNameCounts1 = services.reduce((acc, service) => {
         }).format(
             receivable_client_wise.reduce((total, client) => total + (parseFloat(client.credit) || 0), 0)
         )}
+         {" "} BDT
     </b>
 </p>
 <div className="overflow-x-auto overflow-y-auto h-37vh">
     <table className="w-full bg-white border border-gray-300">
-        <thead>
-        {receivable_client_wise.length === 0 ? (
+    <thead>
+  {receivable_client_wise.length === 0 || receivable_client_wise.every(client => parseFloat(client.credit) === 0) ? (
     <tr>
-        <td colSpan="3" className="py-2 px-4 border-b text-center">
-            No data
-        </td>
+      <td colSpan="2" className="py-2 px-4 border-b text-center">
+        No data
+      </td>
     </tr>
-) : (
-            <tr>
-                <th className="py-2 px-4 border-b text-center">Client</th>
-                <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
-            </tr>
-)}
-        </thead>
+  ) : (
+    <tr>
+      <th className="py-2 px-4 border-b text-center">Client</th>
+      <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
+    </tr>
+  )}
+</thead>
         <tbody>
         {receivable_client_wise.length === 0 ? (
             ''
@@ -880,7 +883,9 @@ const clientNameCounts1 = services.reduce((acc, service) => {
 //     </td>
 //   </tr>
 ) : (
-  receivable_client_wise.map((client, index) => (
+  receivable_client_wise
+  .filter(client => parseFloat(client.credit) > 0)  // Filter out clients with credit <= 0
+  .map((client, index) => (
     <tr key={index}>
       <td className="py-2 px-4 border-b text-center">{client.name}</td>
       <td className="py-2 px-4 border-b text-center">
