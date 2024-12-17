@@ -367,7 +367,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                     <div className="w-full p-4 bg-green-500 text-white rounded-lg text-center">
                                         <p>Capital / Current Balance</p>
                                         <p className="text-3xl font-bold">
-                                            {Math.abs(current_balance).toLocaleString()} BDT
+                                        BDT {Math.abs(current_balance).toLocaleString()}
                                         </p>
                                     </div>
                                 </div>
@@ -476,22 +476,22 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                         <p>All Visa:                      {(
                                                 paymentCounts1.paid + paymentCounts1.partialPaid + paymentCounts1.notPaid
                                             ).toLocaleString()}{" "}</p>
-                                        <p>Amount: {totalSaleAmount.toLocaleString()} {" "} BDT</p>
+                                        <p>Amount: BDT {" "}{totalSaleAmount.toLocaleString()}  </p>
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Paid: {paymentCounts1.paid} </p>
-                                        <p>Amount: {paymentCounts.paid.toLocaleString()} {" "} BDT</p>
+                                        <p>Amount: BDT {" "}{paymentCounts.paid.toLocaleString()}</p>
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Partially Paid: {paymentCounts1.partialPaid} </p>
-                                        <p>Amount:{paymentCounts.partialPaid.toLocaleString()} {" "} BDT</p>
+                                        <p>Amount: BDT {" "}{paymentCounts.partialPaid.toLocaleString()}</p>
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Not Paid: {paymentCounts1.notPaid}</p>
-                                        <p>Amount: {paymentCounts.notPaid.toLocaleString()} {" "} BDT</p>
+                                        <p>Amount: BDT {" "}{paymentCounts.notPaid.toLocaleString()}</p>
 
                                     </div>
                                 </div>
@@ -535,7 +535,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                     </div> */}
                                 {/* </div> */}
 
-                                <div className="flex p-6 pb-0">
+                                <div className="flex p-6 pb-0 pt-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
                                         <p className="mb-1 font-bold">
                                           All Visa
@@ -846,19 +846,19 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                 <div className="flex p-6 pb-0">
 
 <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
-<p className="mb-1">
+<p className="mb-1 font-bold">
     Total Collection:{" "}
     <b>
 
         {/* Format the total credit amount with commas and two decimals */}
-        {new Intl.NumberFormat('en-BD', {
+        BDT {" "} {new Intl.NumberFormat('en-BD', {
             style: 'decimal',
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }).format(
             receivable_client_wise.reduce((total, client) => total + (parseFloat(client.credit) || 0), 0)
         )}
-         {" "} BDT
+
     </b>
 </p>
 <div className="overflow-x-auto overflow-y-auto h-37vh">
