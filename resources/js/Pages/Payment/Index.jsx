@@ -123,10 +123,11 @@ export default function Add({ auth, transactions }) {
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex justify-between items-end mb-6">
-                        <div className="w-full flex items-end space-x-4">
-                            <div className="flex-grow w-1/2">
+                    <div className="w-full">
+                    <div className="flex items-center space-x-4 mb-4">
+                    <div className="flex-grow w-1/2">
                             <label htmlFor="client" className="block text-sm font-medium text-gray-700">
-      ID, Transaction Details, Client, Vendor, Account
+
     </label>
                                 <TextInput
                                     id="searchKeyword"
@@ -135,12 +136,20 @@ export default function Add({ auth, transactions }) {
                                     value={searchKeyword}
                                     className="h-9 block w-full"
                                     autoComplete="searchKeyword"
-                                    placeholder="Search"
+                                    placeholder="Search with ID, Transaction Details, Client, Vendor, Account"
                                     onChange={handleSearchChange}
                                     required
                                 />
                             </div>
-                            <div className="w-1/4 mr-4">
+                            <Link
+                            href={route("payment.create")}
+                            className="bg-blue-500 text-xs w-48 ml-5 font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center"
+                        >
+                            Create transaction
+                        </Link>
+                    </div>
+                    <div className="flex items-center space-x-4">
+                    <div className="w-1/3 mr-4">
                             <label htmlFor="client" className="block text-sm font-medium text-gray-700">
       Account
     </label>
@@ -181,34 +190,30 @@ export default function Add({ auth, transactions }) {
                                     </select>
                                 </div>
                             )}
+                    <div className="w-1/3 mr-4">
 
-                            <div className="flex items-center space-x-4">
-                                <label htmlFor="startDate" className="flex-grow">From</label>
-                                <input
-                                    type="date"
-                                    id="startDate"
-                                    value={startDate}
-                                    onChange={handleStartDateChange}
-                                    className="h-9 px-2 block w-full rounded-md flex-grow border border-gray-300"
-                                />
-                            </div>
-                            <div className="flex items-center space-x-4">
-                                <label htmlFor="endDate" className="flex-grow">To</label>
-                                <input
-                                    type="date"
-                                    id="endDate"
-                                    value={endDate}
-                                    onChange={handleEndDateChange}
-                                    className="h-9 px-2 block w-full rounded-md flex-grow border border-gray-300"
-                                />
-                            </div>
+<label htmlFor="startDate" className="flex-grow">From</label>
+<input
+    type="date"
+    id="startDate"
+    value={startDate}
+    onChange={handleStartDateChange}
+    className="h-9 px-2 block w-full rounded-md flex-grow border border-gray-300"
+/>
+</div>
+<div className="w-1/3 mr-4">
+<label htmlFor="endDate" className="flex-grow">To</label>
+<input
+    type="date"
+    id="endDate"
+    value={endDate}
+    onChange={handleEndDateChange}
+    className="h-9 px-2 block w-full rounded-md flex-grow border border-gray-300"
+/>
+</div>
+                    </div>
                         </div>
-                        <Link
-                            href={route("payment.create")}
-                            className="bg-blue-500 text-xs w-48 ml-5 font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center"
-                        >
-                            Create transaction
-                        </Link>
+
                     </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">

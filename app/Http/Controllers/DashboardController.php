@@ -261,6 +261,17 @@ class DashboardController extends Controller
             ->count();
 
         }
+        
+        $startDate = request()->query('from') ?: Carbon::now()->subDays(30)->format('Y-m-d');
+        $endDate = request()->query('to') ?: Carbon::now()->format('Y-m-d');
+
+        // If the from and to date are the same, adjust the end date to be the end of the day
+        if ($startDate === $endDate) {
+            $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
+        } else {
+            // Adjust the end date to be the end of the day for a general range
+            $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
+        }
         // Fetch services and transactions
         $services = Service::with('client', 'addedBy')
         ->whereBetween('issueDate', [$startDate, $endDate])  // Filter by date range
