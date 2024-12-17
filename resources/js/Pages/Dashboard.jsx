@@ -1,5 +1,5 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Head, useForm } from "@inertiajs/react";
+import { Head, useForm, Link } from "@inertiajs/react";
 import { useState, useEffect } from "react";
 import InputLabel from "@/Components/InputLabel.jsx";
 import TextInput from "@/Components/TextInput.jsx";
@@ -9,7 +9,7 @@ export default function Dashboard({
     auth,
     totalClient,
     totalVendor,
-
+    services,
     total_pending_service,
     total_approved_service,
     total_rejected_service,
@@ -33,6 +33,94 @@ export default function Dashboard({
         from: "",
         to: "",
     });
+    useEffect(() => {
+        console.log("Services:", services); // Logs the services object whenever it changes
+    }, [services]);
+
+   // Calculate total sale amount
+const totalSaleAmount = services.reduce((acc, service) => {
+    return acc + Math.floor(service?.sale || 0);
+  }, 0);
+
+ // Calculate total amounts for Paid, Not Paid, and Partial Paid
+ const paymentCounts = services.reduce(
+    (acc, service) => {
+      // Check payment status and sum amounts accordingly
+      if (service.payment_status === 'Paid') {
+        acc.paid += Math.floor(service?.sale || 0);  // Add to 'Paid' total
+        acc.paidCount++; // Increase 'Paid' count
+      }
+      if (service.payment_status === 'Not Paid') {
+        acc.notPaid += Math.floor(service?.sale || 0);  // Add to 'Not Paid' total
+        acc.notPaidCount++; // Increase 'Not Paid' count
+      }
+      if (service.payment_status === 'Partial Paid') {
+        acc.partialPaid += Math.floor(service?.sale || 0);  // Add to 'Partial Paid' total
+        acc.partialPaidCount++; // Increase 'Partial Paid' count
+      }
+      return acc;
+    },
+    { paid: 0, notPaid: 0, partialPaid: 0, paidCount: 0, notPaidCount: 0, partialPaidCount: 0 }
+  );
+
+  const paymentCounts1 = services.reduce(
+    (acc, service) => {
+      if (service.payment_status === 'Paid') acc.paid++;
+      if (service.payment_status === 'Not Paid') acc.notPaid++;
+      if (service.payment_status === 'Partial Paid') acc.partialPaid++;
+      return acc;
+    },
+    { paid: 0, notPaid: 0, partialPaid: 0 }
+  );
+
+const clientNameCounts = services.reduce((acc, service) => {
+    const clientName = service?.client?.name || "Unknown";
+
+    // Count only "Paid" services
+    if (service?.payment_status === "Paid") {
+      acc[clientName] = (acc[clientName] || 0) + 1;
+    }
+
+    return acc;
+  }, {});
+const clientNameCounts1 = services.reduce((acc, service) => {
+    const clientName = service?.client?.name || "Unknown";
+
+    // Count only "visa" services
+    if (service?.payment_status === "Paid" || service?.payment_status === "Partial Paid"  || service?.payment_status === "Not Paid" ) {
+      acc[clientName] = (acc[clientName] || 0) + 1;
+    }
+
+    return acc;
+  }, {});
+  const clientCounts = services.reduce((acc, service) => {
+    const clientName = service?.client?.name || "Unknown";
+
+    // Count  with "Partial Paid" status
+    if (service?.payment_status === "Partial Paid") {
+        acc[clientName] = (acc[clientName] || 0) + 1;
+      }
+
+      return acc;
+    }, {});
+    const clientCounts1 = services.reduce((acc, service) => {
+        const clientName = service?.client?.name || "Unknown";
+
+        // Count occurrences for each client with "Not Paid" status
+        if (service?.payment_status === "Not Paid") {
+          acc[clientName] = (acc[clientName] || 0) + 1;
+        }
+
+        acc[`${clientName}_amount`] =
+          (acc[`${clientName}_amount`] || 0) + (service?.sale || 0);
+
+        return acc;
+      }, {});
+
+  const renderedClientNames = new Set();
+  const renderedClientNames1 = new Set();
+  const renderedClientNames3 = new Set();
+  const renderedClientNames4 = new Set();
 
     const [isOpen, setIsOpen] = useState(false);
     const toggleAccordion = () => setIsOpen(!isOpen);
@@ -276,16 +364,14 @@ export default function Dashboard({
                                     </div>
                                 </div>
                                 <div className="flex p-6 pt-0 pb-0">
-                                    <div className="w-full p-4 bg-green-500 text-white rounded-lg">
+                                    <div className="w-full p-4 bg-green-500 text-white rounded-lg text-center">
                                         <p>Capital / Current Balance</p>
                                         <p className="text-3xl font-bold">
-                                            {Math.abs(
-                                                current_balance
-                                            ).toLocaleString()}{" "}
-                                            BDT
+                                            {Math.abs(current_balance).toLocaleString()} BDT
                                         </p>
                                     </div>
                                 </div>
+
                                 <div className="flex p-6 pb-0">
                                     {/* <div className="w-full p-4 bg-red-500 text-white rounded-lg">
                                         <p>Total Expense</p>
@@ -295,7 +381,7 @@ export default function Dashboard({
                                     </div> */}
                                     <div className="w-full">
                                         <div
-                                            className="cursor-pointer p-4 bg-red-500 text-white font-bold rounded-t-lg flex items-center justify-between"
+                                            className="cursor-pointer p-4 bg-blue-500 text-white font-bold rounded-t-lg flex items-center justify-between"
                                             onClick={toggleAccordion}
                                         >
              <span>
@@ -303,7 +389,6 @@ export default function Dashboard({
             {new Intl.NumberFormat("en-GB").format(
                 Math.floor(
                     expenses.reduce((sum, purpose) => {
-                        // Ensure the purpose.total is a valid number before adding it to the sum
                         const total = Number(purpose.total);
                         return isNaN(total) ? sum : sum + total;
                     }, 0)
@@ -311,6 +396,12 @@ export default function Dashboard({
             )}{" "}
             BDT
         </span>
+        <span> <Link
+                                                                    className="bg-yellow-500 text-white px-4 py-2 rounded"
+                                                                    href={route("payment.index")}
+                                                                >
+                                                                    Details
+                                                                </Link></span>
                                             {/* <span>{isOpen ? "▲" : "▼"}</span> */}
                                         </div>
                                         {/* {isOpen && ( */}
@@ -318,6 +409,13 @@ export default function Dashboard({
                                                 <div className="overflow-x-auto overflow-y-auto h-37vh">
                                                     <table className="w-full bg-white border border-gray-300">
                                                         <thead>
+                                                        {expenses.length === 0 ? (
+    <tr>
+        <td colSpan="3" className="py-2 px-4 border-b text-center">
+            No data
+        </td>
+    </tr>
+) : (
                                                             <tr>
                                                                 <th className="py-2 px-4 border-b text-center">
                                                                     Purpose
@@ -325,35 +423,42 @@ export default function Dashboard({
                                                                 <th className="py-2 px-4 border-b text-center">
                                                                     Amount (BDT)
                                                                 </th>
+                                                                {/* <th className="py-2 px-4 border-b text-center">
+                                                                <Link
+                                                                    className="bg-yellow-500 text-white px-4 py-2 rounded"
+                                                                    href={route("payment.index")}
+                                                                >
+                                                                    Details
+                                                                </Link>
+                                                            </th> */}
                                                             </tr>
+
+                                                            )}
                                                         </thead>
                                                         <tbody>
-                                                            {expenses.map(
-                                                                (
-                                                                    purpose,
-                                                                    index
-                                                                ) => (
-                                                                    <tr
-                                                                        key={
-                                                                            index
-                                                                        }
-                                                                    >
-                                                                        <td className="py-2 px-4 border-b text-center">
-                                                                            {
-                                                                                purpose.purpose
-                                                                            }
-                                                                        </td>
-                                                                        <td className="py-2 px-4 border-b text-center">
-                                                                            {purpose.total
-                                                                                .toString()
-                                                                                .replace(
-                                                                                    /\B(?=(\d{3})+(?!\d))/g,
-                                                                                    ","
-                                                                                )}
-                                                                        </td>
-                                                                    </tr>
-                                                                )
-                                                            )}
+                                                        {expenses.length === 0 ? (
+                                                        ''
+    // <tr>
+    //     <td colSpan="3" className="py-2 px-4 border-b text-center">
+    //         No data found
+    //     </td>
+    // </tr>
+) : (
+    expenses.map((purpose, index) => (
+        <tr key={index}>
+            <td className="py-2 px-4 border-b text-center">
+                {purpose.purpose}
+            </td>
+            <td className="py-2 px-4 border-b text-center">
+                {purpose.total
+                    .toString()
+                    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+            </td>
+            <td className="py-2 px-4 border-b text-center"></td>
+        </tr>
+    ))
+)}
+
                                                         </tbody>
                                                     </table>
                                                 </div>
@@ -363,23 +468,30 @@ export default function Dashboard({
                                 </div>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Total Visa</p>
-                                        <p className="text-3xl font-bold">
-                                            {(
-                                                total_pending_service +
-                                                total_approved_service
-                                            ).toLocaleString()}{" "}
-                                        </p>
+                                        <p>Visa:                      {(
+                                                paymentCounts1.paid + paymentCounts1.partialPaid + paymentCounts1.notPaid
+                                            ).toLocaleString()}{" "}</p>
+                                        <p>Amount: {totalSaleAmount.toLocaleString()}</p>
+
                                     </div>
-                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg">
-                                        <p>Total Air Ticket</p>
-                                        <p className="text-3xl font-bold">
-                                            {0}
-                                        </p>
+                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                        <p>Paid Visa: {paymentCounts1.paid} </p>
+                                        <p>Amount: {paymentCounts.paid.toLocaleString()}</p>
+
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                        <p>Partial Visa: {paymentCounts1.partialPaid} </p>
+                                        <p>Amount:{paymentCounts.partialPaid.toLocaleString()}</p>
+
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                        <p>Not Paid Visa: {paymentCounts1.notPaid}</p>
+                                        <p>Amount: {paymentCounts.notPaid.toLocaleString()}</p>
+
                                     </div>
                                 </div>
-                                <div className="flex p-6 pb-0">
-                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                {/* <div className="flex p-6 pb-0"> */}
+                                    {/* <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Visa</p>
                                         <p className="text-1xl">
                                            Vendor Due:{" "}
@@ -397,7 +509,7 @@ export default function Dashboard({
                                           Vendor Due: {0} BDT
                                         </p>
                                         <p className="text-1xl">Client Due: {0} BDT</p>
-                                    </div>
+                                    </div> */}
                                     {/* <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg mr-4">
                                         <p>Package</p>
                                         <p className="text-1xl">
@@ -416,183 +528,377 @@ export default function Dashboard({
                                             Total Receivable: {totalVendor} BDT
                                         </p>
                                     </div> */}
-                                </div>
+                                {/* </div> */}
 
-                                <div className="flex p-6 pb-0">
-
-                                <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
-                                <p className="mb-1">
-                                    Total Collection:{" "}
-                                    <b>
-                                        BDT{" "}
-                                        {/* Format the total credit amount with commas and two decimals */}
-                                        {new Intl.NumberFormat('en-BD', {
-                                            style: 'decimal',
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        }).format(
-                                            receivable_client_wise.reduce((total, client) => total + (parseFloat(client.credit) || 0), 0)
-                                        )}
-                                    </b>
-                                </p>
-                                <div className="overflow-x-auto overflow-y-auto h-37vh">
-                                    <table className="w-full bg-white border border-gray-300">
-                                        <thead>
-                                            <tr>
-                                                <th className="py-2 px-4 border-b text-center">Client</th>
-                                                <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {receivable_client_wise.map((client, index) => (
-                                                <tr key={index}>
-                                                    <td className="py-2 px-4 border-b text-center">{client.name}</td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {/* Format client credit amount with commas */}
-                                                        {new Intl.NumberFormat('en-BD', {
-                                                            style: 'decimal',
-                                                            minimumFractionDigits: 2,
-                                                            maximumFractionDigits: 2
-                                                        }).format(parseFloat(client.credit) || 0)}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                                <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
-                                    <p className="mb-1">
-                                        Total Vendor Payment:{" "}
-                                        <b>
-                                            BDT{" "}
-                                            {/* Ensure the total debit amount is properly calculated and formatted */}
-                                            {new Intl.NumberFormat('en-BD', {
-                                                style: 'decimal',
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            }).format(
-                                                payable_vendor_wise.reduce((total, vendor) => total + (parseFloat(vendor.debit) || 0), 0)
-                                            )}
-                                        </b>
-                                    </p>
-                                    <div className="overflow-x-auto overflow-y-auto h-37vh">
-                                        <table className="w-full bg-white border border-gray-300">
-                                            <thead>
-                                                <tr>
-                                                    <th className="py-2 px-4 border-b text-center">Vendor</th>
-                                                    <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {payable_vendor_wise.map((vendor, index) => (
-                                                    <tr key={index}>
-                                                        <td className="py-2 px-4 border-b text-center">{vendor.name}</td>
-                                                        <td className="py-2 px-4 border-b text-center">
-                                                            {/* Ensure vendor.debit is parsed correctly as a number */}
-                                                            {new Intl.NumberFormat('en-BD', {
-                                                                style: 'decimal',
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2
-                                                            }).format(parseFloat(vendor.debit) || 0)}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                                </div>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
                                         <p className="mb-1">
-                                            Total Vendor Due:{" "}
-                                            <b>
+                                            Visa
+                                            {/* Total Vendor Due:{" "} */}
+                                            {/* <b>
                                                 {total_payable_amount.toLocaleString()}{" "}
                                                 BDT
-                                            </b>
+                                            </b> */}
+                                        </p>
+                                        <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                        <table className="w-full bg-white border border-gray-300">
+                                            <thead>
+                                            {services.length === 0 ? (
+    <tr>
+        <td colSpan="3" className="py-2 px-4 border-b text-center">
+            No data
+        </td>
+    </tr>
+) : (
+                                                <tr>
+                                                <th className="py-2 px-4 border-b text-center">Name</th>
+                                                <th className="py-2 px-4 border-b text-center">Count</th>
+                                                <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
+                                                </tr>
+)}
+                                            </thead>
+                                            <tbody>
+                                            {services.length > 0 ? (
+  services
+    .filter((service) => {
+      const clientName = service?.client?.name || "Unknown";
+
+      // Skip duplicate client names
+      if (renderedClientNames1.has(clientName)) {
+        return false;
+      }
+
+      // Mark the clientName as rendered
+      renderedClientNames1.add(clientName);
+      return true;
+    })
+    .map((service, index) => {
+      const clientName = service?.client?.name || "Unknown";
+
+      // Calculate total payment amount for the client
+      const clientCount = clientNameCounts1[clientName] || 0; // Total count of services for the client
+      const individualPaymentAmount = service?.sale || 0; // Payment for a single service
+      const totalPaymentAmount = clientCount * individualPaymentAmount; // Total payment for the client
+
+      return (
+        <tr key={index}>
+          <td className="py-2 px-4 border-b text-center">{clientName}</td>
+          <td className="py-2 px-4 border-b text-center">{clientCount}</td>
+          <td className="py-2 px-4 border-b text-center">
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+          </td>
+        </tr>
+      );
+    })
+) : (
+    ''
+//   <tr>
+//     <td colSpan="3" className="py-2 px-4 border-b text-center">
+//       No data found
+//     </td>
+//   </tr>
+)}
+
+                                            </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
+                                        <p className="mb-1">
+                                            Paid
+                                            {/* Total Client Due:{" "} */}
+                                            {/* <b>
+                                                {total_receivable_amount.toLocaleString()}{" "}
+                                                BDT
+                                            </b> */}
                                         </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
+                                                {services.length === 0 ? (
+    <tr>
+        <td colSpan="3" className="py-2 px-4 border-b text-center">
+            No data
+        </td>
+    </tr>
+) : (
                                                     <tr>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                            Name
+                                                        </th>
                                                         <th className="py-2 px-4 border-b text-center">
-                                                            Vendor
+                                                            Count
                                                         </th>
                                                         <th className="py-2 px-4 border-b text-center">
                                                             Amount (BDT)
                                                         </th>
                                                     </tr>
+)}
                                                 </thead>
                                                 <tbody>
-                                                    {payable_vendor_wise.map(
-                                                        (vendor, index) => (
-                                                            <tr key={index}>
-                                                                <td className="py-2 px-4 border-b text-center">
-                                                                    {
-                                                                        vendor.name
-                                                                    }
-                                                                </td>
-                                                                <td className="py-2 px-4 border-b text-center">
-                                                                    {vendor.balance
-                                                                        .toString()
-                                                                        .replace(
-                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                            ","
-                                                                        )}
-                                                                </td>
-                                                            </tr>
-                                                        )
-                                                    )}
+                                                {services.filter((service) => service?.payment_status === "Paid").length === 0 ? (
+                                                    ''
+//   <tr>
+//     <td colSpan="3" className="py-2 px-4 border-b text-center">
+//       No data found
+//     </td>
+//   </tr>
+) : (
+  services
+    .filter((service) => service?.payment_status === "Paid") // Filter only "Paid" services
+    .map((service, index) => {
+      const clientName = service?.client?.name || "Unknown";
+
+      // Skip rendering duplicate rows
+      if (renderedClientNames.has(clientName)) {
+        return null;
+      }
+
+      // Mark the clientName as rendered
+      renderedClientNames.add(clientName);
+
+      // Calculate client count and payment amount
+      const clientCount = clientNameCounts[clientName] || 0;
+      const individualPayment = service?.sale || 0;
+      const totalPaymentAmount = clientCount * individualPayment;
+
+      return (
+        <tr key={index}>
+          <td className="py-2 px-4 border-b text-center">{clientName}</td>
+          <td className="py-2 px-4 border-b text-center">{clientCount}</td>
+          <td className="py-2 px-4 border-b text-center">
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+          </td>
+        </tr>
+      );
+    })
+)}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="flex p-6 pb-0">
+                                    <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
+                                        <p className="mb-1">
+                                           Partial Paid
+                                            {/* Total Vendor Due:{" "} */}
+                                            {/* <b>
+                                                {total_payable_amount.toLocaleString()}{" "}
+                                                BDT
+                                            </b> */}
+                                        </p>
+                                        <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                            <table className="w-full bg-white border border-gray-300">
+                                                <thead>
+                                                {services.length === 0 ? (
+    <tr>
+        <td colSpan="3" className="py-2 px-4 border-b text-center">
+            No data
+        </td>
+    </tr>
+) : (
+                                                    <tr>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Name
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Count
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Amount (BDT)
+                                                        </th>
+                                                    </tr>
+)}
+                                                </thead>
+                                                <tbody>
+                                                {services.filter((service) => service?.payment_status === "Partial Paid").length === 0 ? (
+                                                    ''
+//   <tr>
+//     <td colSpan="3" className="py-2 px-4 border-b text-center">
+//       No data found
+//     </td>
+//   </tr>
+) : (
+  services
+    .filter((service) => service?.payment_status === "Partial Paid")
+    .map((service, index) => {
+      const clientName = service?.client?.name || "Unknown";
+
+      // Check if the clientName has already been rendered
+      if (renderedClientNames3.has(clientName)) {
+        return null; // Exclude duplicate client names
+      }
+
+      // Mark the clientName as rendered
+      renderedClientNames3.add(clientName);
+
+      // Get the count of "Partial Paid" services for the client
+      const clientCount = clientCounts[clientName] || 0;
+
+      // Get the payment amount for a single service
+      const paymentAmount = service?.sale || 0;
+
+      // Calculate total payment amount for the client (clientCount * paymentAmount)
+      const totalPaymentAmount = clientCount * paymentAmount;
+
+      return (
+        <tr key={index}>
+          <td className="py-2 px-4 border-b text-center">{clientName}</td>
+          <td className="py-2 px-4 border-b text-center">{clientCount}</td>
+          <td className="py-2 px-4 border-b text-center">
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+          </td>
+        </tr>
+      );
+    })
+)}
                                                 </tbody>
                                             </table>
                                         </div>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
                                         <p className="mb-1">
-                                            Total Client Due:{" "}
-                                            <b>
+                                            Not Paid
+                                            {/* Total Client Due:{" "} */}
+                                            {/* <b>
                                                 {total_receivable_amount.toLocaleString()}{" "}
                                                 BDT
-                                            </b>
+                                            </b> */}
                                         </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
+                                                {services.length === 0 ? (
+    <tr>
+        <td colSpan="3" className="py-2 px-4 border-b text-center">
+            No data
+        </td>
+    </tr>
+) : (
                                                     <tr>
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                            Name
+                                                        </th>
                                                         <th className="py-2 px-4 border-b text-center">
-                                                            Client
+                                                            Count
                                                         </th>
                                                         <th className="py-2 px-4 border-b text-center">
                                                             Amount (BDT)
                                                         </th>
                                                     </tr>
+)}
                                                 </thead>
                                                 <tbody>
-                                                    {receivable_client_wise.map(
-                                                        (client, index) => (
-                                                            <tr key={index}>
-                                                                <td className="py-2 px-4 border-b text-center">
-                                                                    {
-                                                                        client.name
-                                                                    }
-                                                                </td>
-                                                                <td className="py-2 px-4 border-b text-center">
-                                                                    {client.balance
-                                                                        .toString()
-                                                                        .replace(
-                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                            ","
-                                                                        )}
-                                                                </td>
-                                                            </tr>
-                                                        )
-                                                    )}
+                                                {services.filter((service) => service?.payment_status === "Not Paid").length === 0 ? (
+                                                    ''
+//   <tr>
+//     <td colSpan="3" className="py-2 px-4 border-b text-center">
+//       No data found
+//     </td>
+//   </tr>
+) : (
+  services
+    .filter((service) => service?.payment_status === "Not Paid")
+    .map((service, index) => {
+      const clientName = service?.client?.name || "Unknown";
+
+      // Skip rendering if this client has already been rendered
+      if (renderedClientNames4.has(clientName)) {
+        return null;
+      }
+
+      // Mark this client as rendered
+      renderedClientNames4.add(clientName);
+
+      // Get the count of "Not Paid" services for the client
+      const clientCount = clientCounts1[clientName] || 0;
+
+      // Get the payment amount for a single "Not Paid" service
+      const paymentAmount = service?.sale || 0;
+
+      // Calculate the total payment amount for this client
+      const totalPaymentAmount = clientCount * paymentAmount;
+
+      return (
+        <tr key={index}>
+          <td className="py-2 px-4 border-b text-center">{clientName}</td>
+          <td className="py-2 px-4 border-b text-center">
+            {clientCount} {/* Display count of "Not Paid" services */}
+          </td>
+          <td className="py-2 px-4 border-b text-center">
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format total payment */}
+          </td>
+        </tr>
+      );
+    })
+)}
                                                 </tbody>
                                             </table>
                                         </div>
                                     </div>
                                 </div>
+                                <div className="flex p-6 pb-0">
+
+<div className="w-1/2 p-4 bg-blue-100 rounded-lg">
+<p className="mb-1">
+    Total Collection:{" "}
+    <b>
+        BDT{" "}
+        {/* Format the total credit amount with commas and two decimals */}
+        {new Intl.NumberFormat('en-BD', {
+            style: 'decimal',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(
+            receivable_client_wise.reduce((total, client) => total + (parseFloat(client.credit) || 0), 0)
+        )}
+    </b>
+</p>
+<div className="overflow-x-auto overflow-y-auto h-37vh">
+    <table className="w-full bg-white border border-gray-300">
+        <thead>
+        {receivable_client_wise.length === 0 ? (
+    <tr>
+        <td colSpan="3" className="py-2 px-4 border-b text-center">
+            No data
+        </td>
+    </tr>
+) : (
+            <tr>
+                <th className="py-2 px-4 border-b text-center">Client</th>
+                <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
+            </tr>
+)}
+        </thead>
+        <tbody>
+        {receivable_client_wise.length === 0 ? (
+            ''
+//   <tr>
+//     <td colSpan="2" className="py-2 px-4 border-b text-center">
+//       No data found
+//     </td>
+//   </tr>
+) : (
+  receivable_client_wise.map((client, index) => (
+    <tr key={index}>
+      <td className="py-2 px-4 border-b text-center">{client.name}</td>
+      <td className="py-2 px-4 border-b text-center">
+        {/* Format client credit amount with commas */}
+        {new Intl.NumberFormat('en-BD', {
+          style: 'decimal',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(parseFloat(client.credit) || 0)}
+      </td>
+    </tr>
+  ))
+)}
+        </tbody>
+    </table>
+</div>
+</div>
+</div>
                             </>
                         )}
                     </div>

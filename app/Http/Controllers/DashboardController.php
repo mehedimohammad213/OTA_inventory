@@ -261,9 +261,48 @@ class DashboardController extends Controller
             ->count();
 
         }
+        // Fetch services and transactions
+        $services = Service::with('client', 'addedBy')
+        ->whereBetween('issueDate', [$startDate, $endDate])  // Filter by date range
+        ->orderBy('id', 'desc')
+        ->get();
+
+    // Filter transactions by date range (assuming you have a `created_at` or `transaction_date` field for transactions)
+    $transactions = DB::table('transactions')
+        ->select('creditAmount', 'tagged_services', 'client', 'created_at', 'issueDate')  // Assuming there's a created_at field
+        ->whereBetween('issueDate', [$startDate, $endDate])  // Filter by date range
+        ->orderBy('id', 'desc')
+        ->get();
+
+    // Map transactions to services
+    $services = $services->map(function ($service) use ($transactions) {
+        $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
+            if ($transaction->tagged_services) {
+                $taggedServices = json_decode($transaction->tagged_services, true);
+                return is_array($taggedServices) &&
+                    in_array($service->id, $taggedServices) &&
+                    $transaction->client == $service->client;
+            }
+            return false;
+        });
+
+        $creditAmount = $matchingTransaction->creditAmount ?? 0;
+
+        if ($creditAmount >= $service->sale) {
+            $service->payment_status = ucwords('paid');
+        } elseif ($creditAmount < $service->sale && $creditAmount > 0) {
+            $service->payment_status = ucwords('partial paid');
+        } else {
+            $service->payment_status = ucwords('not paid');
+        }
+
+        $service->payment_amount = $creditAmount;
+
+        return $service;
+    });
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
 
-        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses]);
+        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount,  'services' => $services, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses]);
     }
 
     /**

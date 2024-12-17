@@ -398,7 +398,7 @@ class PaymentController extends Controller
                         $entryDetails['account'] = $capital->id;
                         $entryDetails['vendor'] = null;
                         $entryDetails['client'] = null;
-                        $entryDetails['subType'] = null;
+                        $entryDetails['subType'] = $detail['transactionSubCategory'];
                         $entryDetails['refNo'] = $detail['invoiceNo'];
                         $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
 
@@ -428,7 +428,7 @@ class PaymentController extends Controller
                         $entryDetails['account'] = $capital->id;
                         $entryDetails['vendor'] = null;
                         $entryDetails['client'] = null;
-                        $entryDetails['subType'] = null;
+                        $entryDetails['subType'] = $detail['transactionSubCategory'];
                         $entryDetails['refNo'] = $detail['invoiceNo'];
                         $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
 

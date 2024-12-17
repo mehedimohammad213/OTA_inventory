@@ -58,16 +58,21 @@ export default function Index({ auth, services }) {
 
 
     const filteredServices = services.filter((service) => {
-        console.log('first',service.payment_amount);
-        console.log('first',service.payment_status);
-        const clientNameMatch = service.client.name && service.client.name.toLowerCase().includes(searchKeyword.toLowerCase());
-        // const paxTypeMatch = service.paxType && service.paxType.toLowerCase().includes(searchKeyword.toLowerCase());
-        // const remarksMatch = service.remarks && service.remarks.toLowerCase().includes(searchKeyword.toLowerCase());
-        const paxTypeNameMatch = service.paxTypeName && service.paxTypeName.toLowerCase().includes(searchKeyword.toLowerCase());
+        console.log('Payment Amount:', service.payment_amount);
+        console.log('Payment Status:', service.payment_status);
+
+        const searchLower = searchKeyword.toLowerCase(); // Convert searchKeyword to lowercase once for efficiency
+
+        const idMatch = service.id.toString().includes(searchKeyword); // Check if the service ID matches the search keyword
+        const clientNameMatch = service.client.name && service.client.name.toLowerCase().includes(searchLower);
+        const vendorNameMatch = service.vendor?.name && service.vendor.name.toLowerCase().includes(searchLower); // Check vendor name
+        const paxTypeNameMatch = service.customerName && service.customerName.toLowerCase().includes(searchLower);
+        const mobileNoMatch = service.mobileNo && service.mobileNo.toLowerCase().includes(searchLower);
+        const passportNoMatch = service.passportNo && service.passportNo.toLowerCase().includes(searchLower);
 
         const userRoleMatch = auth.user.role === "USER"
-            ? service.client.name && service.client.name.toLowerCase().includes(searchKeyword.toLowerCase())
-            : service.added_by.name && service.added_by.name.toLowerCase().includes(searchKeyword.toLowerCase());
+            ? service.client.name && service.client.name.toLowerCase().includes(searchLower)
+            : service.added_by.name && service.added_by.name.toLowerCase().includes(searchLower);
 
         const statusMatch = filteredStatus === "All" || service.status.toLowerCase().includes(filteredStatus.toLowerCase());
         const serviceMatch = filteredService === "All" || service.service.toLowerCase().includes(filteredService.toLowerCase());
@@ -75,11 +80,8 @@ export default function Index({ auth, services }) {
         const typeMatch1 = filteredType1 === "All" || (service.payment_status && service.payment_status.toLowerCase() === filteredType1.toLowerCase());
         const typeMatch2 = filteredType2 === "All" || (service.payment_status_vendor && service.payment_status_vendor.toLowerCase() === filteredType2.toLowerCase());
 
-        // console.log(`Checking service paxType: ${service.paxType} against filteredType: ${filteredType}`);
-        // console.log("Type Match:", typeMatch);
-
         return (
-            (clientNameMatch || userRoleMatch || paxTypeNameMatch) &&
+            (idMatch || clientNameMatch || vendorNameMatch || paxTypeNameMatch || mobileNoMatch || passportNoMatch || userRoleMatch) &&
             statusMatch &&
             serviceMatch &&
             typeMatch &&
@@ -87,6 +89,7 @@ export default function Index({ auth, services }) {
             typeMatch2
         );
     });
+
 
     // console.log("Filtered Services:", filteredServices);
 
@@ -216,6 +219,30 @@ const downloadExcel = () => {
     link.click();
     document.body.removeChild(link);
 };
+const paymentCounts = filteredServices.reduce(
+    (acc, service) => {
+      if (service.payment_status === 'Paid') acc.paid++;
+      if (service.payment_status === 'Not Paid') acc.notPaid++;
+      if (service.payment_status === 'Partial Paid') acc.partialPaid++;
+      return acc;
+    },
+    { paid: 0, notPaid: 0, partialPaid: 0 }
+  );
+const paymentCounts1 = filteredServices.reduce(
+    (acc, service) => {
+      if (service.payment_status_vendor === 'Paid') acc.paid++;
+      if (service.payment_status_vendor === 'Not Paid') acc.notPaid++;
+      if (service.payment_status_vendor === 'Partial Paid') acc.partialPaid++;
+      return acc;
+    },
+    { paid: 0, notPaid: 0, partialPaid: 0 }
+  );
+  const totalPaymentAmount = filteredServices.reduce((total, service) => {
+    return total + Math.floor(service.payment_amount || 0);
+  }, 0);
+  const totalPaymentAmount1 = filteredServices.reduce((total, service) => {
+    return total + Math.floor(service.payment_amount_vendor || 0);
+  }, 0);
 
     return (
         <AuthenticatedLayout
@@ -231,56 +258,29 @@ const downloadExcel = () => {
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex">
-                        <div className="w-1/4 mr-4">
-                            <select
-                                id="client"
-                                name="client"
-                                className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                value={filteredService}
-                                onChange={handleServiceChange}
-                            >
-                                <option value="" disabled>
-                                    Select Service
-                                </option>
-                                <option value="All">All</option>
-                                <option value="Visa">Visa</option>
-                            </select>
-                        </div>
-                        <div className="w-1/4 mr-4">
-                            <select
-                                id="client"
-                                name="client"
-                                className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                value={filteredStatus}
-                                onChange={handleStatusChange}
-                            >
-                                <option value="" disabled>
-                                    Select Status
-                                </option>
-                                <option value="All">All</option>
-                                <option value="PENDING">PENDING</option>
-                                <option value="APPROVED">APPROVED</option>
-                                <option value="REJECTED">REJECTED</option>
-                            </select>
-                        </div>
-                        <div className="w-1/4 mr-4">
+                    <div className="w-1/4 mr-4">
+    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
+     Service Type
+    </label>
     <select
         id="client"
         name="client"
         className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-        value={filteredType1}
-        onChange={handleTypeChange1}
+        value={filteredService}
+        onChange={handleServiceChange}
     >
         <option value="" disabled>
-            Select Type
+            Select Service
         </option>
         <option value="All">All</option>
-        <option value="Paid"> Client Paid</option>
-        <option value="Partial Paid">Partial Paid</option>
-        <option value="Not Paid">Not Paid</option>
+        <option value="Visa">Visa</option>
     </select>
 </div>
-                        <div className="w-1/4 mr-4">
+
+<div className="w-1/4 mr-4">
+    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
+     Visa Type
+    </label>
     <select
         id="client"
         name="client"
@@ -296,7 +296,53 @@ const downloadExcel = () => {
         <option value="Family">Family</option>
     </select>
 </div>
+
 <div className="w-1/4 mr-4">
+    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
+       Visa Status
+    </label>
+    <select
+        id="client"
+        name="client"
+        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+        value={filteredStatus}
+        onChange={handleStatusChange}
+    >
+        <option value="" disabled>
+           Status
+        </option>
+        <option value="All">All</option>
+        <option value="PENDING">PENDING</option>
+        <option value="APPROVED">APPROVED</option>
+        <option value="REJECTED">REJECTED</option>
+    </select>
+</div>
+
+<div className="w-1/4 mr-4">
+    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
+    Client Status
+    </label>
+    <select
+        id="client"
+        name="client"
+        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+        value={filteredType1}
+        onChange={handleTypeChange1}
+    >
+        <option value="" disabled>
+            Select Type
+        </option>
+        <option value="All">All</option>
+        <option value="Paid"> Paid</option>
+        <option value="Partial Paid">Partial Paid</option>
+        <option value="Not Paid">Not Paid</option>
+    </select>
+</div>
+
+<div className="w-1/4 mr-4">
+    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
+       Vendor Status
+    </label>
     <select
         id="client"
         name="client"
@@ -308,35 +354,40 @@ const downloadExcel = () => {
             Select Type
         </option>
         <option value="All">All</option>
-        <option value="Paid"> Vendor Paid</option>
+        <option value="Paid"> Paid</option>
         <option value="Partial Paid">Partial Paid</option>
         <option value="Not Paid">Not Paid</option>
     </select>
 </div>
 
+
                         {auth.user.role === "USER" ||
                         auth.user.role === "ADMIN" || auth.user.role === "ACCOUNTANT" ? (
                             <>
-                                <div className="w-1/4 mr-4">
-                                    <TextInput
-                                        id="searchKeyword"
-                                        type="text"
-                                        name="searchKeyword"
-                                        value={searchKeyword}
-                                        className="block w-full h-9"
-                                        autoComplete="searchKeyword"
-                                        placeholder="Search"
-                                        onChange={handleSearchChange}
-                                        required
-                                    />
-                                </div>
-                                <Link
-                                    href={route("service.create")}
-                                    className="bg-blue-500  mr-4 text-xs font-bold text-white uppercase px-2 h-9 w-1/6 rounded-md flex items-center justify-center"
-                                >
-                                    Issue
-                                </Link>
-                                <div className="flex space-x-4">
+                             <div className="w-1/4 mr-4 ">
+                             <label htmlFor="client" className="block text-sm font-medium text-gray-700">
+       ID, Name, No
+    </label>
+    <TextInput
+        id="searchKeyword"
+        type="text"
+        name="searchKeyword"
+        value={searchKeyword}
+        className="block w-full h-9"
+        autoComplete="searchKeyword"
+        placeholder="Search"
+        onChange={handleSearchChange}
+        required
+    />
+</div>
+
+<Link
+    href={route("service.create")}
+    className="bg-blue-500 mr-4 text-xs font-bold text-white uppercase px-2 h-9 w-1/6 rounded-md flex items-center justify-center mt-5"
+>
+    Issue
+</Link>
+                                <div className="flex space-x-4 mt-5">
                                 {auth.user && auth.user.role === 'ADMIN' && (
                                 <button
     className="rounded-full bg-red-500 p-2"
@@ -396,6 +447,33 @@ viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368
                             </div>
                         )}
                     </div>
+                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-5">
+                    <div className="flex flex-row">
+                    {filteredServices.length > 0 ? (
+                    <>
+                        <div className="p-6 text-gray-900 w-1/2">
+                        <p className="font-bold">Client Status Counts</p>
+                        <p className="text-1xl">Paid: {paymentCounts.paid}</p>
+                        <p className="text-1xl">Not Paid: {paymentCounts.notPaid}</p>
+                        <p className="text-1xl">Partial Paid: {paymentCounts.partialPaid}</p>
+                        <p className="font-bold text-1xl">Total Client Amount: {totalPaymentAmount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
+                        </div>
+                        <div className="p-6 text-gray-900 w-1/2">
+                        <p className="font-bold">Vendor Status Counts</p>
+                        <p className="text-1xl">Paid: {paymentCounts1.paid}</p>
+                        <p className="text-1xl">Not Paid: {paymentCounts1.notPaid}</p>
+                        <p className="text-1xl">Partial Paid: {paymentCounts1.partialPaid}</p>
+                        <p className="font-bold text-1xl">Total Vendor Amount: {totalPaymentAmount1.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
+                        </div>
+                    </>
+                    ) : (
+                        <div className="flex items-center justify-center w-full h-full">
+                        <h3 className="text-center">No data</h3>
+                      </div>
+                    )}
+                    </div>
+                </div>
+
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-5">
                         <div className="p-6 text-gray-900">
                             {filteredServices.length > 0 ? (

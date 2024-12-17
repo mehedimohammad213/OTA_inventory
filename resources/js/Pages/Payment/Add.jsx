@@ -303,9 +303,6 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                                     Issue Date
                                                 </th>
                                                 <th className="py-2 px-2 border-b text-center">
-                                                    Transaction Details
-                                                </th>
-                                                <th className="py-2 px-2 border-b text-center">
                                                     Debit
                                                 </th>
                                                 <th className="py-2 px-2 border-b text-center">
@@ -329,6 +326,9 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                                         button
                                                     )}
                                                     </th>
+                                                 <th className="py-2 px-2 border-b text-center">
+                                                    Transaction Details
+                                                </th>
                                                 <th className="py-2 px-2 border-b text-center">
                                                     Invoice No/Ref No
                                                 </th>
@@ -384,49 +384,6 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                                                           index
                                                                       ]
                                                                           .issueDate
-                                                                    : ""
-                                                            }
-                                                            className="mt-2"
-                                                        />
-                                                    </td>
-                                                    <td className="py-2 px-2   border-b text-center">
-                                                        <TextInput
-                                                            id={`transactionDetails_${index}`}
-                                                            type="text"
-                                                            name="transactionDetails"
-                                                            value={
-                                                                item.transactionDetails
-                                                            }
-                                                            className="mt-1 text-[12px]  px-1 block w-[300px]"
-                                                            autoComplete={`transactionDetails_${index}`}
-                                                            required
-                                                            onChange={(e) => {
-                                                                const updatedDetails =
-                                                                    [
-                                                                        ...data.details,
-                                                                    ];
-                                                                updatedDetails[
-                                                                    index
-                                                                ].transactionDetails =
-                                                                    e.target.value;
-                                                                setData(
-                                                                    "details",
-                                                                    updatedDetails
-                                                                );
-                                                            }}
-                                                        />
-                                                        <InputError
-                                                            message={
-                                                                errors &&
-                                                                errors.details &&
-                                                                errors.details[
-                                                                    index
-                                                                ]
-                                                                    ? errors
-                                                                          .details[
-                                                                          index
-                                                                      ]
-                                                                          .transactionDetails
                                                                     : ""
                                                             }
                                                             className="mt-2"
@@ -744,7 +701,49 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
         ) : null
     )}
 </td>
-
+<td className="py-2 px-2   border-b text-center">
+                                                        <TextInput
+                                                            id={`transactionDetails_${index}`}
+                                                            type="text"
+                                                            name="transactionDetails"
+                                                            value={
+                                                                item.transactionDetails
+                                                            }
+                                                            className="mt-1 text-[12px]  px-1 block w-[260px]"
+                                                            autoComplete={`transactionDetails_${index}`}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].transactionDetails =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .transactionDetails
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
 
                                                     <td className="py-2 px-2  border-b text-center">
                                                         <TextInput
@@ -754,7 +753,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                                             value={
                                                                 item.invoiceNo
                                                             }
-                                                            className="mt-1 text-[12px] px-1 block w-[40px]"
+                                                            className="mt-1 text-[12px] px-1 block w-[38px]"
                                                             autoComplete={`invoiceNo_${index}`}
                                                             // required
                                                             onChange={(e) => {
@@ -795,7 +794,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                                             type="text"
                                                             name="note"
                                                             value={item.note}
-                                                            className="mt-1 text-[12px]  px-1  block w-[40px]"
+                                                            className="mt-1 text-[12px]  px-1  block w-[38px]"
                                                             autoComplete={`note_${index}`}
                                                             // required
                                                             onChange={(e) => {
