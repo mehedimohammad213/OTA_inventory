@@ -124,7 +124,7 @@ export default function Add({ auth, transactions }) {
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex justify-between items-end mb-6">
                     <div className="w-full">
-                    <div className="flex items-center space-x-4 mb-4">
+                    <div className="flex items-center space-x-4 mb-3">
                     <div className="flex-grow w-1/2">
                             <label htmlFor="client" className="block text-sm font-medium text-gray-700">
 
@@ -192,7 +192,9 @@ export default function Add({ auth, transactions }) {
                             )}
                     <div className="w-1/3 mr-4">
 
-<label htmlFor="startDate" className="flex-grow">From</label>
+                    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
+      From
+    </label>
 <input
     type="date"
     id="startDate"
@@ -202,7 +204,9 @@ export default function Add({ auth, transactions }) {
 />
 </div>
 <div className="w-1/3 mr-4">
-<label htmlFor="endDate" className="flex-grow">To</label>
+<label htmlFor="client" className="block text-sm font-medium text-gray-700">
+      To
+    </label>
 <input
     type="date"
     id="endDate"

@@ -257,214 +257,192 @@ const paymentCounts1 = filteredServices.reduce(
 
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="flex">
-                    <div className="w-1/4 mr-4">
-    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
-     Service Type
-    </label>
-    <select
-        id="client"
-        name="client"
-        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-        value={filteredService}
-        onChange={handleServiceChange}
-    >
-        <option value="" disabled>
-            Select Service
-        </option>
-        <option value="All">All</option>
-        <option value="Visa">Visa</option>
-    </select>
-</div>
 
-<div className="w-1/4 mr-4">
-    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
-     Visa Type
-    </label>
-    <select
-        id="client"
-        name="client"
-        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-        value={filteredType}
-        onChange={handleTypeChange}
-    >
-        <option value="" disabled>
-            Select Type
-        </option>
-        <option value="All">All</option>
-        <option value="Group">Group</option>
-        <option value="Family">Family</option>
-    </select>
-</div>
-
-<div className="w-1/4 mr-4">
-    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
-       Visa Status
-    </label>
-    <select
-        id="client"
-        name="client"
-        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-        value={filteredStatus}
-        onChange={handleStatusChange}
-    >
-        <option value="" disabled>
-           Status
-        </option>
-        <option value="All">All</option>
-        <option value="PENDING">PENDING</option>
-        <option value="APPROVED">APPROVED</option>
-        <option value="REJECTED">REJECTED</option>
-    </select>
-</div>
-
-<div className="w-1/4 mr-4">
-    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
-    Client Status
-    </label>
-    <select
-        id="client"
-        name="client"
-        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-        value={filteredType1}
-        onChange={handleTypeChange1}
-    >
-        <option value="" disabled>
-            Select Type
-        </option>
-        <option value="All">All</option>
-        <option value="Paid"> Paid</option>
-        <option value="Partial Paid">Partial Paid</option>
-        <option value="Not Paid">Not Paid</option>
-    </select>
-</div>
-
-<div className="w-1/4 mr-4">
-    <label htmlFor="client" className="block text-sm font-medium text-gray-700">
-       Vendor Status
-    </label>
-    <select
-        id="client"
-        name="client"
-        className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-        value={filteredType2}
-        onChange={handleTypeChange2}
-    >
-        <option value="" disabled>
-            Select Type
-        </option>
-        <option value="All">All</option>
-        <option value="Paid"> Paid</option>
-        <option value="Partial Paid">Partial Paid</option>
-        <option value="Not Paid">Not Paid</option>
-    </select>
-</div>
-
-
-                        {auth.user.role === "USER" ||
-                        auth.user.role === "ADMIN" || auth.user.role === "ACCOUNTANT" ? (
-                            <>
-                             <div className="w-1/4 mr-4 ">
-                             <label htmlFor="client" className="block text-sm font-medium text-gray-700">
-       ID, Name, No
-    </label>
-    <TextInput
-        id="searchKeyword"
-        type="text"
-        name="searchKeyword"
-        value={searchKeyword}
-        className="block w-full h-9"
-        autoComplete="searchKeyword"
-        placeholder="Search"
-        onChange={handleSearchChange}
-        required
-    />
-</div>
-
-<Link
-    href={route("service.create")}
-    className="bg-blue-500 mr-4 text-xs font-bold text-white uppercase px-2 h-9 w-1/6 rounded-md flex items-center justify-center mt-5"
->
-    Issue
-</Link>
-                                <div className="flex space-x-4 mt-5">
-                                {auth.user && auth.user.role === 'ADMIN' && (
-                                <button
-    className="rounded-full bg-red-500 p-2"
-    onClick={async () => {
-        try {
-            const response = await axios.post('/api/fetch-bookings'); // Use axios to send POST request
-            if (response.status === 200) {
-                alert('Data uploaded successfully!');
-            }
-        } catch (error) {
-            console.error('Error uploading data:', error.response || error.message);
-            alert('Failed to upload data. Please try again.');
-        }
-    }}
->
-
-<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white cursor-pointer"
-
-viewBox="0 0 640 512"><path fill="#ffffff" d="M0 336c0 79.5 64.5 144 144 144l368 0c70.7 0 128-57.3 128-128c0-61.9-44-113.6-102.4-125.4c4.1-10.7 6.4-22.4 6.4-34.6c0-53-43-96-96-96c-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32C167.6 32 96 103.6 96 192c0 2.7 .1 5.4 .2 8.1C40.2 219.8 0 273.2 0 336z"/></svg>
-
-</button>
-)}
-    <button
-        className="rounded-full bg-green-500 p-2"
-        onClick={() => downloadExcel()}
-    >
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            className="h-5 w-5 text-white cursor-pointer"
+                <div className="flex flex-col space-y-4">
+   {/* First Row */}
+   <div className="flex space-x-3 items-center mb-1">
+        <input
+            id="searchKeyword"
+            type="text"
+            name="searchKeyword"
+            value={searchKeyword}
+            className="block w-full h-9 border-gray-300 rounded-md shadow-sm px-2"
+            placeholder="Search with ID, Client / Company Name, Vendor / Company Name, Pax Name, Passport No, Mobile No "
+            onChange={handleSearchChange}
+        />
+        <Link
+            href={route("service.create")}
+            className="bg-blue-500 text-xs font-bold text-white uppercase px-4 h-9 rounded-md flex items-center justify-center"
         >
-            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-            <path strokeWidth="2" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
-            <path strokeWidth="2" d="M7 11l5 5l5 -5" />
-            <path strokeWidth="2" d="M12 4l0 15" />
-        </svg>
-    </button>
+            Issue
+        </Link>
+
+        {auth.user && auth.user.role === 'ADMIN' && (
+            <button
+                className="rounded-full bg-red-500 p-2 flex items-center justify-center"
+                onClick={async () => {
+                    try {
+                        const response = await axios.post('/api/fetch-bookings');
+                        if (response.status === 200) {
+                            alert('Data uploaded successfully!');
+                        }
+                    } catch (error) {
+                        console.error('Error uploading data:', error.response || error.message);
+                        alert('Failed to upload data. Please try again.');
+                    }
+                }}
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5 text-white"
+                    viewBox="0 0 640 512"
+                >
+                    <path
+                        fill="#ffffff"
+                        d="M0 336c0 79.5 64.5 144 144 144h368c70.7 0 128-57.3 128-128 0-61.9-44-113.6-102.4-125.4 4.1-10.7 6.4-22.4 6.4-34.6 0-53-43-96-96-96-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32 167.6 32 96 103.6 96 192c0 2.7 .1 5.4 .2 8.1C40.2 219.8 0 273.2 0 336z"
+                    />
+                </svg>
+            </button>
+        )}
+
+        <button
+            className="rounded-full bg-green-500 p-2 flex items-center justify-center"
+            onClick={() => downloadExcel()}
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                className="h-5 w-5 text-white"
+            >
+                <path strokeWidth="2" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                <path strokeWidth="2" d="M7 11l5 5l5 -5" />
+                <path strokeWidth="2" d="M12 4l0 15" />
+            </svg>
+        </button>
 </div>
 
+    {/* Second Row */}
+    <div className="grid grid-cols-5 gap-4">
+    {/* Service Type Dropdown */}
+    <div>
+        <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700">
+            Service Type
+        </label>
+        <select
+            id="serviceType"
+            name="serviceType"
+            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+            value={filteredService}
+            onChange={handleServiceChange}
+        >
+            <option value="" disabled>Select Service</option>
+            <option value="All">All</option>
+            <option value="Visa">Visa</option>
+        </select>
+    </div>
 
-                            </>
-                        ) : (
-                            <div className="w-1/2">
-                                <TextInput
-                                    id="searchKeyword"
-                                    type="text"
-                                    name="searchKeyword"
-                                    value={searchKeyword}
-                                    className="block w-full h-9"
-                                    autoComplete="searchKeyword"
-                                    placeholder="Search"
-                                    onChange={handleSearchChange}
-                                    required
-                                />
-                            </div>
-                        )}
-                    </div>
+    {/* Visa Type Dropdown */}
+    <div>
+        <label htmlFor="visaType" className="block text-sm font-medium text-gray-700">
+            Visa Type
+        </label>
+        <select
+            id="visaType"
+            name="visaType"
+            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+            value={filteredType}
+            onChange={handleTypeChange}
+        >
+            <option value="" disabled>Select Type</option>
+            <option value="All">All</option>
+            <option value="Group">Group</option>
+            <option value="Family">Family</option>
+        </select>
+    </div>
+
+    {/* Visa Status Dropdown */}
+    <div>
+        <label htmlFor="visaStatus" className="block text-sm font-medium text-gray-700">
+            Visa Status
+        </label>
+        <select
+            id="visaStatus"
+            name="visaStatus"
+            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+            value={filteredStatus}
+            onChange={handleStatusChange}
+        >
+            <option value="" disabled>Status</option>
+            <option value="All">All</option>
+            <option value="PENDING">PENDING</option>
+            <option value="APPROVED">APPROVED</option>
+            <option value="REJECTED">REJECTED</option>
+        </select>
+    </div>
+
+    {/* Client Status Dropdown */}
+    <div>
+        <label htmlFor="clientStatus" className="block text-sm font-medium text-gray-700">
+            Client Status
+        </label>
+        <select
+            id="clientStatus"
+            name="clientStatus"
+            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+            value={filteredType1}
+            onChange={handleTypeChange1}
+        >
+            <option value="" disabled>Select Type</option>
+            <option value="All">All</option>
+            <option value="Paid">Paid</option>
+            <option value="Partial Paid">Partial Paid</option>
+            <option value="Not Paid">Not Paid</option>
+        </select>
+    </div>
+
+    {/* Vendor Status Dropdown */}
+    <div>
+        <label htmlFor="vendorStatus" className="block text-sm font-medium text-gray-700">
+            Vendor Status
+        </label>
+        <select
+            id="vendorStatus"
+            name="vendorStatus"
+            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+            value={filteredType2}
+            onChange={handleTypeChange2}
+        >
+            <option value="" disabled>Select Type</option>
+            <option value="All">All</option>
+            <option value="Paid">Paid</option>
+            <option value="Partial Paid">Partial Paid</option>
+            <option value="Not Paid">Not Paid</option>
+        </select>
+    </div>
+</div>
+
+</div>
+
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-5">
                     <div className="flex flex-row">
                     {filteredServices.length > 0 ? (
                     <>
                         <div className="p-6 text-gray-900 w-1/2">
-                        <p className="font-bold">Client Status Counts</p>
+                        <p className="font-bold">Client Status Count</p>
                         <p className="text-1xl">Paid: {paymentCounts.paid}</p>
                         <p className="text-1xl">Not Paid: {paymentCounts.notPaid}</p>
                         <p className="text-1xl">Partial Paid: {paymentCounts.partialPaid}</p>
-                        <p className="font-bold text-1xl">Total Client Amount: {totalPaymentAmount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
+                        {/* <p className="font-bold text-1xl">Total Client Amount: {totalPaymentAmount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p> */}
                         </div>
-                        <div className="p-6 text-gray-900 w-1/2">
+                        {/* <div className="p-6 text-gray-900 w-1/2">
                         <p className="font-bold">Vendor Status Counts</p>
                         <p className="text-1xl">Paid: {paymentCounts1.paid}</p>
                         <p className="text-1xl">Not Paid: {paymentCounts1.notPaid}</p>
                         <p className="text-1xl">Partial Paid: {paymentCounts1.partialPaid}</p>
                         <p className="font-bold text-1xl">Total Vendor Amount: {totalPaymentAmount1.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
-                        </div>
+                        </div> */}
                     </>
                     ) : (
                         <div className="flex items-center justify-center w-full h-full">
