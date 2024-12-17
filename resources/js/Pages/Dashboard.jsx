@@ -468,26 +468,29 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                         {/* )} */}
                                     </div>
                                 </div>
-                                <div className="flex p-6 pb-0">
+                                <div className="flex p-6 pb-0 font-bold">
+                                    Visa Details
+                                </div>
+                                <div className="flex p-6 pt-2">
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Visa:                      {(
+                                        <p>All Visa:                      {(
                                                 paymentCounts1.paid + paymentCounts1.partialPaid + paymentCounts1.notPaid
                                             ).toLocaleString()}{" "}</p>
                                         <p>Amount: {totalSaleAmount.toLocaleString()} {" "} BDT</p>
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Paid Visa: {paymentCounts1.paid} </p>
+                                        <p>Paid: {paymentCounts1.paid} </p>
                                         <p>Amount: {paymentCounts.paid.toLocaleString()} {" "} BDT</p>
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Partially Visa: {paymentCounts1.partialPaid} </p>
+                                        <p>Partially Paid: {paymentCounts1.partialPaid} </p>
                                         <p>Amount:{paymentCounts.partialPaid.toLocaleString()} {" "} BDT</p>
 
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Not Paid Visa: {paymentCounts1.notPaid}</p>
+                                        <p>Not Paid: {paymentCounts1.notPaid}</p>
                                         <p>Amount: {paymentCounts.notPaid.toLocaleString()} {" "} BDT</p>
 
                                     </div>
@@ -535,7 +538,7 @@ const clientNameCounts1 = services.reduce((acc, service) => {
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
                                         <p className="mb-1 font-bold">
-                                            Visa
+                                          All Visa
                                             {/* Total Vendor Due:{" "} */}
                                             {/* <b>
                                                 {total_payable_amount.toLocaleString()}{" "}
