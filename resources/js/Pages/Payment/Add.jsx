@@ -94,6 +94,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                     service.id.toString().includes(lowercasedQuery) ||
                     service.client?.name.toLowerCase().includes(lowercasedQuery) ||
                     service.vendor?.name.toLowerCase().includes(lowercasedQuery) ||
+                    service.customerName.toLowerCase().includes(lowercasedQuery) ||
                     service.mobileNo?.toString().includes(lowercasedQuery)
             )
         );
@@ -624,35 +625,34 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                                         />
                                                     </td>
                                                     <td className="py-2 px-2 w-0 border-b text-center">
-                            <select
-                                id={`transactionSubCategory_${index}`}
-                                name="transactionSubCategory"
-                                className="mt-1 text-[12px] select_custom_padding block input_width_custom border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                value={item.transactionSubCategory}
-                                required
-                                onChange={(e) => handleSelectChange(e, index)}
-                            >
-                                <option value="" disabled>
-                                    Select
-                                </option>
-                                {item.subCategories.map((subcategory, i) => (
-                                    <option key={i} value={subcategory.id}>
-                                        {subcategory.name}
-                                    </option>
-                                ))}
-                            </select>
-                            <InputError
-                                message={
-                                    errors &&
-                                    errors.details &&
-                                    errors.details[index]
-                                        ? errors.details[index]
-                                              .transactionSubCategory
-                                        : ""
-                                }
-                                className="mt-2"
-                            />
-                        </td>
+    <select
+        id={`transactionSubCategory_${index}`}
+        name="transactionSubCategory"
+        className="mt-1 text-[12px] select_custom_padding block input_width_custom border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+        value={item.transactionSubCategory}
+        required
+        onChange={(e) => handleSelectChange(e, index)}
+    >
+        <option value="" disabled>
+            Select
+        </option>
+        {item.subCategories
+            .sort((a, b) => a.name.localeCompare(b.name)) // Sort subCategories by name in ascending order
+            .map((subcategory, i) => (
+                <option key={i} value={subcategory.id}>
+                    {subcategory.name}
+                </option>
+            ))}
+    </select>
+    <InputError
+        message={
+            errors && errors.details && errors.details[index]
+                ? errors.details[index].transactionSubCategory
+                : ""
+        }
+        className="mt-2"
+    />
+</td>
                         <td className="py-2 px-2 border-b text-center">
     {item.isPending ? (
         <div className="flex justify-center items-center">
@@ -886,7 +886,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
             >
                 Close
             </button>
-            <div className="absolute top-4 left-4 flex items-center space-x-2">
+            <div className="absolute top-4 left-8 flex items-center space-x-2">
                 <input
                     type="text"
                     placeholder="Search by ID, Name, or Mobile"
@@ -902,8 +902,9 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                     <thead>
                         <tr className="bg-gray-100">
                             <th className="px-4 py-2 border-l border-gray-300">Select</th>
-                            <th className="px-4 py-2">Issue Date</th>
                             <th className="px-4 py-2"> ID</th>
+                            <th className="px-4 py-2">Issue Date</th>
+                            <th className="px-4 py-2">Pax Name</th>
                             <th className="px-4 py-2">Client Name</th>
                             <th className="px-4 py-2">Mobile Number</th>
                             <th className="px-4 py-2">Vendor Name</th>
@@ -950,8 +951,9 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                             }}
                                         />
                                     </td>
-                                    <td className="px-4 py-2">{service.issueDate ? new Date(service.issueDate).toLocaleDateString() : "N/A"}</td>
                                     <td className="px-4 py-2">{service.id || "N/A"}</td>
+                                    <td className="px-4 py-2">{service.issueDate ? new Date(service.issueDate).toLocaleDateString() : "N/A"}</td>
+                                    <td className="px-4 py-2">{service.customerName || "N/A"}</td>
                                     <td className="px-4 py-2">{service.client ? service.client.name : "N/A"}</td>
                                     <td className="px-4 py-2">{service.mobileNo || "N/A"}</td>
                                     <td className="px-4 py-2">{service.vendor ? service.vendor.name : "N/A"}</td>
