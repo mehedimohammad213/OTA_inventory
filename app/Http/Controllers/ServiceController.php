@@ -117,13 +117,13 @@ class ServiceController extends Controller
         set_time_limit(300);
         $urls = [
             //subroto
-            'https://script.google.com/macros/s/AKfycbxYhlBiBVhlMSGDbjRGEXlcEJEAsalMW0rIEUYlWcE2vmu4a6-xfYdnnX3_Azqi6K_TZw/exec',
+            'https://script.google.com/macros/s/AKfycbyEsAgfkKzl90CwTdW1fmOdo3gMUPT2EmjmS8d0drqpc6qP73vtBOPEp1dvEMIUIcZOsA/exec',
             //sneha
-            'https://script.google.com/macros/s/AKfycbwodEAkq4AV4R0I9xnWrRg-k_OKoQtlCqPFP1BIUrb1WyD29qxwYG58DHB6dUXMh7vPGg/exec',
+            'https://script.google.com/macros/s/AKfycbz5d0EteLAzi-2gTpAq2MrChKIUMtI83hdjCM7i0yaFuE7XxnYr6afKZ4HAa9RaZtE6/exec',
             //mahbuba
-            "https://script.google.com/macros/s/AKfycby018jqszAJqSSDg0xTck_NHKR70B13t18qDb9Hy56r086G35kzMiSeQHrk6_QxU3SgVQ/exec",
+            "https://script.google.com/macros/s/AKfycbw1AloUKun2CzORo4Pm_mTzW8_s8wxLEudXQ1db9P3EHaoi8F1d0nBY4nUybzxjZVnR/exec",
             //bablo
-            'https://script.google.com/macros/s/AKfycbzrRJawl0nuj-yh28us7qaVqX4SWF3taVzVh2QOsdeWCn-iD-xGFIlVgtdVTH52yaXanw/exec'
+            'https://script.google.com/macros/s/AKfycbxe9QEqMAwlFjuUwQ-yjta2C2FU4Lk7BQKmlU7FRbPkZe9N-0N3sVGXWV5o4ld-DnELNg/exec'
         ];
 
         foreach ($urls as $url) {
@@ -210,7 +210,9 @@ if ($clientName) {
                         try {
 
                             Service::updateOrCreate(
-                                ['pnr' => $booking['PNR'] ?? null],
+                                ['pnr' => $booking['PNR'] ?? null,
+                                'customerName' => $booking['Pax Name'] ?? null,
+                                ],
                                 [
                                     'issueDate' => $formattedIssueDate,
                                     'travel_date' => $formattedTravelDate,

@@ -541,34 +541,32 @@ const paymentCounts1 = filteredServices.reduce(
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {prettifyDate(
-                                                                service.issueDate
+                                                                service.issueDate || "N/A"
                                                             )}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
-                                                                service.client
-                                                                    .name
+                                                                service.client.name || "N/A"
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
-                                                                service.vendor
-                                                                    .name
+                                                                service?.vendor?.name || "N/A"
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
-                                                                service.customerName
+                                                                service.customerName || "N/A"
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
-                                                                service.passportNo
+                                                                service.passportNo || "N/A"
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
-                                                                service.mobileNo
+                                                                service.mobileNo || "N/A"
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
