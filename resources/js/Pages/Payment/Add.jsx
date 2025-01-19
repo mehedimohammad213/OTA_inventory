@@ -680,6 +680,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
     ) : (
         (item.transactionCategory == 1 || item.transactionCategory == 2) ? (
             <button
+                type="button"
                 className="flex items-center justify-center w-8 h-8 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none"
                 onClick={() => handleButtonClick(item)}
             >
