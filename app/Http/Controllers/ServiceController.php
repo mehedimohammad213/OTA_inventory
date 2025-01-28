@@ -112,146 +112,124 @@ class ServiceController extends Controller
     ]);
 }
 
-    public function fetchAndSaveBookings()
-    {
-        set_time_limit(300);
-        $urls = [
-            //subroto
-            'https://script.google.com/macros/s/AKfycbyEsAgfkKzl90CwTdW1fmOdo3gMUPT2EmjmS8d0drqpc6qP73vtBOPEp1dvEMIUIcZOsA/exec',
-            //sneha
-            'https://script.google.com/macros/s/AKfycbz5d0EteLAzi-2gTpAq2MrChKIUMtI83hdjCM7i0yaFuE7XxnYr6afKZ4HAa9RaZtE6/exec',
-            //mahbuba
-            "https://script.google.com/macros/s/AKfycbw1AloUKun2CzORo4Pm_mTzW8_s8wxLEudXQ1db9P3EHaoi8F1d0nBY4nUybzxjZVnR/exec",
-            //bablo
-            'https://script.google.com/macros/s/AKfycbxe9QEqMAwlFjuUwQ-yjta2C2FU4Lk7BQKmlU7FRbPkZe9N-0N3sVGXWV5o4ld-DnELNg/exec'
-        ];
+public function fetchAndSaveBookings()
+{
+    set_time_limit(300);
 
-        foreach ($urls as $url) {
-            $response = Http::get($url);
+    // Map URLs to addedBy IDs
+    $urlMappings = [
+        'https://script.google.com/macros/s/AKfycbyEsAgfkKzl90CwTdW1fmOdo3gMUPT2EmjmS8d0drqpc6qP73vtBOPEp1dvEMIUIcZOsA/exec' => 11, // Subroto
+        'https://script.google.com/macros/s/AKfycbz5d0EteLAzi-2gTpAq2MrChKIUMtI83hdjCM7i0yaFuE7XxnYr6afKZ4HAa9RaZtE6/exec' => 12, // Sneha
+        'https://script.google.com/macros/s/AKfycbw1AloUKun2CzORo4Pm_mTzW8_s8wxLEudXQ1db9P3EHaoi8F1d0nBY4nUybzxjZVnR/exec' => 10, // Mahbuba
+        'https://script.google.com/macros/s/AKfycbxe9QEqMAwlFjuUwQ-yjta2C2FU4Lk7BQKmlU7FRbPkZe9N-0N3sVGXWV5o4ld-DnELNg/exec' => 9, // Bablo
+    ];
 
-            if ($response->successful()) {
-                $bookings = $response->json();
+    foreach ($urlMappings as $url => $addedBy) {
+        $response = Http::get($url);
 
-                Log::info('Fetched room bookings from ' . $url, $bookings);
+        if ($response->successful()) {
+            $bookings = $response->json();
 
-                try {
-                    foreach ($bookings as $booking) {
+            Log::info('Fetched room bookings from ' . $url, $bookings);
 
-                        $issueDate = $booking['Issue Date'] ?? null;
-                        if ($issueDate) {
-                            Log::info('Raw Issue Date value: ' . $issueDate);
-                            try {
-                                $dateTime = new DateTime($issueDate);
-                                $formattedIssueDate = $dateTime->format('Y-m-d H:i:s');
-                            } catch (Exception $e) {
-                                Log::warning('Invalid issue date format: ' . $issueDate);
-                                $formattedIssueDate = null;
-                            }
-                        }
+            try {
+                foreach ($bookings as $booking) {
 
-                        $travelDate = $booking['Travel Date'] ?? null;
-                        if ($travelDate) {
-                            try {
-                                $travelDateTime = new DateTime($travelDate);
-                                $formattedTravelDate = $travelDateTime->format('Y-m-d');
-                            } catch (Exception $e) {
-                                Log::warning('Invalid travel date format: ' . $travelDate);
-                                $formattedTravelDate = null;
-                            }
-                        }
+                    $issueDate = $booking['Issue Date'] ?? null;
+                    $formattedIssueDate = null;
 
-
-$clientName = $booking['Client'] ?? null;
-$clientId = null;
-
-if ($clientName) {
-    if ($clientName === 'Individual') {
-        Log::warning('Client name is "Individual", consider providing a valid name.');
-        $clientName = 'Default Client Name';
-    }
-
-    $clientRecord = DB::table('clients')->where('name', $clientName)->first();
-
-    if ($clientRecord) {
-        $clientId = $clientRecord->id;
-        Log::info('Found client with ID: ' . $clientId);
-    } else {
-        Log::warning('Client not found in the database: ' . $clientName);
-
-        $clientId = DB::table('clients')->insertGetId([
-            'name' => $clientName,
-            'addedBy' => '5',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        Log::info('New client created with ID: ' . $clientId);
-    }
-} else {
-    Log::warning('Client name is missing for booking: ' . json_encode($booking));
-}
-
-                        $vendorName = $booking['Vendor'] ?? null;
-                        $vendorId = null;
-
-                        if ($vendorName) {
-                            $vendorRecord = DB::table('vendors')->where('name', $vendorName)->first();
-
-                            if ($vendorRecord) {
-                                $vendorId = $vendorRecord->id;
-                                Log::info('Found vendor with ID: ' . $vendorId);
-                            } else {
-                                Log::warning('Vendor not found in the database: ' . $vendorName);
-                            }
-                        }
-
-                        Log::info('Pax name: ' . ($booking['Pax Name'] ?? 'unknown'));
-
+                    if ($issueDate) {
                         try {
-
-                            Service::updateOrCreate(
-                                ['pnr' => $booking['PNR'] ?? null,
-                                'customerName' => $booking['Pax Name'] ?? null,
-                                ],
-                                [
-                                    'issueDate' => $formattedIssueDate,
-                                    'travel_date' => $formattedTravelDate,
-                                    'sector' => $booking['Sector'] ?? null,
-                                    'customerName' => $booking['Pax Name'] ?? null,
-                                    'ticket_no' => $booking['Ticket No'] ?? null,
-                                    'airlines' => $booking['Airlines'] ?? null,
-                                    'cabin' => $booking['Cabin'] ?? null,
-                                    'client' => $clientId,
-                                    'vendor' => $vendorId,
-                                    'service' => 'Flight',
-                                    'addedBy' => '5',
-                                    'remarks' => $booking['Note'] ?? null,
-                                    'final_cost' => is_numeric($booking['Final Cost']) ? $booking['Final Cost'] : 0,
-                                    'cost' => is_numeric($booking['Cost']) ? $booking['Cost'] : 0,
-                                    'profit' => is_numeric($booking['Net Profit']) ? $booking['Net Profit'] : 0,
-                                    'gross_profit' => is_numeric($booking['Gross Profit']) ? $booking['Gross Profit'] : 0,
-                                    'sale' => is_numeric($booking['Sale Price']) ? $booking['Sale Price'] : 0,
-                                    'passportNo' => $booking['Passport No'] ?? null,
-                                    'mobileNo' => $booking['Mobile No'] ?? null,
-                                ]
-                            );
-
-                            Log::info('Booking saved for PNR: ' . ($booking['PNR'] ?? 'unknown'));
-                        } catch (\Exception $e) {
-                            Log::error('Error saving booking for PNR: ' . ($booking['PNR'] ?? 'unknown'), ['error' => $e->getMessage()]);
+                            $dateTime = new DateTime($issueDate);
+                            $formattedIssueDate = $dateTime->format('Y-m-d H:i:s');
+                        } catch (Exception $e) {
+                            Log::warning('Invalid issue date format: ' . $issueDate);
                         }
                     }
 
-                } catch (\Exception $e) {
-                    Log::error('Error processing bookings from ' . $url, ['error' => $e->getMessage()]);
-                }
-            } else {
-                Log::error('Failed to fetch room bookings from ' . $url, ['status' => $response->status(), 'body' => $response->body()]);
-            }
-        }
+                    $travelDate = $booking['Travel Date'] ?? null;
+                    $formattedTravelDate = null;
 
-        return response()->json(['message' => 'Room bookings fetched and saved successfully']);
+                    if ($travelDate) {
+                        try {
+                            $travelDateTime = new DateTime($travelDate);
+                            $formattedTravelDate = $travelDateTime->format('Y-m-d');
+                        } catch (Exception $e) {
+                            Log::warning('Invalid travel date format: ' . $travelDate);
+                        }
+                    }
+
+                    $clientName = $booking['Client'] ?? null;
+                    $clientId = null;
+
+                    if ($clientName) {
+                        $clientRecord = DB::table('clients')->where('name', $clientName)->first();
+
+                        if ($clientRecord) {
+                            $clientId = $clientRecord->id;
+                        } else {
+                            $clientId = DB::table('clients')->insertGetId([
+                                'name' => $clientName,
+                                'addedBy' => $addedBy, // Use dynamic addedBy
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                    }
+
+                    $vendorName = $booking['Vendor'] ?? null;
+                    $vendorId = null;
+
+                    if ($vendorName) {
+                        $vendorRecord = DB::table('vendors')->where('name', $vendorName)->first();
+
+                        if ($vendorRecord) {
+                            $vendorId = $vendorRecord->id;
+                        }
+                    }
+
+                    try {
+                        Service::updateOrCreate(
+                            ['pnr' => $booking['PNR'] ?? null,
+                            'customerName' => $booking['Pax Name'] ?? null,
+                        ],
+                            [
+                                'issueDate' => $formattedIssueDate,
+                                'travel_date' => $formattedTravelDate,
+                                'sector' => $booking['Sector'] ?? null,
+                                'ticket_no' => $booking['Ticket No'] ?? null,
+                                'airlines' => $booking['Airlines'] ?? null,
+                                'cabin' => $booking['Cabin'] ?? null,
+                                'client' => $clientId,
+                                'vendor' => $vendorId,
+                                'service' => 'Flight',
+                                'addedBy' => $addedBy, // Use dynamic addedBy
+                                'remarks' => $booking['Note'] ?? null,
+                                'final_cost' => is_numeric($booking['Final Cost']) ? $booking['Final Cost'] : 0,
+                                'cost' => is_numeric($booking['Cost']) ? $booking['Cost'] : 0,
+                                'profit' => is_numeric($booking['Net Profit']) ? $booking['Net Profit'] : 0,
+                                'gross_profit' => is_numeric($booking['Gross Profit']) ? $booking['Gross Profit'] : 0,
+                                'sale' => is_numeric($booking['Sale Price']) ? $booking['Sale Price'] : 0,
+                                'passportNo' => $booking['Passport No'] ?? null,
+                                'mobileNo' => $booking['Mobile No'] ?? null,
+                            ]
+                        );
+
+                        Log::info('Booking saved for PNR: ' . ($booking['PNR'] ?? 'unknown'));
+                    } catch (\Exception $e) {
+                        Log::error('Error saving booking for PNR: ' . ($booking['PNR'] ?? 'unknown'), ['error' => $e->getMessage()]);
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('Error processing bookings from ' . $url, ['error' => $e->getMessage()]);
+            }
+        } else {
+            Log::error('Failed to fetch room bookings from ' . $url, ['status' => $response->status(), 'body' => $response->body()]);
+        }
     }
+
+    return response()->json(['message' => 'Room bookings fetched and saved successfully']);
+}
 
     /**
      * Show the form for creating a new resource.
