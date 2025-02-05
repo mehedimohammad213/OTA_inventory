@@ -92,9 +92,6 @@ export default function Dashboard({
     { paid: 0, notPaid: 0, partialPaid: 0, paidCount: 0, notPaidCount: 0, partialPaidCount: 0 }
   );
 
-  // const paidServices = services.filter(item => item.payment_status === 'Paid');
-  // console.log('Paid services:', paidServices);
-
   const paymentCounts1 = services.reduce(
     (acc, service) => {
       if (service.service === 'Visa') {
@@ -956,24 +953,25 @@ const clientNameCounts = services.reduce((acc, service) => {
         {/* Format the total credit amount for service "Visa" with commas and two decimals */}
         BDT{" "}
         {new Intl.NumberFormat("en-BD", {
-          style: "decimal",
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }).format(
-          receivable_client_wise
-            .filter(client => client.service === "Visa") // Filter clients by Visa service
-            .reduce(
-              (total, client) => total + (parseFloat(client.credit) || 0),
-              0
-            )
-        )}
+  style: "decimal",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+}).format(
+  services
+    .filter(client => client.service === "Visa" &&
+      (client.payment_status === "Paid" || client.payment_status === "Partial Paid")) // Filter clients by Visa service and payment status
+    .reduce(
+      (total, client) => total + (parseFloat(client.sale) || 0),
+      0
+    )
+)}
       </b>
     </p>
     <div className="overflow-x-auto overflow-y-auto h-37vh">
       <table className="w-full bg-white border border-gray-300">
         <thead>
-          {receivable_client_wise.length === 0 ||
-          receivable_client_wise.every((client) => parseFloat(client.credit) === 0 || client.service !== "Visa") ? (
+          {services.length === 0 ||
+          services.every((client) => parseFloat(client.sale) === 0 || client.service !== "Visa") ? (
             <tr>
               <td colSpan="2" className="py-2 px-4 border-b text-center">
                 No data
@@ -987,29 +985,28 @@ const clientNameCounts = services.reduce((acc, service) => {
           )}
         </thead>
         <tbody>
-          {receivable_client_wise.length === 0 ? (
-            ""
-          ) : (
-            receivable_client_wise
-              .filter(
-                (client) =>
-                  parseFloat(client.credit) > 0 &&
-                  client.service === "Visa" // Only show if service is "Visa"
-              )
-              .map((client, index) => (
-                <tr key={index}>
-                  <td className="py-2 px-4 border-b text-center">{client.name}</td>
-                  <td className="py-2 px-4 border-b text-center">
-                    {/* Format client credit amount with commas */}
-                    {new Intl.NumberFormat("en-BD", {
-                      style: "decimal",
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    }).format(parseFloat(client.credit) || 0)}
-                  </td>
-                </tr>
-              ))
-          )}
+        {services.length === 0 ? null : (
+  services
+    .filter(
+      (client) =>
+        parseFloat(client.sale) > 0 &&
+        client.service === "Visa" &&
+        (client.payment_status === "Paid" || client.payment_status === "Partial Paid")
+    )
+    .map((client, index) => (
+      <tr key={index}>
+        <td className="py-2 px-4 border-b text-center">{client.client.name}</td>
+        <td className="py-2 px-4 border-b text-center">
+          {/* Format client sale amount with commas */}
+          {new Intl.NumberFormat("en-BD", {
+            style: "decimal",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }).format(parseFloat(client.sale) || 0)}
+        </td>
+      </tr>
+    ))
+)}
         </tbody>
       </table>
     </div>
@@ -1311,31 +1308,32 @@ const clientNameCounts = services.reduce((acc, service) => {
                                     </div>
                                 </div>
                                 <div className="flex p-6 pb-0">
-  <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
+                                <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
     <p className="mb-1 font-bold">
       Total Collection:{" "}
       <b>
         {/* Format the total credit amount for service "Visa" with commas and two decimals */}
         BDT{" "}
         {new Intl.NumberFormat("en-BD", {
-          style: "decimal",
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }).format(
-          receivable_client_wise
-            .filter(client => client.service === "Flight") // Filter clients by Flight service
-            .reduce(
-              (total, client) => total + (parseFloat(client.credit) || 0),
-              0
-            )
-        )}
+  style: "decimal",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+}).format(
+  services
+    .filter(client => client.service === "Flight" &&
+      (client.payment_status === "Paid" || client.payment_status === "Partial Paid")) // Filter clients by Flight service and payment status
+    .reduce(
+      (total, client) => total + (parseFloat(client.sale) || 0),
+      0
+    )
+)}
       </b>
     </p>
     <div className="overflow-x-auto overflow-y-auto h-37vh">
       <table className="w-full bg-white border border-gray-300">
         <thead>
-          {receivable_client_wise.length === 0 ||
-          receivable_client_wise.every((client) => parseFloat(client.credit) === 0 || client.service !== "Flight") ? (
+          {services.length === 0 ||
+          services.every((client) => parseFloat(client.sale) === 0 || client.service !== "Flight") ? (
             <tr>
               <td colSpan="2" className="py-2 px-4 border-b text-center">
                 No data
@@ -1349,29 +1347,28 @@ const clientNameCounts = services.reduce((acc, service) => {
           )}
         </thead>
         <tbody>
-          {receivable_client_wise.length === 0 ? (
-            ""
-          ) : (
-            receivable_client_wise
-              .filter(
-                (client) =>
-                  parseFloat(client.credit) > 0 &&
-                  client.service === "Flight" // Only show if service is "Visa"
-              )
-              .map((client, index) => (
-                <tr key={index}>
-                  <td className="py-2 px-4 border-b text-center">{client.name}</td>
-                  <td className="py-2 px-4 border-b text-center">
-                    {/* Format client credit amount with commas */}
-                    {new Intl.NumberFormat("en-BD", {
-                      style: "decimal",
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    }).format(parseFloat(client.credit) || 0)}
-                  </td>
-                </tr>
-              ))
-          )}
+        {services.length === 0 ? null : (
+  services
+    .filter(
+      (client) =>
+        parseFloat(client.sale) > 0 &&
+        client.service === "Flight" &&
+        (client.payment_status === "Paid" || client.payment_status === "Partial Paid")
+    )
+    .map((client, index) => (
+      <tr key={index}>
+        <td className="py-2 px-4 border-b text-center">{client.client.name}</td>
+        <td className="py-2 px-4 border-b text-center">
+          {/* Format client sale amount with commas */}
+          {new Intl.NumberFormat("en-BD", {
+            style: "decimal",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }).format(parseFloat(client.sale) || 0)}
+        </td>
+      </tr>
+    ))
+)}
         </tbody>
       </table>
     </div>
