@@ -211,10 +211,11 @@ class DashboardController extends Controller
 
             $visa_payable = $vendorsDataTwo->sum('balance');
 
-            $clientsData = Client::select('clients.id', 'clients.name as name')
+            $clientsData = Client::select('clients.id', 'clients.name as name', 'services.service')
             ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
+            ->leftJoin('services', 'clients.id', '=', 'services.client')
             ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
-            ->groupBy('clients.id', 'clients.name')
+            ->groupBy('clients.id', 'clients.name', 'services.service')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
             ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
@@ -222,6 +223,7 @@ class DashboardController extends Controller
                 return $query->whereBetween('t.issueDate', [$startDate, $endDate]);
             })
             ->get();
+
 
             $total_receivable_amount = $clientsData->sum('balance');
 
@@ -261,7 +263,7 @@ class DashboardController extends Controller
             ->count();
 
         }
-        
+
         $startDate = request()->query('from') ?: Carbon::now()->subDays(30)->format('Y-m-d');
         $endDate = request()->query('to') ?: Carbon::now()->format('Y-m-d');
 
