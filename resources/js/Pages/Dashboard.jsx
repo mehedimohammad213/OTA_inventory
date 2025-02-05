@@ -970,7 +970,9 @@ const clientNameCounts = services.reduce((acc, service) => {
     <div className="overflow-x-auto overflow-y-auto h-37vh">
       <table className="w-full bg-white border border-gray-300">
         <thead>
-          {services.length > 0 ? (
+           {services.filter((service) => (service?.payment_status === "Paid" || service?.payment_status === "Partial Paid") && service?.sale > 0 && service?.service==="Visa").length === 0 ? (
+          //                                           ''
+          // {services.length > 0 ? (
             <tr>
               <td colSpan="2" className="py-2 px-4 border-b text-center">
                 No data
@@ -1331,7 +1333,7 @@ const clientNameCounts = services.reduce((acc, service) => {
     <div className="overflow-x-auto overflow-y-auto h-37vh">
       <table className="w-full bg-white border border-gray-300">
         <thead>
-          {services.length > 0 ? (
+        {services.filter((service) => (service?.payment_status === "Paid" || service?.payment_status === "Partial Paid") && service?.sale > 0 && service?.service==="Flight").length === 0 ? (
             <tr>
               <td colSpan="2" className="py-2 px-4 border-b text-center">
                 No data
