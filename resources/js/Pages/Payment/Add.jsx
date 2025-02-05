@@ -77,12 +77,14 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
             setData("details", updatedDetails);
         }
     };
+
     const [searchQuery, setSearchQuery] = useState("");
     const handleSearch = (query) => {
         setSearchQuery(query);
 
         if (!query) {
             // If query is empty, reset to the original services list
+            applyFilters();
             setFilteredServices(services);
             return;
         }
@@ -99,6 +101,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
             )
         );
     };
+
     const generateSubCategory = (index) => {
         const updatedDetails = [...data.details];
         if (data.details[index].transactionCategory === "1") {
@@ -167,7 +170,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedSubCategory, setSelectedSubCategory] = useState(null);
     console.log('selectedSubCategory', selectedSubCategory);
-    const [filteredServices, setFilteredServices] = useState([]);
+    const [filteredServices, setFilteredServices] = useState(services);
     const [selectedRows, setSelectedRows] = useState([]);
 
     const handleSelectChange = (e, index) => {
@@ -191,6 +194,24 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
             setFilteredServices(filtered);
         }
     };
+    const [selectedFilter, setSelectedFilter] = useState("");
+
+    const applyFilters = () => {
+        let filteredData = services;
+
+        if (selectedFilter === "Visa") {
+            filteredData = services.filter((service) => service.service === "Visa");
+        } else if (selectedFilter === "Flight") {
+            filteredData = services.filter((service) => service.service === "Flight");
+        }
+
+        setFilteredServices(filteredData);
+    };
+
+    // Step 4: Update filtered services when the selected filter changes
+    useEffect(() => {
+        applyFilters();
+    }, [selectedFilter]);
 
     useEffect(() => {
         handleDebitCreditChange();
@@ -888,14 +909,26 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                 Close
             </button>
             <div className="absolute top-4 left-8 flex items-center space-x-2">
-                <input
-                    type="text"
-                    placeholder="Search by ID, Name, or Mobile"
-                    value={searchQuery}
-                    onChange={(e) => handleSearch(e.target.value)}
-                    className="border border-gray-300 rounded-md p-2 w-80"
-                />
+    {/* Search Input */}
+    <input
+        type="text"
+        placeholder="Search by ID, Name, or Mobile"
+        value={searchQuery}
+        onChange={(e) => handleSearch(e.target.value)}
+        className="border border-gray-300 rounded-md p-2 w-80"
+    />
+  <div className="relative w-64">
+                <select
+                    value={selectedFilter}
+                    onChange={(e) => setSelectedFilter(e.target.value)}
+                    className="border border-gray-300 rounded-md px-2 py-1 bg-white appearance-none w-full text-lg h-10"
+                >
+                    <option value="All">All</option>
+                    <option value="Visa">Visa</option>
+                    <option value="Flight">Flight</option>
+                </select>
             </div>
+</div>
             <br />
             <br />
             {filteredServices.length > 0 ? (
