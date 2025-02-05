@@ -970,8 +970,7 @@ const clientNameCounts = services.reduce((acc, service) => {
     <div className="overflow-x-auto overflow-y-auto h-37vh">
       <table className="w-full bg-white border border-gray-300">
         <thead>
-          {services.length === 0 ||
-          services.every((client) => parseFloat(client.sale) === 0 || client.service !== "Visa") ? (
+          {services.length > 0 ? (
             <tr>
               <td colSpan="2" className="py-2 px-4 border-b text-center">
                 No data
@@ -985,7 +984,7 @@ const clientNameCounts = services.reduce((acc, service) => {
           )}
         </thead>
         <tbody>
-        {services.length === 0 ? null : (
+        {services.length === 0 ? '' : (
   services
     .filter(
       (client) =>
@@ -1332,8 +1331,7 @@ const clientNameCounts = services.reduce((acc, service) => {
     <div className="overflow-x-auto overflow-y-auto h-37vh">
       <table className="w-full bg-white border border-gray-300">
         <thead>
-          {services.length === 0 ||
-          services.every((client) => parseFloat(client.sale) === 0 || client.service !== "Flight") ? (
+          {services.length > 0 ? (
             <tr>
               <td colSpan="2" className="py-2 px-4 border-b text-center">
                 No data
@@ -1347,7 +1345,7 @@ const clientNameCounts = services.reduce((acc, service) => {
           )}
         </thead>
         <tbody>
-        {services.length === 0 ? null : (
+        {services.length === 0 ? "" : (
   services
     .filter(
       (client) =>
