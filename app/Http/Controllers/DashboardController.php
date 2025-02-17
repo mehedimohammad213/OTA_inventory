@@ -131,7 +131,7 @@ class DashboardController extends Controller
                 $current_balance=0;
             }
 
-            // $total_expense=0;
+            // $total_expense = 0;
             $accountId = 5;
 
             // Filter for account balance with date range
@@ -151,7 +151,7 @@ class DashboardController extends Controller
                 ->when($startDate && $endDate, function($query) use ($startDate, $endDate) {
                     return $query->whereBetween('issueDate', [$startDate, $endDate]);
                 })
-                ->groupBy('subType')
+                ->groupBy('subType', 'account')
                 ->get();
 
             $account = DB::table('accounts')->where('id', $accountId)->first();
@@ -164,10 +164,19 @@ class DashboardController extends Controller
             foreach ($groupedTransactions as $transaction) {
                 foreach ($subNames as $subName) {
                     if ((string) $transaction->subType === (string) $subName['id']) {
-                        $expenses[] = [
-                            'purpose' => $subName['name'],  // Map 'name' from subNames
-                            'total' => $transaction->total_debitAmount, // Total debitAmount
-                        ];
+                        // Check if the purpose already exists in the expenses array
+                        $existingExpense = collect($expenses)->firstWhere('purpose', $subName['name']);
+
+                        if ($existingExpense) {
+                            // If it exists, add the total to the existing expense
+                            $existingExpense['total'] += $transaction->total_debitAmount;
+                        } else {
+                            // If it doesn't exist, add a new entry
+                            $expenses[] = [
+                                'purpose' => $subName['name'],  // Map 'name' from subNames
+                                'total' => $transaction->total_debitAmount, // Total debitAmount
+                            ];
+                        }
                         break; // Stop inner loop once match is found
                     }
                 }
