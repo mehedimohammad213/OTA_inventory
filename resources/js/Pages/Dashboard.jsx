@@ -758,7 +758,7 @@ const clientNameCounts = services.reduce((acc, service) => {
       // Calculate client count and payment amount
       const clientCount = clientNameCounts[clientName] || 0;
       const individualPayment = service?.sale || 0;
-      const totalPaymentAmount = clientCount * individualPayment;
+      const totalPaymentAmount = individualPayment;
 
       if (clientCount === 0) {
         return null;
@@ -842,7 +842,7 @@ const clientNameCounts = services.reduce((acc, service) => {
       const paymentAmount = service?.sale || 0;
 
       // Calculate total payment amount for the client (clientCount * paymentAmount)
-      const totalPaymentAmount = clientCount * paymentAmount;
+      const totalPaymentAmount = paymentAmount;
 
       if (clientCount === 0) {
         return null;
@@ -924,7 +924,7 @@ const clientNameCounts = services.reduce((acc, service) => {
       const paymentAmount = service?.sale || 0;
 
       // Calculate the total payment amount for this client
-      const totalPaymentAmount = clientCount * paymentAmount;
+      const totalPaymentAmount = paymentAmount;
 
       if (clientCount === 0) {
         return null;
@@ -1151,7 +1151,7 @@ const clientNameCounts = services.reduce((acc, service) => {
 
       const clientCount = clientNameCountss[clientName] || 0;
       const individualPayment = service?.sale || 0;
-      const totalPaymentAmount = clientCount * individualPayment;
+      const totalPaymentAmount = individualPayment;
 
       if (clientCount === 0) {
         return null;
@@ -1220,7 +1220,7 @@ const clientNameCounts = services.reduce((acc, service) => {
 
       const paymentAmount = service?.sale || 0;
 
-      const totalPaymentAmount = clientCount * paymentAmount;
+      const totalPaymentAmount = paymentAmount;
 
       if (clientCount === 0) {
         return null;
@@ -1287,7 +1287,7 @@ const clientNameCounts = services.reduce((acc, service) => {
 
       const paymentAmount = service?.sale || 0;
 
-      const totalPaymentAmount = clientCount * paymentAmount;
+      const totalPaymentAmount = paymentAmount;
 
        if (clientCount === 0) {
         return null;
