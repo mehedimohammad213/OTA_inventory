@@ -472,15 +472,18 @@ const clientNameCounts = services.reduce((acc, service) => {
                                         >
              <span>
             Total Expense:{" "}
-            {new Intl.NumberFormat("en-GB").format(
-                Math.floor(
-                    expenses.reduce((sum, purpose) => {
-                        const total = Number(purpose.total);
-                        return isNaN(total) ? sum : sum + total;
-                    }, 0)
-                )
-            )}{" "}
-            BDT
+            BDT {new Intl.NumberFormat("en-GB", {
+    style: "decimal",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+}).format(
+    Math.floor(
+        expenses.reduce((sum, purpose) => {
+            const total = parseFloat(purpose.total);
+            return isNaN(total) ? sum : sum + total;
+        }, 0)
+    )
+)}{" "}
         </span>
         <span> <Link
                                                                     className="bg-green-500 text-white px-4 py-2 rounded"
