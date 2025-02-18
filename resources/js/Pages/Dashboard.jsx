@@ -672,7 +672,7 @@ const clientNameCounts = services.reduce((acc, service) => {
       // Calculate total payment amount for the client
       const clientCount = clientNameCounts1[clientName] || 0; // Total count of services for the client
       const individualPaymentAmount = service?.sale || 0; // Payment for a single service
-      const totalPaymentAmount = clientCount * individualPaymentAmount; // Total payment for the client
+      const totalPaymentAmount = individualPaymentAmount; // Total payment for the client
 
       if (clientCount === 0) {
         return null;
@@ -1083,7 +1083,7 @@ const clientNameCounts = services.reduce((acc, service) => {
 
       const clientCount = clientNameCounts11[clientName] || 0;
       const individualPaymentAmount = service?.sale || 0;
-      const totalPaymentAmount = clientCount * individualPaymentAmount;
+      const totalPaymentAmount = individualPaymentAmount;
 
       if (clientCount === 0) {
         return null;
