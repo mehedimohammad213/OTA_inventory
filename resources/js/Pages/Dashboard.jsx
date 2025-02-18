@@ -656,6 +656,12 @@ const clientNameCounts = services.reduce((acc, service) => {
   services
     .filter((service) => {
       const clientName = service?.client?.name || "Unknown";
+      const serviceType = service?.service || "";
+
+      // Only show if service is "Visa"
+      if (serviceType !== "Visa") {
+        return false;
+      }
 
       // Skip duplicate client names
       if (renderedClientNames1.has(clientName)) {
@@ -669,10 +675,13 @@ const clientNameCounts = services.reduce((acc, service) => {
     .map((service, index) => {
       const clientName = service?.client?.name || "Unknown";
 
+      // Calculate total services count for the client
+      const clientCount = clientNameCounts1[clientName] || 0;
+
       // Calculate total payment amount for the client
-      const clientCount = clientNameCounts1[clientName] || 0; // Total count of services for the client
-      const individualPaymentAmount = service?.sale || 0; // Payment for a single service
-      const totalPaymentAmount = individualPaymentAmount; // Total payment for the client
+      const totalPaymentAmount = services
+        .filter((s) => s?.client?.name === clientName && s?.service === "Visa") // Ensure service is "Visa"
+        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Convert sale to integer safely
 
       if (clientCount === 0) {
         return null;
@@ -683,18 +692,13 @@ const clientNameCounts = services.reduce((acc, service) => {
           <td className="py-2 px-4 border-b text-center">{clientName}</td>
           <td className="py-2 px-4 border-b text-center">{clientCount}</td>
           <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+            {totalPaymentAmount.toLocaleString("en-BD")}
           </td>
         </tr>
       );
     })
 ) : (
     ''
-//   <tr>
-//     <td colSpan="3" className="py-2 px-4 border-b text-center">
-//       No data found
-//     </td>
-//   </tr>
 )}
 
                                             </tbody>
@@ -734,42 +738,39 @@ const clientNameCounts = services.reduce((acc, service) => {
 )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Paid" && service?.sale > 0 && service?.service==="Visa").length === 0 ? (
-                                                    ''
-//   <tr>
-//     <td colSpan="3" className="py-2 px-4 border-b text-center">
-//       No data found
-//     </td>
-//   </tr>
+                                                {services.filter((service) => service?.payment_status === "Paid" && service?.sale > 0 && service?.service === "Visa").length === 0 ? (
+  ''
 ) : (
   services
-    .filter((service) => service?.payment_status === "Paid") // Filter only "Paid" services
-    .map((service, index) => {
+    .filter((service) => service?.payment_status === "Paid" && service?.service === "Visa") // Filter for "Paid" and "Visa" services
+    .reduce((acc, service) => {
       const clientName = service?.client?.name || "Unknown";
 
-      // Skip rendering duplicate rows
-      if (renderedClientNames.has(clientName)) {
-        return null;
+      // Skip duplicate client names
+      if (acc.some(item => item.clientName === clientName)) {
+        return acc;
       }
 
-      // Mark the clientName as rendered
-      renderedClientNames.add(clientName);
-
-      // Calculate client count and payment amount
+      // Accumulate total payment for the client
       const clientCount = clientNameCounts[clientName] || 0;
-      const individualPayment = service?.sale || 0;
-      const totalPaymentAmount = individualPayment;
+      const totalPaymentAmount = services
+        .filter((s) => s?.client?.name === clientName && s?.payment_status === "Paid" && s?.service === "Visa")
+        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Sum the payments
 
-      if (clientCount === 0) {
-        return null;
+      if (clientCount > 0) {
+        acc.push({ clientName, clientCount, totalPaymentAmount });
       }
+      return acc;
+    }, []) // Reduce to accumulate data for each client
+    .map((item, index) => {
+      const { clientName, clientCount, totalPaymentAmount } = item;
 
       return (
         <tr key={index}>
           <td className="py-2 px-4 border-b text-center">{clientName}</td>
           <td className="py-2 px-4 border-b text-center">{clientCount}</td>
           <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Show total payment as integer */}
           </td>
         </tr>
       );
@@ -814,46 +815,40 @@ const clientNameCounts = services.reduce((acc, service) => {
 )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Partial Paid" && service?.sale > 0 && service?.service==="Visa" ).length === 0 ? (
-                                                    ''
-//   <tr>
-//     <td colSpan="3" className="py-2 px-4 border-b text-center">
-//       No data found
-//     </td>
-//   </tr>
+                                                {services.filter((service) => service?.payment_status === "Partial Paid" && service?.sale > 0 && service?.service === "Visa").length === 0 ? (
+  '' // If no "Partial Paid" Visa services, render nothing
 ) : (
   services
-    .filter((service) => service?.payment_status === "Partial Paid")
-    .map((service, index) => {
+    .filter((service) => service?.payment_status === "Partial Paid" && service?.service === "Visa") // Filter for "Partial Paid" and "Visa" services
+    .reduce((acc, service) => {
       const clientName = service?.client?.name || "Unknown";
 
-      // Check if the clientName has already been rendered
-      if (renderedClientNames3.has(clientName)) {
-        return null; // Exclude duplicate client names
+      // Skip if client is already added to the accumulator
+      if (acc.some(item => item.clientName === clientName)) {
+        return acc;
       }
 
-      // Mark the clientName as rendered
-      renderedClientNames3.add(clientName);
+      // Sum all the payments for this client with "Partial Paid" and "Visa" service
+      const totalPaymentAmount = services
+        .filter((s) => s?.client?.name === clientName && s?.payment_status === "Partial Paid" && s?.service === "Visa")
+        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Safely sum the sale values
 
-      // Get the count of "Partial Paid" services for the client
-      const clientCount = clientCounts[clientName] || 0;
+      const clientCount = services.filter((s) => s?.client?.name === clientName && s?.payment_status === "Partial Paid" && s?.service === "Visa").length;
 
-      // Get the payment amount for a single service
-      const paymentAmount = service?.sale || 0;
-
-      // Calculate total payment amount for the client (clientCount * paymentAmount)
-      const totalPaymentAmount = paymentAmount;
-
-      if (clientCount === 0) {
-        return null;
+      if (clientCount > 0) {
+        acc.push({ clientName, clientCount, totalPaymentAmount });
       }
+      return acc;
+    }, []) // Use reduce to accumulate each client's data
+    .map((item, index) => {
+      const { clientName, clientCount, totalPaymentAmount } = item;
 
       return (
         <tr key={index}>
           <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td>
+          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display the count of "Partial Paid" services */}
           <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
           </td>
         </tr>
       );
@@ -896,48 +891,40 @@ const clientNameCounts = services.reduce((acc, service) => {
 )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Not Paid" && service?.sale > 0 && service?.service==="Visa").length === 0 ? (
-                                                    ''
-//   <tr>
-//     <td colSpan="3" className="py-2 px-4 border-b text-center">
-//       No data found
-//     </td>
-//   </tr>
+                                                {services.filter((service) => service?.payment_status === "Not Paid" && service?.sale > 0 && service?.service === "Visa").length === 0 ? (
+  '' // If no "Not Paid" Visa services, render nothing
 ) : (
   services
-    .filter((service) => service?.payment_status === "Not Paid")
-    .map((service, index) => {
+    .filter((service) => service?.payment_status === "Not Paid" && service?.service === "Visa") // Filter for "Not Paid" and "Visa" services
+    .reduce((acc, service) => {
       const clientName = service?.client?.name || "Unknown";
 
-      // Skip rendering if this client has already been rendered
-      if (renderedClientNames4.has(clientName)) {
-        return null;
+      // Skip if client is already added to the accumulator
+      if (acc.some(item => item.clientName === clientName)) {
+        return acc;
       }
 
-      // Mark this client as rendered
-      renderedClientNames4.add(clientName);
+      // Sum all the payments for this client with "Not Paid" and "Visa" service
+      const totalPaymentAmount = services
+        .filter((s) => s?.client?.name === clientName && s?.payment_status === "Not Paid" && s?.service === "Visa")
+        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Safely sum the sale values
 
-      // Get the count of "Not Paid" services for the client
-      const clientCount = clientCounts1[clientName] || 0;
+      const clientCount = services.filter((s) => s?.client?.name === clientName && s?.payment_status === "Not Paid" && s?.service === "Visa").length;
 
-      // Get the payment amount for a single "Not Paid" service
-      const paymentAmount = service?.sale || 0;
-
-      // Calculate the total payment amount for this client
-      const totalPaymentAmount = paymentAmount;
-
-      if (clientCount === 0) {
-        return null;
+      if (clientCount > 0) {
+        acc.push({ clientName, clientCount, totalPaymentAmount });
       }
+      return acc;
+    }, []) // Use reduce to accumulate each client's data
+    .map((item, index) => {
+      const { clientName, clientCount, totalPaymentAmount } = item;
 
       return (
         <tr key={index}>
           <td className="py-2 px-4 border-b text-center">{clientName}</td>
+          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display the count of "Not Paid" services */}
           <td className="py-2 px-4 border-b text-center">
-            {clientCount} {/* Display count of "Not Paid" services */}
-          </td>
-          <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format total payment */}
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
           </td>
         </tr>
       );
@@ -1066,41 +1053,44 @@ const clientNameCounts = services.reduce((acc, service) => {
 )}
                                             </thead>
                                             <tbody>
-                                            {services.length > 0 ? (
+                                            {services.filter((service) => service?.service === "Flight" && service?.sale > 0).length === 0 ? (
+  '' // If no "Flight" services, render nothing
+) : (
   services
-    .filter((service) => {
+    .filter((service) => service?.service === "Flight") // Filter for "Flight" services only
+    .reduce((acc, service) => {
       const clientName = service?.client?.name || "Unknown";
 
-      if (renderedClientNames6.has(clientName)) {
-        return false;
+      // Skip if client is already added to the accumulator
+      if (acc.some(item => item.clientName === clientName)) {
+        return acc;
       }
 
-      renderedClientNames6.add(clientName);
-      return true;
-    })
-    .map((service, index) => {
-      const clientName = service?.client?.name || "Unknown";
+      // Sum all the payments for this client with "Flight" service
+      const totalPaymentAmount = services
+        .filter((s) => s?.client?.name === clientName && s?.service === "Flight")
+        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Sum the sale values for this client
 
-      const clientCount = clientNameCounts11[clientName] || 0;
-      const individualPaymentAmount = service?.sale || 0;
-      const totalPaymentAmount = individualPaymentAmount;
+      const clientCount = services.filter((s) => s?.client?.name === clientName && s?.service === "Flight").length;
 
-      if (clientCount === 0) {
-        return null;
+      if (clientCount > 0) {
+        acc.push({ clientName, clientCount, totalPaymentAmount });
       }
+      return acc;
+    }, []) // Use reduce to accumulate each client's data
+    .map((item, index) => {
+      const { clientName, clientCount, totalPaymentAmount } = item;
 
       return (
         <tr key={index}>
           <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td>
+          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display count of "Flight" services */}
           <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
           </td>
         </tr>
       );
     })
-) : (
-    ''
 )}
 
                                             </tbody>
@@ -1135,34 +1125,39 @@ const clientNameCounts = services.reduce((acc, service) => {
 )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Paid" && service?.sale > 0 && service?.service==="Flight").length === 0 ? (
-                                                    ''
+                                                {services.filter((service) => service?.payment_status === "Paid" && service?.sale > 0 && service?.service === "Flight").length === 0 ? (
+  '' // If no "Flight" services with "Paid" status, render nothing
 ) : (
   services
-    .filter((service) => service?.payment_status === "Paid")
-    .map((service, index) => {
+    .filter((service) => service?.payment_status === "Paid" && service?.service === "Flight") // Filter for "Paid" and "Flight"
+    .reduce((acc, service) => {
       const clientName = service?.client?.name || "Unknown";
 
-      if (renderedClientName5.has(clientName)) {
-        return null;
+      // Skip if the client has already been added to the accumulator
+      const existingClient = acc.find(item => item.clientName === clientName);
+      if (existingClient) {
+        existingClient.totalPaymentAmount += service?.sale || 0; // Add the sale amount to the existing total
+        existingClient.clientCount += 1; // Increment the count for this client
+      } else {
+        // If client doesn't exist in the accumulator, create a new entry
+        acc.push({
+          clientName,
+          clientCount: 1, // Start with 1 service for this client
+          totalPaymentAmount: service?.sale || 0, // Set the initial sale amount
+        });
       }
 
-      renderedClientName5.add(clientName);
-
-      const clientCount = clientNameCountss[clientName] || 0;
-      const individualPayment = service?.sale || 0;
-      const totalPaymentAmount = individualPayment;
-
-      if (clientCount === 0) {
-        return null;
-      }
+      return acc;
+    }, []) // Use reduce to accumulate each client's data
+    .map((item, index) => {
+      const { clientName, clientCount, totalPaymentAmount } = item;
 
       return (
         <tr key={index}>
           <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td>
+          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display count of "Flight" services */}
           <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
           </td>
         </tr>
       );
@@ -1202,36 +1197,39 @@ const clientNameCounts = services.reduce((acc, service) => {
 )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Partial Paid" && service?.sale > 0 && service?.service==="Flight").length === 0 ? (
-                                                    ''
+                                                {services.filter((service) => service?.payment_status === "Partial Paid" && service?.sale > 0 && service?.service === "Flight").length === 0 ? (
+  '' // If no "Flight" services with "Partial Paid" status, render nothing
 ) : (
   services
-    .filter((service) => service?.payment_status === "Partial Paid")
-    .map((service, index) => {
+    .filter((service) => service?.payment_status === "Partial Paid" && service?.service === "Flight") // Filter for "Flight" services that are "Partial Paid"
+    .reduce((acc, service) => {
       const clientName = service?.client?.name || "Unknown";
 
-      if (renderedClientNames7.has(clientName)) {
-        return null;
+      // Skip if the client has already been added to the accumulator
+      const existingClient = acc.find(item => item.clientName === clientName);
+      if (existingClient) {
+        existingClient.totalPaymentAmount += service?.sale || 0; // Add the sale amount to the existing total
+        existingClient.clientCount += 1; // Increment the count for this client
+      } else {
+        // If client doesn't exist in the accumulator, create a new entry
+        acc.push({
+          clientName,
+          clientCount: 1, // Start with 1 service for this client
+          totalPaymentAmount: service?.sale || 0, // Set the initial sale amount
+        });
       }
 
-      renderedClientNames7.add(clientName);
-
-      const clientCount = clientCountss[clientName] || 0;
-
-      const paymentAmount = service?.sale || 0;
-
-      const totalPaymentAmount = paymentAmount;
-
-      if (clientCount === 0) {
-        return null;
-      }
+      return acc;
+    }, []) // Use reduce to accumulate each client's data
+    .map((item, index) => {
+      const { clientName, clientCount, totalPaymentAmount } = item;
 
       return (
         <tr key={index}>
           <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td>
+          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display count of "Flight" services */}
           <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
           </td>
         </tr>
       );
@@ -1269,38 +1267,40 @@ const clientNameCounts = services.reduce((acc, service) => {
 )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Not Paid" && service?.sale > 0 && service?.service==="Flight").length === 0 ? (
-                                                    ''
+                                                {services.filter((service) => service?.payment_status === "Not Paid" && service?.sale > 0 && service?.service === "Flight").length === 0 ? (
+  '' // If no "Flight" services with "Not Paid" status, render nothing
 ) : (
   services
-    .filter((service) => service?.payment_status === "Not Paid")
-    .map((service, index) => {
+    .filter((service) => service?.payment_status === "Not Paid" && service?.service === "Flight") // Filter for "Flight" services that are "Not Paid"
+    .reduce((acc, service) => {
       const clientName = service?.client?.name || "Unknown";
 
-      if (renderedClientNames8.has(clientName)) {
-        return null;
+      // Skip if the client has already been added to the accumulator
+      if (acc.some(item => item.clientName === clientName)) {
+        return acc;
       }
 
-      renderedClientNames8.add(clientName);
+      // Sum all the "sale" values for this client with "Flight" service
+      const totalPaymentAmount = services
+        .filter((s) => s?.client?.name === clientName && s?.service === "Flight" && s?.payment_status === "Not Paid")
+        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Sum the sale values for this client
 
-      const clientCount = clientCounts11[clientName] || 0;
+      const clientCount = services.filter((s) => s?.client?.name === clientName && s?.service === "Flight" && s?.payment_status === "Not Paid").length;
 
-      const paymentAmount = service?.sale || 0;
-
-      const totalPaymentAmount = paymentAmount;
-
-       if (clientCount === 0) {
-        return null;
+      if (clientCount > 0) {
+        acc.push({ clientName, clientCount, totalPaymentAmount });
       }
+      return acc;
+    }, []) // Use reduce to accumulate each client's data
+    .map((item, index) => {
+      const { clientName, clientCount, totalPaymentAmount } = item;
 
       return (
         <tr key={index}>
           <td className="py-2 px-4 border-b text-center">{clientName}</td>
+          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display count of "Flight" services */}
           <td className="py-2 px-4 border-b text-center">
-            {clientCount}
-          </td>
-          <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")}
+            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
           </td>
         </tr>
       );
