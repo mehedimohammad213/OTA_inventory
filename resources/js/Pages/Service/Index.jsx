@@ -340,6 +340,7 @@ const paymentCounts1 = filteredServices.reduce(
             <option value="" disabled>Select Service</option>
             <option value="All">All</option>
             <option value="Visa">Visa</option>
+            <option value="Flight">Flight</option>
         </select>
     </div>
 
