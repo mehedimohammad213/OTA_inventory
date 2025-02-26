@@ -347,7 +347,7 @@ const paymentCounts1 = filteredServices.reduce(
     {/* Visa Type Dropdown */}
     <div>
         <label htmlFor="visaType" className="block text-sm font-medium text-gray-700">
-            Visa Type
+            Visa/Flight Type
         </label>
         <select
             id="visaType"
@@ -366,7 +366,7 @@ const paymentCounts1 = filteredServices.reduce(
     {/* Visa Status Dropdown */}
     <div>
         <label htmlFor="visaStatus" className="block text-sm font-medium text-gray-700">
-            Visa Status
+            Visa/Flight Status
         </label>
         <select
             id="visaStatus"
