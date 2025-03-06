@@ -205,13 +205,18 @@ public function fetchAndSaveBookings()
                                 'service' => 'Flight',
                                 'addedBy' => $addedBy, // Use dynamic addedBy
                                 'remarks' => $booking['Note'] ?? null,
-                                'final_cost' => is_numeric($booking['Final Cost']) ? $booking['Final Cost'] : 0,
+                                'gross_profit' => is_numeric($booking['Client Discount']) ? $booking['Client Discount'] : 0,
                                 'cost' => is_numeric($booking['Cost']) ? $booking['Cost'] : 0,
-                                // 'profit' => is_numeric($booking['Net Profit']) ? $booking['Net Profit'] : 0,
+                                'baseFare' => is_numeric($booking['Base Fare']) ? $booking['Base Fare'] : 0,
+                                'grossFare' => is_numeric($booking['Gross Fare']) ? $booking['Gross Fare'] : 0,
+                                'com' => is_numeric($booking['Com']) ? $booking['Com'] : 0,
+                                'penalty' => is_numeric($booking['TAX/Penalty']) ? $booking['TAX/Penalty'] : 0,
+                                'final_cost' => is_numeric($booking['Net Profit']) ? $booking['Net Profit'] : 0,
                                 'profit' => is_numeric($booking['Gross Profit']) ? $booking['Gross Profit'] : 0,
                                 'sale' => is_numeric($booking['Sale Price']) ? $booking['Sale Price'] : 0,
                                 'passportNo' => $booking['Passport No'] ?? null,
                                 'mobileNo' => $booking['Mobile No'] ?? null,
+                                'billStatus' => $booking['Bill Status'] ?? null,
                             ]
                         );
 

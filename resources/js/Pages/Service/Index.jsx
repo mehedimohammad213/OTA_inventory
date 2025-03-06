@@ -340,7 +340,7 @@ const paymentCounts1 = filteredServices.reduce(
             <option value="" disabled>Select Service</option>
             <option value="All">All</option>
             <option value="Visa">Visa</option>
-            <option value="Flight">Flight</option>
+            <option value="Flight">Reservation</option>
         </select>
     </div>
 
@@ -475,6 +475,8 @@ const paymentCounts1 = filteredServices.reduce(
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Pax Name
                                                 </th>
+                                                {(filteredService === 'Visa' || filteredService === 'All') && (
+                                                    <>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Passport No
                                                 </th>
@@ -531,6 +533,57 @@ const paymentCounts1 = filteredServices.reduce(
                                                 <th className="py-2 px-4 border-b text-right">
                                                     Action
                                                 </th>
+                                                </>
+                                                 )}
+                                                {(filteredService === 'Flight') && (
+                                                    <>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Ticket No
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    PNR
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Travel Date
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Airlines
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Cabin
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Travel Section
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Base Fare
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Gross Fare
+                                                </th>
+                                                {/* <th className="py-2 px-4 border-b text-center">
+                                                    Airlines Fare
+                                                </th> */}
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Sell Price
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Taxes & Sub Charges
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Discount
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Commission
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Total Amount
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Invoice/Bill Status
+                                                </th>
+                                                </>
+                                                 )}
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -560,6 +613,8 @@ const paymentCounts1 = filteredServices.reduce(
                                                                 service.customerName || "N/A"
                                                             }
                                                         </td>
+                                                        {(filteredService === 'Visa' || filteredService === 'All') && (
+                                                    <>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
                                                                 service.passportNo || "N/A"
@@ -818,6 +873,72 @@ const paymentCounts1 = filteredServices.reduce(
                                                                 </Dropdown>
                                                             </div>
                                                         </td>
+                                                        </>
+                                                 )}
+                                                        {(filteredService === 'Flight') && (
+                                                    <>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                                service.ticket_no || "N/A"
+                                                            }
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                                service.pnr || "N/A"
+                                                            }
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                        {prettifyDate(service.travel_date || "N/A"
+                                                            )}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.airlines || "N/A"}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.cabin || "N/A"}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.sector || "N/A"}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+    {service.baseFare?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || "N/A"}
+</td>
+                                                        <td className="py-2 px-4 border-b text-center">
+    {service.grossFare?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || "N/A"}
+</td>
+                                                        {/* <td className="py-2 px-4 border-b text-center">
+    {service.com?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || "N/A"}
+</td> */}
+<td className="py-2 px-4 border-b text-center">
+                                                            {service.sale
+                                                                .toString()
+                                                                .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+    {service.penalty?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || "N/A"}
+</td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                            service.gross_profit
+                                                                .toString()
+                                                                .replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                                                                }
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+    {service.com?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || "N/A"}
+</td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.final_cost
+                                                                .toString()
+                                                                .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                                service.billStatus || "N/A"
+                                                            }
+                                                        </td>
+                                                        </>
+                                                 )}
                                                     </tr>
                                                 )
                                             )}

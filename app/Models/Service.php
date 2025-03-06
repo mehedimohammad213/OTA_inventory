@@ -32,6 +32,11 @@ class Service extends Model
         'sale',
         "passportNo",
         "mobileNo",
+        "baseFare",
+        "grossFare",
+        "com",
+        "penalty",
+        "billStatus"
     ];
 
     public function client() {
