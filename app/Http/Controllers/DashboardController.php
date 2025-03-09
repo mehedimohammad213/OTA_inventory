@@ -40,61 +40,61 @@ class DashboardController extends Controller
             $expenses = [];
             // demo amount end
         }
-        else if(Auth::user()->role=='ACCOUNTANT'){
-            $totalClientCount = Client::count();
-            $totalVendorCount = Vendor::count();
-            $total_pending_service = Service::where('status','PENDING')->count();
-            $total_approved_service = Service::where('status','APPROVED')->count();
-            $total_rejected_service = Service::where('status','REJECTED')->count();
+        // else if(Auth::user()->role=='ACCOUNTANT'){
+        //     $totalClientCount = Client::count();
+        //     $totalVendorCount = Vendor::count();
+        //     $total_pending_service = Service::where('status','PENDING')->count();
+        //     $total_approved_service = Service::where('status','APPROVED')->count();
+        //     $total_rejected_service = Service::where('status','REJECTED')->count();
 
-            $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category')
-            ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
-            // ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
-            ->groupBy('vendors.id', 'vendors.name', 'vendors.category')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
-            ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-            ->get();
+        //     $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category')
+        //     ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
+        //     // ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
+        //     ->groupBy('vendors.id', 'vendors.name', 'vendors.category')
+        //     ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
+        //     ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
+        //     ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+        //     ->get();
 
-            $total_payable_amount = $vendorsData->sum('balance');
+        //     $total_payable_amount = $vendorsData->sum('balance');
 
-            $clientsData = Client::select('clients.id', 'clients.name as name')
-            ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
-            // ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
-            ->groupBy('clients.id', 'clients.name')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
-            ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-            ->get();
+        //     $clientsData = Client::select('clients.id', 'clients.name as name')
+        //     ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
+        //     // ->whereIn('t.type', ['Visa Payment', 'Client Visa Service', 'Vendor Visa Service'])
+        //     ->groupBy('clients.id', 'clients.name')
+        //     ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
+        //     ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
+        //     ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+        //     ->get();
 
-            $total_receivable_amount = $clientsData->sum('balance');
+        //     $total_receivable_amount = $clientsData->sum('balance');
 
-            // $total_expense=0;
-            $accountId = 5;
-            $accountData = Account::select('accounts.id', 'accounts.name as name')
-                ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
-                ->where('accounts.id', $accountId)
-                ->groupBy('accounts.id', 'accounts.name')
-                ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-                ->first();
+        //     // $total_expense=0;
+        //     $accountId = 5;
+        //     $accountData = Account::select('accounts.id', 'accounts.name as name')
+        //         ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
+        //         ->where('accounts.id', $accountId)
+        //         ->groupBy('accounts.id', 'accounts.name')
+        //         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+        //         ->first();
 
-            if ($accountData) {
-                $total_expense = $accountData->balance;
-            } else {
-                $total_expense=0;
-            }
+        //     if ($accountData) {
+        //         $total_expense = $accountData->balance;
+        //     } else {
+        //         $total_expense=0;
+        //     }
 
-            // demo amount
-            $current_balance=0;
-            $visa_payable=0;
-            $visa_receivable=0;
-            $payable_vendor_wise=[];
-            $receivable_client_wise=[];
+        //     // demo amount
+        //     $current_balance=0;
+        //     $visa_payable=0;
+        //     $visa_receivable=0;
+        //     $payable_vendor_wise=[];
+        //     $receivable_client_wise=[];
 
-            $expenses = [];
-            // demo amount end
-        }
-        else if(Auth::user()->role=='ADMIN'){
+        //     $expenses = [];
+        //     // demo amount end
+        // }
+        else if(Auth::user()->role=='ADMIN' || Auth::user()->role=='ACCOUNTANT'){
             // demo amount
             $totalClientCount = 0;
             $totalVendorCount = 0;
