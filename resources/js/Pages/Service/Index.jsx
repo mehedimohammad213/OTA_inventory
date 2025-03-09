@@ -181,43 +181,115 @@ const downloadExcel = () => {
         const year = date.getFullYear().toString().slice(-2);
         return `${day}-${month}-${year}`;
     };
+
     const ws = XLSX.utils.json_to_sheet(filteredServices.map((service) => {
-        return {
+        const serviceType = service.service; // 'Visa' or 'Flight'
+        const commonFields = {
             ID: service.id || "N/A",
             "Issue Date": prettifyDate1(service.issueDate),
-            "Client / Company Name": service.client.name || "N/A",
-            // "Vendor Name": service.vendor.name || "N/A",
+            "Client / Company Name": service.client?.name || "N/A",
+            "Vendor / Company Name": service.vendor?.name || "N/A",
             "Pax Name": service.customerName || "N/A",
-            "Mobile No": service.mobileNo || "N/A",
-            "Service Type": service.service || "N/A",
-            "Passport No": service.passportNo || "N/A",
-            "Passport Type": service.passportType || "N/A",
-            "Visa Country": service.visaCountry || "N/A",
-            "Visa Type": service.visaType || "N/A",
-            Cost: service.cost || 0,
-            Sale: service.sale || 0,
-            Profit: service.profit || 0,
+            "Service Type": serviceType || "N/A",
             "Notes": service.remarks || "N/A",
-            "Reviewed By": service.reviewer ? service.reviewer.name : "N/A",
-            "Status": service.status || "N/A",
-            "PaxType": service.paxType || "N/A",
-            "PaxTypeName": service.paxTypeName || "N/A",
+            "Reviewed By": service.reviewer?.name || "N/A",
+            "Status": service.status || "N/A"
         };
+
+        if (filteredService === 'All') {
+            return {
+                ...commonFields,
+                // Visa Specific Fields
+                "Mobile No": serviceType === 'Visa' ? service.mobileNo || "N/A" : "N/A",
+                "Passport No": serviceType === 'Visa' ? service.passportNo || "N/A" : "N/A",
+                "Passport Type": serviceType === 'Visa' ? service.passportType || "N/A" : "N/A",
+                "Visa Country": serviceType === 'Visa' ? service.visaCountry || "N/A" : "N/A",
+                "Visa Type": serviceType === 'Visa' ? service.visaType || "N/A" : "N/A",
+                "Cost": serviceType === 'Visa' ? service.cost || 0 : 0,
+                "Sale": serviceType === 'Visa' ? service.sale || 0 : 0,
+                "Profit": serviceType === 'Visa' ? service.profit || 0 : 0,
+                "Client Payment Amount": serviceType === 'Visa' ? service.payment_amount || 0 : 0,
+                "Client Payment Status": serviceType === 'Visa' ? service.payment_status || "N/A" : "N/A",
+                "Vendor Payment Amount": serviceType === 'Visa' ? service.payment_amount_vendor || 0 : 0,
+                "Vendor Payment Status": serviceType === 'Visa' ? service.payment_status_vendor || "N/A" : "N/A",
+                "PaxType": serviceType === 'Visa' ? service.paxType || "N/A" : "N/A",
+                "PaxTypeName": serviceType === 'Visa' ? service.paxTypeName || "N/A" : "N/A",
+
+                // Flight Specific Fields
+                "Ticket No": serviceType === 'Flight' ? service.ticket_no || "N/A" : "N/A",
+                "PNR": serviceType === 'Flight' ? service.pnr || "N/A" : "N/A",
+                "Travel Date": serviceType === 'Flight' ? (service.travel_date ? prettifyDate1(service.travel_date) : "N/A") : "N/A",
+                "Airlines": serviceType === 'Flight' ? service.airlines || "N/A" : "N/A",
+                "Cabin": serviceType === 'Flight' ? service.cabin || "N/A" : "N/A",
+                "Travel Section": serviceType === 'Flight' ? service.sector || "N/A" : "N/A",
+                "Base Fare": serviceType === 'Flight' ? service.baseFare || 0 : 0,
+                "Gross Fare": serviceType === 'Flight' ? service.grossFare || 0 : 0,
+                "Sell Price": serviceType === 'Flight' ? service.sale || 0 : 0,
+                "Taxes & Sub Charges": serviceType === 'Flight' ? service.penalty || 0 : 0,
+                "Discount": serviceType === 'Flight' ? service.gross_profit || 0 : 0,
+                "Commission": serviceType === 'Flight' ? service.com || 0 : 0,
+                "Total Amount": serviceType === 'Flight' ? service.final_cost || 0 : 0,
+                "Invoice/Bill Status": serviceType === 'Flight' ? service.billStatus || "N/A" : "N/A"
+            };
+        }
+
+        if (filteredService === 'Visa') {
+            return {
+                ...commonFields,
+                "Mobile No": service.mobileNo || "N/A",
+                "Passport No": service.passportNo || "N/A",
+                "Passport Type": service.passportType || "N/A",
+                "Visa Country": service.visaCountry || "N/A",
+                "Visa Type": service.visaType || "N/A",
+                "Cost": service.cost || 0,
+                "Sale": service.sale || 0,
+                "Profit": service.profit || 0,
+                "Client Payment Amount": service.payment_amount || 0,
+                "Client Payment Status": service.payment_status || "N/A",
+                "Vendor Payment Amount": service.payment_amount_vendor || 0,
+                "Vendor Payment Status": service.payment_status_vendor || "N/A",
+                "PaxType": service.paxType || "N/A",
+                "PaxTypeName": service.paxTypeName || "N/A"
+            };
+        }
+
+        if (filteredService === 'Flight') {
+            return {
+                ...commonFields,
+                "Ticket No": service.ticket_no || "N/A",
+                "PNR": service.pnr || "N/A",
+                "Travel Date": service.travel_date ? prettifyDate1(service.travel_date) : "N/A",
+                "Airlines": service.airlines || "N/A",
+                "Cabin": service.cabin || "N/A",
+                "Travel Section": service.sector || "N/A",
+                "Base Fare": service.baseFare || 0,
+                "Gross Fare": service.grossFare || 0,
+                "Sell Price": service.sale || 0,
+                "Taxes & Sub Charges": service.penalty || 0,
+                "Discount": service.gross_profit || 0,
+                "Commission": service.com || 0,
+                "Total Amount": service.final_cost || 0,
+                "Invoice/Bill Status": service.billStatus || "N/A"
+            };
+        }
+
+        return commonFields;
     }));
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Services");
 
+    // File saving logic
     const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-    const data = new Blob([excelBuffer], { type: "application/octet-stream" });
-    const filename = "service_list.xlsx";
-    const url = window.URL.createObjectURL(data);
+    const blob = new Blob([excelBuffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", filename);
+    link.setAttribute("download", "service_report.xlsx");
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 };
 const paymentCounts = filteredServices.reduce(
     (acc, service) => {

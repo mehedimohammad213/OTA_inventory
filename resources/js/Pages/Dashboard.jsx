@@ -282,67 +282,8 @@ const clientNameCounts = services.reduce((acc, service) => {
                                 </div>
                             </div>
                         )}
-                        {auth.user.role === "ACCOUNTANT" && (
-                            <>
-                                <div className="flex p-6 pb-0">
-                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Total Client:</p>
-                                        <p className="text-3xl font-bold">
-                                            {totalClient.toLocaleString()}
-                                        </p>
-                                    </div>
-                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg">
-                                        <p>Total Vendor:</p>
-                                        <p className="text-3xl font-bold">
-                                            {totalVendor.toLocaleString()}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex p-6 pb-0">
-                                    <div className="w-1/2 p-4 bg-yellow-500 text-white rounded-lg mr-4">
-                                        <p>Total Pending Service:</p>
-                                        <p className="text-3xl font-bold">
-                                            {total_pending_service.toLocaleString()}
-                                        </p>
-                                    </div>
-                                    <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg">
-                                        <p>Total Approved Service:</p>
-                                        <p className="text-3xl font-bold">
-                                            {total_approved_service.toLocaleString()}
-                                        </p>
-                                    </div>
-                                    <div className="w-1/2 p-4 bg-red-500 text-white rounded-lg ml-4">
-                                        <p>Total Rejected Service:</p>
-                                        <p className="text-3xl font-bold">
-                                            {total_rejected_service.toLocaleString()}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex p-6 pb-0">
-                                    <div className="w-1/3 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Total Payable Amount:</p>
-                                        <p className="text-3xl font-bold">
-                                            {total_payable_amount.toLocaleString()}{" "}
-                                            BDT
-                                        </p>
-                                    </div>
-                                    <div className="w-1/3 p-4 bg-green-500 text-white rounded-lg">
-                                        <p>Total Receivable Amount:</p>
-                                        <p className="text-3xl font-bold">
-                                            {total_receivable_amount.toLocaleString()}{" "}
-                                            BDT
-                                        </p>
-                                    </div>
-                                    <div className="w-1/3 p-4 bg-red-500 text-white rounded-lg ml-4">
-                                        <p>Total Expense:</p>
-                                        <p className="text-3xl font-bold">
-                                            {total_expense.toLocaleString()} BDT
-                                        </p>
-                                    </div>
-                                </div>
-                            </>
-                        )}
-                        {auth.user.role === "ADMIN" && (
+
+                        {(auth.user.role === "ADMIN" || auth.user.role === "ACCOUNTANT") &&(
                             <>
                                 <div className="flex p-6 space-x-4">
                                     <div className="w-1/2">
@@ -1379,6 +1320,67 @@ const clientNameCounts = services.reduce((acc, service) => {
 </div>
                             </>
                         )}
+
+{/* {auth.user.role === "ACCOUNTANT" && (
+                            <>
+                                <div className="flex p-6 pb-0">
+                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                        <p>Total Client:</p>
+                                        <p className="text-3xl font-bold">
+                                            {totalClient.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg">
+                                        <p>Total Vendor:</p>
+                                        <p className="text-3xl font-bold">
+                                            {totalVendor.toLocaleString()}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex p-6 pb-0">
+                                    <div className="w-1/2 p-4 bg-yellow-500 text-white rounded-lg mr-4">
+                                        <p>Total Pending Service:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_pending_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-green-500 text-white rounded-lg">
+                                        <p>Total Approved Service:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_approved_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-red-500 text-white rounded-lg ml-4">
+                                        <p>Total Rejected Service:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_rejected_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex p-6 pb-0">
+                                    <div className="w-1/3 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                        <p>Total Payable Amount:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_payable_amount.toLocaleString()}{" "}
+                                            BDT
+                                        </p>
+                                    </div>
+                                    <div className="w-1/3 p-4 bg-green-500 text-white rounded-lg">
+                                        <p>Total Receivable Amount:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_receivable_amount.toLocaleString()}{" "}
+                                            BDT
+                                        </p>
+                                    </div>
+                                    <div className="w-1/3 p-4 bg-red-500 text-white rounded-lg ml-4">
+                                        <p>Total Expense:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_expense.toLocaleString()} BDT
+                                        </p>
+                                    </div>
+                                </div>
+                            </>
+                        )} */}
                     </div>
                 </div>
             </div>
