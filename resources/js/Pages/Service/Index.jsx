@@ -538,6 +538,16 @@ const paymentCounts1 = filteredServices.reduce(
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Issue Date
                                                 </th>
+                                                {filteredService === 'Flight' && (
+                                                    <>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Travel Date
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Travel Sector
+                                                        </th>
+                                                    </>
+                                                )}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Client / Company Name
                                                 </th>
@@ -616,16 +626,10 @@ const paymentCounts1 = filteredServices.reduce(
                                                     PNR
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Travel Date
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
                                                     Airlines
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Cabin
-                                                </th>
-                                                <th className="py-2 px-4 border-b text-center">
-                                                    Travel Section
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Base Fare
@@ -670,6 +674,16 @@ const paymentCounts1 = filteredServices.reduce(
                                                                 service.issueDate || "N/A"
                                                             )}
                                                         </td>
+                                                        {filteredService === 'Flight' && (
+                                                            <>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                {prettifyDate(service.travel_date || "N/A")}
+                                                                </td>
+                                                                <td className="py-2 px-4 border-b text-center">
+                                                                {service.sector || "N/A"}
+                                                                </td>
+                                                            </>
+                                                            )}
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
                                                                 service.client.name || "N/A"
@@ -960,18 +974,12 @@ const paymentCounts1 = filteredServices.reduce(
                                                             }
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
-                                                        {prettifyDate(service.travel_date || "N/A"
-                                                            )}
-                                                        </td>
-                                                        <td className="py-2 px-4 border-b text-center">
                                                             {service.airlines || "N/A"}
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {service.cabin || "N/A"}
                                                         </td>
-                                                        <td className="py-2 px-4 border-b text-center">
-                                                            {service.sector || "N/A"}
-                                                        </td>
+
                                                         <td className="py-2 px-4 border-b text-center">
     {service.baseFare?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || "N/A"}
 </td>
