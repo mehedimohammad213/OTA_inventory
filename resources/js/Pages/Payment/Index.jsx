@@ -69,8 +69,11 @@ export default function Add({ auth, transactions }) {
         const transactionDetails = transaction.transactionDetails || "";
         const transactionDate = new Date(transaction.issueDate);
         const transactionId = transaction.id?.toString() || "";
+
         const start = new Date(startDate);
+        start.setHours(0, 0, 0, 0);
         const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
 
         let subTypeMatches = true;
         if (selectedSubName) {
@@ -101,13 +104,14 @@ export default function Add({ auth, transactions }) {
                 vendorName.toLowerCase().includes(searchKeyword.toLowerCase()) ||
                 accountName.toLowerCase().includes(searchKeyword.toLowerCase()) ||
                 transactionDetails.toLowerCase().includes(searchKeyword.toLowerCase()) ||
-                transactionId.includes(searchKeyword)) && // Add id check here
+                transactionId.includes(searchKeyword)) &&
             (!startDate || transactionDate >= start) &&
             (!endDate || transactionDate <= end) &&
             (vendorStatus === "ALL" || accountName === vendorStatus) &&
             subTypeMatches
         );
     });
+
 
     return (
         <AuthenticatedLayout
