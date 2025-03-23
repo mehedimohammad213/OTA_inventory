@@ -313,12 +313,6 @@ export default function Index({ auth, services }) {
             placeholder="Search with ID, Client / Company Name, Vendor / Company Name, Pax Name, Passport No, Mobile No "
             onChange={handleSearchChange}
         />
-         <button
-                                className="bg-green-500 text-xs font-bold text-white uppercase px-4 h-9 rounded-md flex items-center justify-center"
-                                onClick={applyFilters}
-                            >
-                                Apply
-                            </button>
         <Link
             href={route("service.create")}
             className="bg-blue-500 text-xs font-bold text-white uppercase px-4 h-9 rounded-md flex items-center justify-center"
@@ -372,8 +366,8 @@ export default function Index({ auth, services }) {
         </button>
 </div>
 
-    <div className="grid grid-cols-5 gap-4">
-    <div>
+<div className="grid grid-cols-6 gap-4 items-end">
+    <div className="col-span-1">
         <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700">
             Service Type
         </label>
@@ -391,7 +385,7 @@ export default function Index({ auth, services }) {
         </select>
     </div>
 
-    <div>
+    <div className="col-span-1">
         <label htmlFor="visaType" className="block text-sm font-medium text-gray-700">
             Visa/Flight Type
         </label>
@@ -409,7 +403,7 @@ export default function Index({ auth, services }) {
         </select>
     </div>
 
-    <div>
+    <div className="col-span-1">
         <label htmlFor="visaStatus" className="block text-sm font-medium text-gray-700">
             Visa/Flight Status
         </label>
@@ -428,7 +422,7 @@ export default function Index({ auth, services }) {
         </select>
     </div>
 
-    <div>
+    <div className="col-span-1">
         <label htmlFor="clientStatus" className="block text-sm font-medium text-gray-700">
             Client Status
         </label>
@@ -447,7 +441,7 @@ export default function Index({ auth, services }) {
         </select>
     </div>
 
-    <div>
+    <div className="col-span-1">
         <label htmlFor="vendorStatus" className="block text-sm font-medium text-gray-700">
             Vendor Status
         </label>
@@ -464,6 +458,16 @@ export default function Index({ auth, services }) {
             <option value="Partial Paid">Partial Paid</option>
             <option value="Not Paid">Not Paid</option>
         </select>
+    </div>
+
+    {/* Button aligned at the bottom of the row */}
+    <div className="col-span-1 flex items-end">
+        <button
+            className="bg-green-500 text-xs font-bold text-white uppercase w-full h-9 rounded-md"
+            onClick={applyFilters}
+        >
+            Apply
+        </button>
     </div>
 </div>
 
