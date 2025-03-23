@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
 import { Head, Link, useForm } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
@@ -8,6 +8,7 @@ import Dropdown from "@/Components/Dropdown";
 import Modal from "@/Components/Modal.jsx";
 import PrimaryButton from "@/Components/PrimaryButton";
 import * as XLSX from "xlsx";
+import { router } from '@inertiajs/react';
 
 export default function Index({ auth, services }) {
     const {
@@ -27,12 +28,9 @@ export default function Index({ auth, services }) {
     const [filteredType, setFilteredType] = useState("All");
     const [filteredType1, setFilteredType1] = useState("All");
     const [filteredType2, setFilteredType2] = useState("All");
-    const [confirmingServiceDeletion, setConfirmingServiceDeletion] =
-        useState(false);
-    const [confirmingServiceApproval, setConfirmingServiceApproval] =
-        useState(false);
-    const [confirmingServiceRejection, setConfirmingServiceRejection] =
-        useState(false);
+    const [confirmingServiceDeletion, setConfirmingServiceDeletion] = useState(false);
+    const [confirmingServiceApproval, setConfirmingServiceApproval] = useState(false);
+    const [confirmingServiceRejection, setConfirmingServiceRejection] = useState(false);
 
     const handleSearchChange = (e) => {
         setSearchKeyword(e.target.value);
@@ -56,50 +54,21 @@ export default function Index({ auth, services }) {
         setFilteredType2(e.target.value);
     };
 
+    const applyFilters = () => {
+        const filters = {
+            searchKeyword,
+            filteredService,
+            filteredType,
+            filteredStatus,
+            filteredType1,
+            filteredType2,
+        };
 
-    const filteredServices = services.filter((service) => {
-        console.log('Payment Amount:', service.payment_amount);
-        console.log('Payment Status:', service.payment_status);
-
-        const searchLower = searchKeyword.toLowerCase(); // Convert searchKeyword to lowercase once for efficiency
-
-        const idMatch = service.id.toString().includes(searchKeyword); // Check if the service ID matches the search keyword
-        const clientNameMatch = service.client.name && service.client.name.toLowerCase().includes(searchLower);
-        const vendorNameMatch = service.vendor?.name && service.vendor.name.toLowerCase().includes(searchLower); // Check vendor name
-        const paxTypeNameMatch = service.customerName && service.customerName.toLowerCase().includes(searchLower);
-        const mobileNoMatch = service.mobileNo && service.mobileNo.toLowerCase().includes(searchLower);
-        const passportNoMatch = service.passportNo && service.passportNo.toLowerCase().includes(searchLower);
-
-        const userRoleMatch = auth.user.role === "USER"
-            ? service.client.name && service.client.name.toLowerCase().includes(searchLower)
-            : service.added_by.name && service.added_by.name.toLowerCase().includes(searchLower);
-
-        const statusMatch = filteredStatus === "All" || service.status.toLowerCase().includes(filteredStatus.toLowerCase());
-        const serviceMatch = filteredService === "All" || service.service.toLowerCase().includes(filteredService.toLowerCase());
-        const typeMatch = filteredType === "All" || (service.paxType && service.paxType.toLowerCase() === filteredType.toLowerCase());
-        const typeMatch1 = filteredType1 === "All" || (service.payment_status && service.payment_status.toLowerCase() === filteredType1.toLowerCase());
-        const typeMatch2 = filteredType2 === "All" || (service.payment_status_vendor && service.payment_status_vendor.toLowerCase() === filteredType2.toLowerCase());
-
-        return (
-            (idMatch || clientNameMatch || vendorNameMatch || paxTypeNameMatch || mobileNoMatch || passportNoMatch || userRoleMatch) &&
-            statusMatch &&
-            serviceMatch &&
-            typeMatch &&
-            typeMatch1 &&
-            typeMatch2
-        );
-    });
-
-
-    // console.log("Filtered Services:", filteredServices);
-
-    // console.log("Filtered Type:", filteredType);
-
-    // services.forEach((service, index) => {
-    //     console.log(`Service ${index} paxType:`, service.paxType);
-    // });
-
-
+        router.get(route('service.index'), filters, {
+            preserveState: true,
+            replace: true,
+        });
+    };
 
     const confirmServiceDeletion = (event, id) => {
         event.preventDefault();
@@ -170,152 +139,153 @@ export default function Index({ auth, services }) {
             month: "2-digit",
             year: "2-digit",
         });
-};
-
-const downloadExcel = () => {
-    const prettifyDate1 = (dateString) => {
-        const date = new Date(dateString);
-        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const day = date.getDate().toString().padStart(2, "0");
-        const month = months[date.getMonth()];
-        const year = date.getFullYear().toString().slice(-2);
-        return `${day}-${month}-${year}`;
     };
 
-    const ws = XLSX.utils.json_to_sheet(filteredServices.map((service) => {
-        const serviceType = service.service; // 'Visa' or 'Flight'
-        const commonFields = {
-            ID: service.id || "N/A",
-            "Issue Date": prettifyDate1(service.issueDate),
-            "Client / Company Name": service.client?.name || "N/A",
-            "Vendor / Company Name": service.vendor?.name || "N/A",
-            "Pax Name": service.customerName || "N/A",
-            "Service Type": serviceType || "N/A",
-            "Notes": service.remarks || "N/A",
-            "Reviewed By": service.reviewer?.name || "N/A",
-            "Status": service.status || "N/A"
+    const downloadExcel = () => {
+        const prettifyDate1 = (dateString) => {
+            const date = new Date(dateString);
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const day = date.getDate().toString().padStart(2, "0");
+            const month = months[date.getMonth()];
+            const year = date.getFullYear().toString().slice(-2);
+            return `${day}-${month}-${year}`;
         };
 
-        if (filteredService === 'All') {
-            return {
-                ...commonFields,
-                // Visa Specific Fields
-                "Mobile No": serviceType === 'Visa' ? service.mobileNo || "N/A" : "N/A",
-                "Passport No": serviceType === 'Visa' ? service.passportNo || "N/A" : "N/A",
-                "Passport Type": serviceType === 'Visa' ? service.passportType || "N/A" : "N/A",
-                "Visa Country": serviceType === 'Visa' ? service.visaCountry || "N/A" : "N/A",
-                "Visa Type": serviceType === 'Visa' ? service.visaType || "N/A" : "N/A",
-                "Cost": serviceType === 'Visa' || serviceType === 'Flight' ? service.cost || 0 : 0,
-                "Sale": serviceType === 'Visa' ? service.sale || 0 : 0,
-                "Profit": serviceType === 'Visa' ? service.profit || 0 : 0,
-                "Client Payment Amount": serviceType === 'Visa' ? service.payment_amount || 0 : 0,
-                "Client Payment Status": serviceType === 'Visa' ? service.payment_status || "N/A" : "N/A",
-                "Vendor Payment Amount": serviceType === 'Visa' ? service.payment_amount_vendor || 0 : 0,
-                "Vendor Payment Status": serviceType === 'Visa' ? service.payment_status_vendor || "N/A" : "N/A",
-                "PaxType": serviceType === 'Visa' ? service.paxType || "N/A" : "N/A",
-                "PaxTypeName": serviceType === 'Visa' ? service.paxTypeName || "N/A" : "N/A",
-
-                // Flight Specific Fields
-                "Ticket No": serviceType === 'Flight' ? service.ticket_no || "N/A" : "N/A",
-                "PNR": serviceType === 'Flight' ? service.pnr || "N/A" : "N/A",
-                "Travel Date": serviceType === 'Flight' ? (service.travel_date ? prettifyDate1(service.travel_date) : "N/A") : "N/A",
-                "Airlines": serviceType === 'Flight' ? service.airlines || "N/A" : "N/A",
-                "Cabin": serviceType === 'Flight' ? service.cabin || "N/A" : "N/A",
-                "Travel Section": serviceType === 'Flight' ? service.sector || "N/A" : "N/A",
-                "Base Fare": serviceType === 'Flight' ? service.baseFare || 0 : 0,
-                "Gross Fare": serviceType === 'Flight' ? service.grossFare || 0 : 0,
-                "Sell Price": serviceType === 'Flight' ? service.sale || 0 : 0,
-                "Taxes & Sub Charges": serviceType === 'Flight' ? service.penalty || 0 : 0,
-                "Discount": serviceType === 'Flight' ? service.gross_profit || 0 : 0,
-                "Commission": serviceType === 'Flight' ? service.com || 0 : 0,
-                "Total Amount": serviceType === 'Flight' ? service.final_cost || 0 : 0,
-                "Invoice/Bill Status": serviceType === 'Flight' ? service.billStatus || "N/A" : "N/A"
+        const ws = XLSX.utils.json_to_sheet(services.data.map((service) => {
+            const serviceType = service.service;
+            const commonFields = {
+                ID: service.id || "N/A",
+                "Issue Date": prettifyDate1(service.issueDate),
+                "Client / Company Name": service.client?.name || "N/A",
+                "Vendor / Company Name": service.vendor?.name || "N/A",
+                "Pax Name": service.customerName || "N/A",
+                "Service Type": serviceType || "N/A",
+                "Notes": service.remarks || "N/A",
+                "Reviewed By": service.reviewer?.name || "N/A",
+                "Status": service.status || "N/A"
             };
-        }
 
-        if (filteredService === 'Visa') {
-            return {
-                ...commonFields,
-                "Mobile No": service.mobileNo || "N/A",
-                "Passport No": service.passportNo || "N/A",
-                "Passport Type": service.passportType || "N/A",
-                "Visa Country": service.visaCountry || "N/A",
-                "Visa Type": service.visaType || "N/A",
-                "Cost": service.cost || 0,
-                "Sale": service.sale || 0,
-                "Profit": service.profit || 0,
-                "Client Payment Amount": service.payment_amount || 0,
-                "Client Payment Status": service.payment_status || "N/A",
-                "Vendor Payment Amount": service.payment_amount_vendor || 0,
-                "Vendor Payment Status": service.payment_status_vendor || "N/A",
-                "PaxType": service.paxType || "N/A",
-                "PaxTypeName": service.paxTypeName || "N/A"
-            };
-        }
+            if (filteredService === 'All') {
+                return {
+                    ...commonFields,
+                    "Mobile No": serviceType === 'Visa' ? service.mobileNo || "N/A" : "N/A",
+                    "Passport No": serviceType === 'Visa' ? service.passportNo || "N/A" : "N/A",
+                    "Passport Type": serviceType === 'Visa' ? service.passportType || "N/A" : "N/A",
+                    "Visa Country": serviceType === 'Visa' ? service.visaCountry || "N/A" : "N/A",
+                    "Visa Type": serviceType === 'Visa' ? service.visaType || "N/A" : "N/A",
+                    "Cost": serviceType === 'Visa' || serviceType === 'Flight' ? service.cost || 0 : 0,
+                    "Sale": serviceType === 'Visa' ? service.sale || 0 : 0,
+                    "Profit": serviceType === 'Visa' ? service.profit || 0 : 0,
+                    "Client Payment Amount": serviceType === 'Visa' ? service.payment_amount || 0 : 0,
+                    "Client Payment Status": serviceType === 'Visa' ? service.payment_status || "N/A" : "N/A",
+                    "Vendor Payment Amount": serviceType === 'Visa' ? service.payment_amount_vendor || 0 : 0,
+                    "Vendor Payment Status": serviceType === 'Visa' ? service.payment_status_vendor || "N/A" : "N/A",
+                    "PaxType": serviceType === 'Visa' ? service.paxType || "N/A" : "N/A",
+                    "PaxTypeName": serviceType === 'Visa' ? service.paxTypeName || "N/A" : "N/A",
+                    "Ticket No": serviceType === 'Flight' ? service.ticket_no || "N/A" : "N/A",
+                    "PNR": serviceType === 'Flight' ? service.pnr || "N/A" : "N/A",
+                    "Travel Date": serviceType === 'Flight' ? (service.travel_date ? prettifyDate1(service.travel_date) : "N/A") : "N/A",
+                    "Airlines": serviceType === 'Flight' ? service.airlines || "N/A" : "N/A",
+                    "Cabin": serviceType === 'Flight' ? service.cabin || "N/A" : "N/A",
+                    "Travel Section": serviceType === 'Flight' ? service.sector || "N/A" : "N/A",
+                    "Base Fare": serviceType === 'Flight' ? service.baseFare || 0 : 0,
+                    "Gross Fare": serviceType === 'Flight' ? service.grossFare || 0 : 0,
+                    "Sell Price": serviceType === 'Flight' ? service.sale || 0 : 0,
+                    "Taxes & Sub Charges": serviceType === 'Flight' ? service.penalty || 0 : 0,
+                    "Discount": serviceType === 'Flight' ? service.gross_profit || 0 : 0,
+                    "Commission": serviceType === 'Flight' ? service.com || 0 : 0,
+                    "Total Amount": serviceType === 'Flight' ? service.final_cost || 0 : 0,
+                    "Invoice/Bill Status": serviceType === 'Flight' ? service.billStatus || "N/A" : "N/A"
+                };
+            }
 
-        if (filteredService === 'Flight') {
-            return {
-                ...commonFields,
-                "Ticket No": service.ticket_no || "N/A",
-                "PNR": service.pnr || "N/A",
-                "Travel Date": service.travel_date ? prettifyDate1(service.travel_date) : "N/A",
-                "Airlines": service.airlines || "N/A",
-                "Cabin": service.cabin || "N/A",
-                "Travel Section": service.sector || "N/A",
-                "Base Fare": service.baseFare || 0,
-                "Gross Fare": service.grossFare || 0,
-                "Sell Price": service.sale || 0,
-                "Cost Price": service.cost || 0,
-                "Taxes & Sub Charges": service.penalty || 0,
-                "Discount": service.gross_profit || 0,
-                "Commission": service.com || 0,
-                "Total Amount": service.final_cost || 0,
-                "Invoice/Bill Status": service.billStatus || "N/A"
-            };
-        }
+            if (filteredService === 'Visa') {
+                return {
+                    ...commonFields,
+                    "Mobile No": service.mobileNo || "N/A",
+                    "Passport No": service.passportNo || "N/A",
+                    "Passport Type": service.passportType || "N/A",
+                    "Visa Country": service.visaCountry || "N/A",
+                    "Visa Type": service.visaType || "N/A",
+                    "Cost": service.cost || 0,
+                    "Sale": service.sale || 0,
+                    "Profit": service.profit || 0,
+                    "Client Payment Amount": service.payment_amount || 0,
+                    "Client Payment Status": service.payment_status || "N/A",
+                    "Vendor Payment Amount": service.payment_amount_vendor || 0,
+                    "Vendor Payment Status": service.payment_status_vendor || "N/A",
+                    "PaxType": service.paxType || "N/A",
+                    "PaxTypeName": service.paxTypeName || "N/A"
+                };
+            }
 
-        return commonFields;
-    }));
+            if (filteredService === 'Flight') {
+                return {
+                    ...commonFields,
+                    "Ticket No": service.ticket_no || "N/A",
+                    "PNR": service.pnr || "N/A",
+                    "Travel Date": service.travel_date ? prettifyDate1(service.travel_date) : "N/A",
+                    "Airlines": service.airlines || "N/A",
+                    "Cabin": service.cabin || "N/A",
+                    "Travel Section": service.sector || "N/A",
+                    "Base Fare": service.baseFare || 0,
+                    "Gross Fare": service.grossFare || 0,
+                    "Sell Price": service.sale || 0,
+                    "Cost Price": service.cost || 0,
+                    "Taxes & Sub Charges": service.penalty || 0,
+                    "Discount": service.gross_profit || 0,
+                    "Commission": service.com || 0,
+                    "Total Amount": service.final_cost || 0,
+                    "Invoice/Bill Status": service.billStatus || "N/A"
+                };
+            }
 
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Services");
+            return commonFields;
+        }));
 
-    // File saving logic
-    const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-    const blob = new Blob([excelBuffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", "service_report.xlsx");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-};
-const paymentCounts = filteredServices.reduce(
-    (acc, service) => {
-      if (service.payment_status === 'Paid') acc.paid++;
-      if (service.payment_status === 'Not Paid') acc.notPaid++;
-      if (service.payment_status === 'Partial Paid') acc.partialPaid++;
-      return acc;
-    },
-    { paid: 0, notPaid: 0, partialPaid: 0 }
-  );
-const paymentCounts1 = filteredServices.reduce(
-    (acc, service) => {
-      if (service.payment_status_vendor === 'Paid') acc.paid++;
-      if (service.payment_status_vendor === 'Not Paid') acc.notPaid++;
-      if (service.payment_status_vendor === 'Partial Paid') acc.partialPaid++;
-      return acc;
-    },
-    { paid: 0, notPaid: 0, partialPaid: 0 }
-  );
-  const totalPaymentAmount = filteredServices.reduce((total, service) => {
-    return total + Math.floor(service.payment_amount || 0);
-  }, 0);
-  const totalPaymentAmount1 = filteredServices.reduce((total, service) => {
-    return total + Math.floor(service.payment_amount_vendor || 0);
-  }, 0);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Services");
+
+        const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+        const blob = new Blob([excelBuffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", "service_report.xlsx");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    };
+
+    const paymentCounts = services.data.reduce(
+        (acc, service) => {
+            if (service.payment_status === 'Paid') acc.paid++;
+            else if (service.payment_status === 'Not Paid') acc.notPaid++;
+            else if (service.payment_status === 'Partial Paid') acc.partialPaid++;
+            return acc;
+        },
+        { paid: 0, notPaid: 0, partialPaid: 0 }
+    );
+
+    // const paymentCounts1 = services.data.reduce(
+    //     (acc, service) => {
+    //         if (service.payment_status_vendor === 'Paid') acc.paid++;
+    //         if (service.payment_status_vendor === 'Not Paid') acc.notPaid++;
+    //         if (service.payment_status_vendor === 'Partial Paid') acc.partialPaid++;
+    //         return acc;
+    //     },
+    //     { paid: 0, notPaid: 0, partialPaid: 0 }
+    // );
+
+    // const totalPaymentAmount = services.data.reduce((total, service) => {
+    //     return total + Math.floor(service.payment_amount || 0);
+    // }, 0);
+
+    // const totalPaymentAmount1 = services.data.reduce((total, service) => {
+    //     return total + Math.floor(service.payment_amount_vendor || 0);
+    // }, 0);
+
 
     return (
         <AuthenticatedLayout
@@ -332,7 +302,7 @@ const paymentCounts1 = filteredServices.reduce(
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
 
                 <div className="flex flex-col space-y-4">
-   {/* First Row */}
+
    <div className="flex space-x-3 items-center mb-1">
         <input
             id="searchKeyword"
@@ -343,6 +313,12 @@ const paymentCounts1 = filteredServices.reduce(
             placeholder="Search with ID, Client / Company Name, Vendor / Company Name, Pax Name, Passport No, Mobile No "
             onChange={handleSearchChange}
         />
+         <button
+                                className="bg-green-500 text-xs font-bold text-white uppercase px-4 h-9 rounded-md flex items-center justify-center"
+                                onClick={applyFilters}
+                            >
+                                Apply
+                            </button>
         <Link
             href={route("service.create")}
             className="bg-blue-500 text-xs font-bold text-white uppercase px-4 h-9 rounded-md flex items-center justify-center"
@@ -396,9 +372,7 @@ const paymentCounts1 = filteredServices.reduce(
         </button>
 </div>
 
-    {/* Second Row */}
     <div className="grid grid-cols-5 gap-4">
-    {/* Service Type Dropdown */}
     <div>
         <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700">
             Service Type
@@ -417,7 +391,6 @@ const paymentCounts1 = filteredServices.reduce(
         </select>
     </div>
 
-    {/* Visa Type Dropdown */}
     <div>
         <label htmlFor="visaType" className="block text-sm font-medium text-gray-700">
             Visa/Flight Type
@@ -436,7 +409,6 @@ const paymentCounts1 = filteredServices.reduce(
         </select>
     </div>
 
-    {/* Visa Status Dropdown */}
     <div>
         <label htmlFor="visaStatus" className="block text-sm font-medium text-gray-700">
             Visa/Flight Status
@@ -456,7 +428,6 @@ const paymentCounts1 = filteredServices.reduce(
         </select>
     </div>
 
-    {/* Client Status Dropdown */}
     <div>
         <label htmlFor="clientStatus" className="block text-sm font-medium text-gray-700">
             Client Status
@@ -476,7 +447,6 @@ const paymentCounts1 = filteredServices.reduce(
         </select>
     </div>
 
-    {/* Vendor Status Dropdown */}
     <div>
         <label htmlFor="vendorStatus" className="block text-sm font-medium text-gray-700">
             Vendor Status
@@ -501,7 +471,7 @@ const paymentCounts1 = filteredServices.reduce(
 
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-5">
                     <div className="flex flex-row">
-                    {filteredServices.length > 0 ? (
+                    {services.data.length > 0 ? (
                     <>
                         <div className="p-6 text-gray-900 w-1/2">
                         <p className="font-bold">Client Status Count</p>
@@ -528,7 +498,7 @@ const paymentCounts1 = filteredServices.reduce(
 
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-5">
                         <div className="p-6 text-gray-900">
-                            {filteredServices.length > 0 ? (
+                            {services.data.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
                                     <table className="w-full bg-white border border-gray-300 table-auto">
                                         <thead className="bg-white sticky top-[-1px] z-[1]"  >
@@ -664,7 +634,7 @@ const paymentCounts1 = filteredServices.reduce(
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {filteredServices.map(
+                                            {services.data.map(
                                                 (service, index) => (
                                                     <tr>
                                                         <td className="py-2 px-4 border-b text-center">
@@ -1029,6 +999,96 @@ const paymentCounts1 = filteredServices.reduce(
                             ) : (
                                 <h3 className="text-center">No data</h3>
                             )}
+    <div className="flex justify-between items-center mt-4">
+    <button
+        className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+            !services.prev_page_url ? "opacity-50 cursor-not-allowed" : ""
+        }`}
+        onClick={() => {
+            if (services.prev_page_url) {
+                const url = new URL(services.prev_page_url);
+                const params = new URLSearchParams(url.search);
+                router.get(route("service.index"), Object.fromEntries(params), {
+                    preserveState: true,
+                    replace: true,
+                });
+            }
+        }}
+        disabled={!services.prev_page_url}
+    >
+        Previous
+    </button>
+    <div className="flex space-x-2">
+        {Array.from({ length: services.last_page }, (_, i) => i + 1).map((page) => {
+            if (
+                page === 1 ||
+                page === 2 ||
+                page === 3 ||
+                page === 4 ||
+                page === 5 ||
+                page === 6 ||
+                page === 7 ||
+                page === 8 ||
+                page === 9 ||
+                page === services.last_page ||
+                page === services.current_page
+            ) {
+                return (
+                    <button
+                        key={page}
+                        className={`px-3 py-1 rounded ${
+                            page === services.current_page ? "bg-blue-500 text-white" : "bg-gray-200 hover:bg-gray-300"
+                        }`}
+                        onClick={() => {
+                            const url = new URL(services.path);
+                            url.searchParams.set("page", page);
+                            url.searchParams.set("searchKeyword", searchKeyword);
+                            url.searchParams.set("filteredService", filteredService);
+                            url.searchParams.set("filteredType", filteredType);
+                            url.searchParams.set("filteredStatus", filteredStatus);
+                            url.searchParams.set("filteredType1", filteredType1);
+                            url.searchParams.set("filteredType2", filteredType2);
+
+                            router.get(route("service.index"), Object.fromEntries(url.searchParams), {
+                                preserveState: true,
+                                replace: true,
+                            });
+                        }}
+                    >
+                        {page}
+                    </button>
+                );
+            }
+            if (page === 10) {
+                return (
+                    <span key="ellipsis" className="px-3 py-1 text-gray-500">
+                        ...
+                    </span>
+                );
+            }
+
+            return null;
+        })}
+    </div>
+    <button
+        className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+            !services.next_page_url ? "opacity-50 cursor-not-allowed" : ""
+        }`}
+        onClick={() => {
+            if (services.next_page_url) {
+                const url = new URL(services.next_page_url);
+                const params = new URLSearchParams(url.search);
+                router.get(route("service.index"), Object.fromEntries(params), {
+                    preserveState: true,
+                    replace: true,
+                });
+            }
+        }}
+        disabled={!services.next_page_url}
+    >
+        Next
+    </button>
+</div>
                         </div>
                     </div>
                 </div>
