@@ -61,7 +61,7 @@ class PaymentController extends Controller
         }
 
         // Paginate the results
-        $transactions = $query->with(['client', 'vendor', 'account'])->paginate(10);
+        $transactions = $query->with(['client', 'vendor', 'account'])->paginate(50);
 
         // Return the data to the Inertia frontend
         return Inertia::render('Payment/Index', [
