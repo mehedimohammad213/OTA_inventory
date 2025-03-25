@@ -27,6 +27,7 @@ Route::get('/download-pdf', [PDFController::class, 'downloadPDF'])->name('downlo
 Route::get('/fetch-bookings', [ServiceController::class, 'fetchAndSaveBookings']);
 Route::post('/api/fetch-bookings', [ServiceController::class, 'fetchAndSaveBookings']);
 Route::get('/services', [ServiceController::class, 'index'])->name('service.index');
+Route::get('/transactions', [PaymentController::class, 'index'])->name('payment.index');
 
 
 Route::get('/', function () {

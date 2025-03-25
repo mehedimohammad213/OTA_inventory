@@ -17,13 +17,57 @@ class PaymentController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $transactions=Transaction::with('client','vendor','account')
-        ->whereIn('type', ['Visa Payment', 'Payment'])
-        ->orderBy('created_at', 'desc')
-        ->get();
-        return Inertia::render('Payment/Index', ['transactions'=>$transactions]);
+        // Start building the query
+        $query = Transaction::query();
+
+        // Search by keyword
+        if ($request->has('searchKeyword') && $request->searchKeyword != '') {
+            $searchKeyword = $request->searchKeyword;
+            $query->where(function ($q) use ($searchKeyword) {
+                $q->where('id', 'like', "%$searchKeyword%")
+                  ->orWhere('transactionDetails', 'like', "%$searchKeyword%")
+                  ->orWhereHas('client', function ($q) use ($searchKeyword) {
+                      $q->where('name', 'like', "%$searchKeyword%");
+                  })
+                  ->orWhereHas('vendor', function ($q) use ($searchKeyword) {
+                      $q->where('name', 'like', "%$searchKeyword%");
+                  })
+                  ->orWhereHas('account', function ($q) use ($searchKeyword) {
+                      $q->where('name', 'like', "%$searchKeyword%");
+                  });
+            });
+        }
+
+        // Filter by account type (vendorStatus)
+        if ($request->has('vendorStatus') && $request->vendorStatus != 'ALL') {
+            $query->whereHas('account', function ($q) use ($request) {
+                $q->where('name', $request->vendorStatus);
+            });
+        }
+
+        // Filter by sub-name (selectedSubName)
+        if ($request->has('selectedSubName') && $request->selectedSubName != '') {
+            $query->where('sub_type', $request->selectedSubName);
+        }
+
+        // Filter by date range
+        if ($request->has('startDate') && $request->startDate != '') {
+            $query->where('issueDate', '>=', $request->startDate);
+        }
+        if ($request->has('endDate') && $request->endDate != '') {
+            $query->where('issueDate', '<=', $request->endDate);
+        }
+
+        // Paginate the results
+        $transactions = $query->with(['client', 'vendor', 'account'])->paginate(10);
+
+        // Return the data to the Inertia frontend
+        return Inertia::render('Payment/Index', [
+            'transactions' => $transactions,
+            'filters' => $request->all(['searchKeyword', 'startDate', 'endDate', 'vendorStatus', 'selectedSubName']),
+        ]);
     }
 
     /**

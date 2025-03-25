@@ -116,9 +116,21 @@ export default function Index({ auth, services }) {
     const approveService = (e) => {
         e.preventDefault();
 
+        // Get current query parameters from the URL
+        const currentParams = new URLSearchParams(window.location.search);
+
         patch(route("service.approve"), {
-            preserveScroll: true,
-            onSuccess: () => closeApproveModal(),
+            preserveState: true,       // Preserves React component state
+            preserveScroll: true,      // Prevents scrolling to top
+            onSuccess: () => {
+                closeApproveModal();
+
+                // Re-apply the current filters and pagination after approval
+                router.get(route('service.index'), Object.fromEntries(currentParams), {
+                    preserveState: true,
+                    replace: true,
+                });
+            },
             onFinish: () => reset(),
         });
     };
@@ -127,7 +139,8 @@ export default function Index({ auth, services }) {
         e.preventDefault();
 
         patch(route("service.reject"), {
-            preserveScroll: true,
+            preserveState: true,  // This preserves the current page state
+            preserveScroll: true,  // This prevents scrolling to top
             onSuccess: () => closeRejectModal(),
             onFinish: () => reset(),
         });
