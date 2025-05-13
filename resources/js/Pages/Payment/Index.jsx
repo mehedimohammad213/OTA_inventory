@@ -5,14 +5,30 @@ import { useState } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import { router } from '@inertiajs/react';
 
-export default function Add({ auth, transactions, filters }) {
+export default function Add({ auth, transactions, filters,allSubNames}) {
     const [searchKeyword, setSearchKeyword] = useState(filters.searchKeyword || "");
     const [startDate, setStartDate] = useState(filters.startDate || "");
     const [endDate, setEndDate] = useState(filters.endDate || "");
     const [vendorStatus, setVendorStatus] = useState(filters.vendorStatus || "ALL");
     const [selectedSubName, setSelectedSubName] = useState(filters.selectedSubName || "");
     const [subNames, setSubNames] = useState([]);
+    const [subNamesByAccount, setSubNamesByAccount] = useState(() => {
+        const grouped = {};
+        allSubNames?.forEach(account => {
+            grouped[account.name] = account.subNames;
+        });
+        return grouped;
+    });
 
+    // Helper to get current subNames
+    const currentSubNames = subNamesByAccount[vendorStatus] || [];
+
+    // console.log("Sub Names:", subNames);
+    // console.log("Selected Sub Name:", selectedSubName);
+    // console.log("Transactions:", transactions.data);
+    // console.log("All Sub Names:", allSubNames);
+    // console.log("Sub Names By Account:", subNamesByAccount);
+    
     // Helper function to format dates
     const prettifyDate = (date) => {
         return new Date(date).toLocaleString("en-US", {
@@ -24,14 +40,15 @@ export default function Add({ auth, transactions, filters }) {
 
     // Handle sub-name dropdown change
     const handleSubNameChange = (e) => {
-        const selectedValue = e.target.value;
-        setSelectedSubName(selectedValue); // Update the selected sub-name
+    setSelectedSubName(e.target.value);
     };
 
     // Handle search keyword input change
     const handleSearchChange = (e) => {
         setSearchKeyword(e.target.value);
     };
+
+   
 
     // Handle date range changes
     const handleStartDateChange = (e) => {
@@ -73,31 +90,67 @@ export default function Add({ auth, transactions, filters }) {
     };
 
     // Handle vendor status dropdown change
+    //version-1
+    // const handleVendorStatusChange = (e) => {
+    //     const status = e.target.value;
+    //     setVendorStatus(status);
+         
+
+    //     if (status === "Loan" || status === "Expense" || status === "Capital") {
+    //         // Filter sub-names based on the selected account type
+    //         const filteredSubNames = transactions.data
+    //             .filter((transaction) => transaction.account?.name === status)
+    //             .flatMap((transaction) => {
+    //                 return JSON.parse(transaction.account?.subNames || "[]");
+    //             });
+
+    //         // Remove duplicates and update the sub-names dropdown
+    //         const uniqueSubNames = Array.from(
+    //             new Set(filteredSubNames.map((subName) => subName.name))
+    //         ).map((uniqueName) => ({
+    //             name: uniqueName,
+    //         }));
+
+    //         setSubNames(uniqueSubNames);
+    //     } else {
+    //         setSubNames([]); // Reset sub-names
+    //         setSelectedSubName(""); // Reset selected sub-name
+    //     }
+    // };
+
+    // version-2
     const handleVendorStatusChange = (e) => {
-        const status = e.target.value;
-        setVendorStatus(status);
-
-        if (status === "Loan" || status === "Expense" || status === "Capital") {
-            // Filter sub-names based on the selected account type
-            const filteredSubNames = transactions.data
-                .filter((transaction) => transaction.account?.name === status)
-                .flatMap((transaction) => {
+    const status = e.target.value;
+    setVendorStatus(status);
+    setSelectedSubName(""); // Reset selection when account changes
+    if (status === "Loan" || status === "Expense" || status === "Capital") {
+        const filteredSubNames = transactions.data
+            .filter((transaction) => transaction.account?.name === status)
+            .flatMap((transaction) => {
+                try {
                     return JSON.parse(transaction.account?.subNames || "[]");
-                });
+                } catch (error) {
+                    console.error("Error parsing subNames:", error);
+                    return [];
+                }
+            });
 
-            // Remove duplicates and update the sub-names dropdown
-            const uniqueSubNames = Array.from(
-                new Set(filteredSubNames.map((subName) => subName.name))
-            ).map((uniqueName) => ({
-                name: uniqueName,
-            }));
+        const uniqueSubNames = Array.from(
+            new Set(filteredSubNames.map((subName) => subName.id))
+        ).map((uniqueId) => {
+            const subName = filteredSubNames.find((sn) => sn.id === uniqueId);
+            return {
+                id: subName.id,
+                name: subName.name,
+            };
+        });
 
-            setSubNames(uniqueSubNames);
-        } else {
-            setSubNames([]); // Reset sub-names
-            setSelectedSubName(""); // Reset selected sub-name
-        }
-    };
+        setSubNames(uniqueSubNames);
+    } else {
+        setSubNames([]);
+        setSelectedSubName("");
+    }
+};
 
     return (
         <AuthenticatedLayout
@@ -156,12 +209,13 @@ export default function Add({ auth, transactions, filters }) {
                                         <option value="Capital">Capital</option>
                                     </select>
                                 </div>
-                                {/* {(vendorStatus === "Loan" || vendorStatus === "Expense" || vendorStatus === "Capital") && (
+                                 {(vendorStatus === "Loan" || vendorStatus === "Expense" || vendorStatus === "Capital") && (
                                     <div className="w-1/4 mr-4">
                                         <label htmlFor="client" className="block text-sm font-medium text-gray-700">
                                             Category
                                         </label>
-                                        <select
+                                        {/* v1 */}
+                                        {/* <select
                                             id="subName"
                                             name="subName"
                                             className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
@@ -174,9 +228,27 @@ export default function Add({ auth, transactions, filters }) {
                                                     {subName.name}
                                                 </option>
                                             ))}
+                                        </select> */}
+
+                                        {/* v2 */}
+                                        <select
+                                            id="subName"
+                                            name="subName"
+                                            className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                            value={selectedSubName}
+                                            onChange={handleSubNameChange}
+                                        >
+                                         <option value="">All</option>
+                                            {currentSubNames.map((subName) => (
+                                                <option key={subName.id} value={subName.id}>
+                                                 {subName.name}
+                                                                                     </option>
+                                            ))}
                                         </select>
                                     </div>
-                                )} */}
+                                )}  
+
+                              
                                 <div className="w-1/3 mr-4">
                                     <label htmlFor="client" className="block text-sm font-medium text-gray-700">
                                         From
@@ -224,6 +296,7 @@ export default function Add({ auth, transactions, filters }) {
                                                 <th className="py-2 px-4 border-b text-center">Vendor</th>
                                                 <th className="py-2 px-4 border-b text-center">Account</th>
                                                 <th className="py-2 px-4 border-b text-center">Category</th>
+                                                <th className="py-2 px-4 border-b text-center">Note</th>
                                                 <th className="py-2 px-4 border-b text-center">Debit (BDT)</th>
                                                 <th className="py-2 px-4 border-b text-center">Credit (BDT)</th>
                                                 <th className="py-2 px-4 border-b text-center">Balance (BDT)</th>
@@ -250,7 +323,9 @@ export default function Add({ auth, transactions, filters }) {
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {transaction.account?.name || "N/A"}
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                    {/* version-1 */}
+                                                    {/* <td className="py-2 px-4 border-b text-center">
+                                                        
                                                         {transaction.account && transaction.account.subNames
                                                             ? (() => {
                                                                 try {
@@ -267,6 +342,32 @@ export default function Add({ auth, transactions, filters }) {
                                                                 }
                                                             })()
                                                             : "N/A"}
+                                                    </td> */}
+                                                    {/* version-2 */}
+                                                    <td className="py-2 px-4 border-b text-center">
+    {transaction.account && transaction.account.subNames
+        ? (() => {
+              try {
+                  const parsedSubNames = JSON.parse(transaction.account.subNames);
+                  if (Array.isArray(parsedSubNames) && parsedSubNames.length > 0) {
+                      const matchedSubName = parsedSubNames.find(
+                          (sub) => sub.id.toString() === transaction.subType?.toString()
+                      );
+                      return matchedSubName ? matchedSubName.name : "N/A";
+                  }
+                  return "N/A";
+              } catch (error) {
+                  console.error("Error parsing subNames:", error);
+                  return "N/A";
+              }
+          })()
+        : "N/A"}
+</td>
+                                                                                                      <td className="py-2 px-4 border-b text-center">
+                                                            {
+                                                                transaction.note
+                                                                ?transaction.note:"N/A"
+                                                            }
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {transaction.debitAmount.toLocaleString()}
