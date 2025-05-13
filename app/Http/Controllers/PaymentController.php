@@ -23,6 +23,7 @@ class PaymentController extends Controller
         $query = Transaction::query();
 
         // Search by keyword
+      
         if ($request->has('searchKeyword') && $request->searchKeyword != '') {
             $searchKeyword = $request->searchKeyword;
             $query->where(function ($q) use ($searchKeyword) {
@@ -38,6 +39,7 @@ class PaymentController extends Controller
                       $q->where('name', 'like', "%$searchKeyword%");
                   });
             });
+         
         }
 
         // Filter by account type (vendorStatus)
@@ -49,8 +51,10 @@ class PaymentController extends Controller
 
         // Filter by sub-name (selectedSubName)
         if ($request->has('selectedSubName') && $request->selectedSubName != '') {
-            $query->where('sub_type', $request->selectedSubName);
+            $query->where('subType', $request->selectedSubName);
         }
+
+       
 
         // Filter by date range
         if ($request->has('startDate') && $request->startDate != '') {
@@ -60,14 +64,29 @@ class PaymentController extends Controller
             $query->where('issueDate', '<=', $request->endDate);
         }
 
+       
+
         // Paginate the results
         $transactions = $query->with(['client', 'vendor', 'account'])->paginate(50);
+        
+        // Get all accounts with their subNames for the dropdown
+    $accountsWithSubNames = Account::whereIn('name', ['Loan', 'Expense', 'Capital'])
+        ->select('id', 'name', 'subNames')
+        ->get()
+        ->map(function ($account) {
+            return [
+                'name' => $account->name,
+                'subNames' => json_decode($account->subNames, true) ?? []
+            ];
+        });
 
         // Return the data to the Inertia frontend
         return Inertia::render('Payment/Index', [
-            'transactions' => $transactions,
-            'filters' => $request->all(['searchKeyword', 'startDate', 'endDate', 'vendorStatus', 'selectedSubName']),
-        ]);
+        'transactions' => $transactions,
+        'filters' => $request->all(['searchKeyword', 'startDate', 'endDate', 'vendorStatus', 'selectedSubName']),
+        'allSubNames' => $accountsWithSubNames // Add this line
+    ]);
+        
     }
 
     /**
