@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect  } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
 import { Head, Link, useForm } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
@@ -6,10 +6,10 @@ import DangerButton from "@/Components/DangerButton.jsx";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 import PrimaryButton from "@/Components/PrimaryButton";
-
-export default function Index({ auth, clients }) {
+import { router } from '@inertiajs/react';
+export default function Index({ auth, clients ,searchKeyword: initialKeyword}) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
-    const [searchKeyword, setSearchKeyword] = useState("");
+    const [searchKeyword, setSearchKeyword] = useState(initialKeyword || '');
 
     const {
         data,
@@ -46,10 +46,25 @@ console.log("clients",clients)
         setSearchKeyword(e.target.value);
     };
 
-    const filteredClients = clients.filter((client) =>
+    const filteredClients = clients.data.filter((client) =>
         client.name.toLowerCase().includes(searchKeyword.toLowerCase())
     );
-
+const handlePageChange = (page) => {
+    router.get(route('client.index'), { searchKeyword, page }, {
+        preserveState: true,
+        replace: true,
+    });
+};
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            router.get(route('client.index'), { searchKeyword }, {
+                preserveState: true,
+                replace: true,
+            });
+        }, 200); // Wait 400ms after typing
+    
+        return () => clearTimeout(timeout); // Clear timeout on new keystroke
+    }, [searchKeyword]);
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -73,7 +88,7 @@ console.log("clients",clients)
                                 className="h-9 block w-full"
                                 autoComplete="searchKeyword"
                                 placeholder="Search"
-                                onChange={handleSearchChange}
+                                onChange={(e) => setSearchKeyword(e.target.value)}
                                 required
                             />
                         </div>
@@ -205,6 +220,76 @@ console.log("clients",clients)
                             ) : (
                                 <h3 className="text-center">No data</h3>
                             )}
+                                {clients.total > 50 && (
+                               <div className="flex justify-between items-center mt-4">
+                                {/* Previous Button */}
+                                <button
+                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                                        !clients.prev_page_url ? "opacity-50 cursor-not-allowed" : ""
+                                    }`}
+                                    onClick={() => handlePageChange(clients.current_page - 1)}
+                                    disabled={!clients.prev_page_url}
+                                >
+                                    Previous
+                                </button>
+                                {/* Page Numbers */}
+                                <div className="flex space-x-2">
+                                    {Array.from({ length: clients.last_page }, (_, i) => i + 1).map((page) => {
+                                        // Show pages 1 to 10
+                                        if (page <= 10) {
+                                            return (
+                                                <button
+                                                    key={page}
+                                                    className={`px-3 py-1 rounded ${
+                                                        page === clients.current_page
+                                                            ? "bg-blue-500 text-white"
+                                                            : "bg-gray-200 hover:bg-gray-300"
+                                                    }`}
+                                                    onClick={() => handlePageChange(page)}
+                                                >
+                                                    {page}
+                                                </button>
+                                            );
+                                        }
+                                        // Show ellipsis after page 10
+                                        if (page === 11 && clients.last_page > 10) {
+                                            return (
+                                                <span key="ellipsis" className="px-3 py-1 text-gray-500">
+                                                    ...
+                                                </span>
+                                            );
+                                        }
+                                        // Show the last page
+                                        if (page === clients.last_page && clients.last_page > 10) {
+                                            return (
+                                                <button
+                                                    key={page}
+                                                    className={`px-3 py-1 rounded ${
+                                                        page === clients.current_page
+                                                            ? "bg-blue-500 text-white"
+                                                            : "bg-gray-200 hover:bg-gray-300"
+                                                    }`}
+                                                    onClick={() => handlePageChange(page)}
+                                                >
+                                                    {page}
+                                                </button>
+                                            );
+                                        }
+                                        // Hide other pages
+                                        return null;
+                                    })}
+                                </div>
+                                {/* Next Button */}
+                                <button
+                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                                        !clients.next_page_url ? "opacity-50 cursor-not-allowed" : ""
+                                    }`}
+                                    onClick={() => handlePageChange(clients.current_page + 1)}
+                                    disabled={!clients.next_page_url}
+                                >
+                                    Next
+                                </button>
+                            </div>)}
                         </div>
                     </div>
                 </div>

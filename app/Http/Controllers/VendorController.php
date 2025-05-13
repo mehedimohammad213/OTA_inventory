@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\Vendor;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
@@ -14,7 +15,7 @@ class VendorController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         // $vendorsData = $vendors->map(function ($vendor) {
         //     $totalDebit = $vendor->transactions->sum('debitAmount');
@@ -31,17 +32,36 @@ class VendorController extends Controller
         //     ];
         // });
 
-        $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category')
+        // $vendorsData = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category')
+        //     ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
+        //     ->groupBy('vendors.id', 'vendors.name', 'vendors.category')
+        //     ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
+        //     ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
+        //     ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+        //     ->paginate(50);
+        $query = Vendor::select('vendors.id', 'vendors.name as name', 'vendors.category')
         ->leftJoin('transactions as t', 'vendors.id', '=', 't.vendor')
         ->groupBy('vendors.id', 'vendors.name', 'vendors.category')
         ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
         ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
-        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-        ->get();
+        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance');
 
-        return Inertia::render('Vendor/Index', [
-            'vendors' => $vendorsData,
-        ]);
+    // ✅ Apply search BEFORE pagination
+    if ($request->has('searchKeyword') && $request->searchKeyword) {
+        $query->where('vendors.name', 'like', '%' . $request->searchKeyword . '%');
+    }
+
+    $vendorsData = $query->paginate(50);
+
+    return Inertia::render('Vendor/Index', [
+        'vendors' => $vendorsData,
+        'searchKeyword' => $request->searchKeyword, // so frontend can retain it
+    ]);
+    
+        // return Inertia::render('Vendor/Index', [
+        //     'vendors' => $vendorsData,
+        // ]);
+        
     }
 
     /**
@@ -68,7 +88,7 @@ class VendorController extends Controller
             $vendor = new Vendor();
             $vendor->name = $request->input('name');
             $vendor->balance = $request->input('balance');
-            $vendor->contactPerson=json_encode($request->input('contactPerson'));
+            $vendor->contactPerson = json_encode($request->input('contactPerson'));
             $vendor->address = $request->input('address');
             $vendor->category = $request->input('category');
             $vendor->addedBy = Auth::id();
@@ -113,7 +133,7 @@ class VendorController extends Controller
                 'name' => 'required',
                 'balance' => 'required',
                 'category' => 'required',
-                
+
             ]);
 
             $vendor = Vendor::find($id);
@@ -124,7 +144,7 @@ class VendorController extends Controller
 
             $vendor->name = $request->input('name');
             $vendor->balance = $request->input('balance');
-            $vendor->contactPerson=json_encode($request->input('contactPerson'));
+            $vendor->contactPerson = json_encode($request->input('contactPerson'));
             $vendor->address = $request->input('address');
             $vendor->category = $request->input('category');
 
@@ -141,8 +161,7 @@ class VendorController extends Controller
      * Remove the specified resource from storage.
      */
     public function destroy(Request $request)
-    {
-        {
+    { {
             try {
                 // Retrieve the client ID from the request
                 $id = $request->input('vendorId');
@@ -165,12 +184,14 @@ class VendorController extends Controller
         }
     }
 
-    public function statement(string $id){
-        $transactions = Transaction::where('vendor', $id)->with('service', 'service')->get();
+    public function statement(string $id)
+    {
+        $transactions = Transaction::where('vendor', $id)->with('service', 'service')
+            ->paginate(50);
         if (!$transactions) {
             abort(404, 'Transactions not found');
         }
 
-        return Inertia::Render('Vendor/Statement', ['statements'=>$transactions]);
+        return Inertia::Render('Vendor/Statement', ['statements' => $transactions, 'vendorId' => $id,]);
     }
 }

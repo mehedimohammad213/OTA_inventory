@@ -2,14 +2,14 @@ import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
 import { Head, Link, useForm } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
 import DangerButton from "@/Components/DangerButton.jsx";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
-
-export default function Index({ auth, vendors }) {
+import { router } from '@inertiajs/react';
+export default function Index({ auth, vendors,searchKeyword: initialKeyword }) {
     const [confirmingVendorDeletion, setConfirmingVendorDeletion] =
         useState(false);
-    const [searchKeyword, setSearchKeyword] = useState("");
+    const [searchKeyword, setSearchKeyword] = useState(initialKeyword || '');
 
     const {
         data,
@@ -22,11 +22,24 @@ export default function Index({ auth, vendors }) {
         vendorId: "",
     });
 
-    const handleSearchChange = (e) => {
-        setSearchKeyword(e.target.value);
-    };
+const handleSearchChange = (e) => {
+    setSearchKeyword(e.target.value);
+};
 
-    const filteredVendors = vendors.filter((vendor) =>
+const handleSearchSubmit = () => {
+    router.get(route('vendor.index'), { searchKeyword }, {
+        preserveState: true,
+        replace: true,
+    });
+};
+
+const handlePageChange = (page) => {
+    router.get(route('vendor.index'), { searchKeyword, page }, {
+        preserveState: true,
+        replace: true,
+    });
+};
+    const filteredVendors = vendors.data.filter((vendor) =>
         vendor.name.toLowerCase().includes(searchKeyword.toLowerCase())
     );
 
@@ -49,7 +62,17 @@ export default function Index({ auth, vendors }) {
             onFinish: () => reset(),
         });
     };
-
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            router.get(route('vendor.index'), { searchKeyword }, {
+                preserveState: true,
+                replace: true,
+            });
+        }, 200); // Wait 400ms after typing
+    
+        return () => clearTimeout(timeout); // Clear timeout on new keystroke
+    }, [searchKeyword]);
+    
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -73,7 +96,11 @@ export default function Index({ auth, vendors }) {
                                 className="h-9 block w-full"
                                 autoComplete="searchKeyword"
                                 placeholder="Search"
-                                onChange={handleSearchChange}
+                                onChange={(e) => setSearchKeyword(e.target.value)}
+                                // onChange={handleSearchChange}
+                                // onKeyDown={(e) => {
+                                //     if (e.key === 'Enter') handleSearchSubmit();
+                                // }}
                                 required
                             />
                         </div>
@@ -168,6 +195,76 @@ export default function Index({ auth, vendors }) {
                             ) : (
                                 <h3 className="text-center">No data</h3>
                             )}
+                            {vendors.total > 50 && (
+                               <div className="flex justify-between items-center mt-4">
+                                {/* Previous Button */}
+                                <button
+                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                                        !vendors.prev_page_url ? "opacity-50 cursor-not-allowed" : ""
+                                    }`}
+                                    onClick={() => handlePageChange(vendors.current_page - 1)}
+                                    disabled={!vendors.prev_page_url}
+                                >
+                                    Previous
+                                </button>
+                                {/* Page Numbers */}
+                                <div className="flex space-x-2">
+                                    {Array.from({ length: vendors.last_page }, (_, i) => i + 1).map((page) => {
+                                        // Show pages 1 to 10
+                                        if (page <= 10) {
+                                            return (
+                                                <button
+                                                    key={page}
+                                                    className={`px-3 py-1 rounded ${
+                                                        page === vendors.current_page
+                                                            ? "bg-blue-500 text-white"
+                                                            : "bg-gray-200 hover:bg-gray-300"
+                                                    }`}
+                                                    onClick={() => handlePageChange(page)}
+                                                >
+                                                    {page}
+                                                </button>
+                                            );
+                                        }
+                                        // Show ellipsis after page 10
+                                        if (page === 11 && vendors.last_page > 10) {
+                                            return (
+                                                <span key="ellipsis" className="px-3 py-1 text-gray-500">
+                                                    ...
+                                                </span>
+                                            );
+                                        }
+                                        // Show the last page
+                                        if (page === vendors.last_page && vendors.last_page > 10) {
+                                            return (
+                                                <button
+                                                    key={page}
+                                                    className={`px-3 py-1 rounded ${
+                                                        page === vendors.current_page
+                                                            ? "bg-blue-500 text-white"
+                                                            : "bg-gray-200 hover:bg-gray-300"
+                                                    }`}
+                                                    onClick={() => handlePageChange(page)}
+                                                >
+                                                    {page}
+                                                </button>
+                                            );
+                                        }
+                                        // Hide other pages
+                                        return null;
+                                    })}
+                                </div>
+                                {/* Next Button */}
+                                <button
+                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                                        !vendors.next_page_url ? "opacity-50 cursor-not-allowed" : ""
+                                    }`}
+                                    onClick={() => handlePageChange(vendors.current_page + 1)}
+                                    disabled={!vendors.next_page_url}
+                                >
+                                    Next
+                                </button>
+                            </div>)}
                         </div>
                     </div>
                 </div>

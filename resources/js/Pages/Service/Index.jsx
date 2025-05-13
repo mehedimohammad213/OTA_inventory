@@ -583,9 +583,9 @@ export default function Index({ auth, services }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                       Family/Group Name
                                                 </th>
-                                                {/* <th className="py-2 px-4 border-b text-center">
+                                                <th className="py-2 px-4 border-b text-center">
                                                     Note
-                                                </th> */}
+                                                </th>
                                                 {auth.user.role ===
                                                     "ACCOUNTANT" && (
                                                     <th className="py-2 px-4 border-b text-center">
@@ -779,12 +779,12 @@ export default function Index({ auth, services }) {
                                                                 service.paxTypeName?service.paxTypeName:"N/A"
                                                             }
                                                         </td>
-                                                        {/* <td className="py-2 px-4 border-b text-center">
+                                                        <td className="py-2 px-4 border-b text-center">
                                                             {
                                                                 service.remarks
                                                                 ?service.remarks:"N/A"
                                                             }
-                                                        </td> */}
+                                                        </td>
                                                         {auth.user.role ===
                                                             "ACCOUNTANT" && (
                                                             <td className="py-2 px-4 border-b text-center">

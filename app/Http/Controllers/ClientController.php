@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use App\Models\Client;
@@ -14,7 +15,7 @@ class ClientController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         // $clients = Client::with('transactions')->get();
 
@@ -33,16 +34,23 @@ class ClientController extends Controller
         //     ];
         // });
 
-        $clientsData = Client::select('clients.id', 'clients.name as name')
+        $query  = Client::select('clients.id', 'clients.name as name')
             ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
             ->groupBy('clients.id', 'clients.name')
             ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
             ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-            ->get();
+            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance');
+
+        if ($request->has('searchKeyword') && $request->searchKeyword) {
+            $query->where('clients.name', 'like', '%' . $request->searchKeyword . '%');
+        }
+
+        $clientsData = $query->paginate(50);
+
 
         return Inertia::render('Client/Index', [
             'clients' => $clientsData,
+            'searchKeyword' => $request->searchKeyword,
         ]);
     }
 
@@ -69,7 +77,7 @@ class ClientController extends Controller
             $client = new Client();
             $client->name = $request->input('name');
             $client->balance = $request->input('balance');
-            $client->contactPerson=json_encode($request->input('contactPerson'));
+            $client->contactPerson = json_encode($request->input('contactPerson'));
             $client->address = $request->input('address');
             $client->addedBy = Auth::id();
             $client->save();
@@ -111,7 +119,7 @@ class ClientController extends Controller
             $request->validate([
                 'name' => 'required',
                 'balance' => 'required',
-               
+
             ]);
 
             $client = Client::find($id);
@@ -123,7 +131,7 @@ class ClientController extends Controller
             $client->name = $request->input('name');
             $client->balance = $request->input('balance');
             $client->balance = $request->input('balance');
-            $client->contactPerson=json_encode($request->input('contactPerson'));
+            $client->contactPerson = json_encode($request->input('contactPerson'));
             $client->address = $request->input('address');
 
             $client->save();
@@ -153,12 +161,13 @@ class ClientController extends Controller
         }
     }
 
-    public function statement(string $id){
-        $transactions = Transaction::where('client', $id)->with('service', 'service')->get();
+    public function statement(string $id)
+    {
+        $transactions = Transaction::where('client', $id)->with('service', 'service')->paginate(50);
         if (!$transactions) {
             abort(404, 'Transactions not found');
         }
 
-        return Inertia::Render('Client/Statement', ['statements'=>$transactions]);
+        return Inertia::Render('Client/Statement', ['statements' => $transactions, 'clientId' => $id,]);
     }
 }

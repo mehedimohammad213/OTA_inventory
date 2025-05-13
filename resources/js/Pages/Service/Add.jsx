@@ -1076,7 +1076,7 @@ export default function Add({
                                                             value={item.remarks}
                                                             className="mt-1 block w-100"
                                                             autoComplete={`remarks_${index}`}
-                                                            // required
+                                                            required
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [

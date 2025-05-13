@@ -188,7 +188,7 @@ class AccountController extends Controller
     }
 
     public function statement(string $id){
-        $transactions = Transaction::where('account', $id)->with('service', 'service')->with('account', 'account')->orderBy('created_at', 'desc')->get();
+        $transactions = Transaction::where('account', $id)->with('service', 'service')->with('account', 'account')->orderBy('created_at', 'desc')->paginate(50);
         if (!$transactions) {
             abort(404, 'Transactions not found');
         }

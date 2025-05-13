@@ -5,8 +5,8 @@ import DangerButton from "@/Components/DangerButton.jsx";
 import { useState } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
-
-export default function Statement({ auth, statements }) {
+import { router } from '@inertiajs/react';
+export default function Statement({ auth, statements ,clientId }) {
     const prettifyDate = (date) => {
         return new Date(date).toLocaleString("en-US", {
             day: "2-digit",
@@ -14,7 +14,12 @@ export default function Statement({ auth, statements }) {
             year: "2-digit",
         });
     };
-
+   const handlePageChange = (page) => {
+        router.get(route('client.statement', clientId), { page }, {
+            preserveState: true,
+            replace: true,
+        });
+    };
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -36,7 +41,7 @@ export default function Statement({ auth, statements }) {
                     </Link>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            {statements.length > 0 ? (
+                            {statements.data.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
                                     <table className="w-full bg-white border border-gray-300">
                                         <thead>
@@ -74,7 +79,7 @@ export default function Statement({ auth, statements }) {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {statements.map((statement) => (
+                                            {statements.data.map((statement) => (
                                                 <tr>
                                                     <td className="py-2 px-4 border-b text-center">
                                                     {prettifyDate(
@@ -130,6 +135,76 @@ export default function Statement({ auth, statements }) {
                             ) : (
                                 <h3 className="text-center">No data</h3>
                             )}
+                             {statements.total > 50 && (
+                              <div className="flex justify-between items-center mt-4">
+                                {/* Previous Button */}
+                                <button
+                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                                        !statements.prev_page_url ? "opacity-50 cursor-not-allowed" : ""
+                                    }`}
+                                    onClick={() => handlePageChange(statements.current_page - 1)}
+                                    disabled={!statements.prev_page_url}
+                                >
+                                    Previous
+                                </button>
+                                {/* Page Numbers */}
+                                <div className="flex space-x-2">
+                                    {Array.from({ length: statements.last_page }, (_, i) => i + 1).map((page) => {
+                                        // Show pages 1 to 10
+                                        if (page <= 10) {
+                                            return (
+                                                <button
+                                                    key={page}
+                                                    className={`px-3 py-1 rounded ${
+                                                        page === statements.current_page
+                                                            ? "bg-blue-500 text-white"
+                                                            : "bg-gray-200 hover:bg-gray-300"
+                                                    }`}
+                                                    onClick={() => handlePageChange(page)}
+                                                >
+                                                    {page}
+                                                </button>
+                                            );
+                                        }
+                                        // Show ellipsis after page 10
+                                        if (page === 11 && statements.last_page > 10) {
+                                            return (
+                                                <span key="ellipsis" className="px-3 py-1 text-gray-500">
+                                                    ...
+                                                </span>
+                                            );
+                                        }
+                                        // Show the last page
+                                        if (page === statements.last_page && statements.last_page > 10) {
+                                            return (
+                                                <button
+                                                    key={page}
+                                                    className={`px-3 py-1 rounded ${
+                                                        page === statements.current_page
+                                                            ? "bg-blue-500 text-white"
+                                                            : "bg-gray-200 hover:bg-gray-300"
+                                                    }`}
+                                                    onClick={() => handlePageChange(page)}
+                                                >
+                                                    {page}
+                                                </button>
+                                            );
+                                        }
+                                        // Hide other pages
+                                        return null;
+                                    })}
+                                </div>
+                                {/* Next Button */}
+                                <button
+                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                                        !statements.next_page_url ? "opacity-50 cursor-not-allowed" : ""
+                                    }`}
+                                    onClick={() => handlePageChange(statements.current_page + 1)}
+                                    disabled={!statements.next_page_url}
+                                >
+                                    Next
+                                </button>
+                            </div>)}
                         </div>
                     </div>
                 </div>

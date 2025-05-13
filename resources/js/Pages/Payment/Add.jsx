@@ -818,7 +818,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                                             value={item.note}
                                                             className="mt-1 text-[12px]  px-1  block w-[38px]"
                                                             autoComplete={`note_${index}`}
-                                                            // required
+                                                           required
                                                             onChange={(e) => {
                                                                 const updatedDetails =
                                                                     [
@@ -945,6 +945,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                             <th className="px-4 py-2">Service Type</th>
                             <th className="px-4 py-2">Pax Type</th>
                             <th className="px-4 py-2">Visa Country</th>
+                            <th className="px-4 py-2">Note</th>
                             <th className="px-4 py-2">Cost</th>
                             <th className="px-4 py-2">Sale</th>
                             <th className="px-4 py-2">Profit</th>
@@ -994,6 +995,7 @@ export default function Index({ auth, clients, vendors, accounts, services}) {
                                     <td className="px-4 py-2">{service.service || "N/A"}</td>
                                     <td className="px-4 py-2">{service.paxType || "N/A"}</td>
                                     <td className="px-4 py-2">{service.visaCountry || "N/A"}</td>
+                                    <td className="px-4 py-2">{service.remarks || "N/A"}</td>                                    
                                     <td className="px-4 py-2">{service.cost || "N/A"}</td>
                                     <td className="px-4 py-2">{service.sale || "N/A"}</td>
                                     <td className="px-4 py-2">{service.profit || "N/A"}</td>
