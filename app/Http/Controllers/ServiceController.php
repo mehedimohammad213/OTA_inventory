@@ -156,6 +156,116 @@ class ServiceController extends Controller
         ]);
     }
 
+    //all service without pagination
+    public function export(Request $request)
+{
+    $user = Auth::user();
+
+    $query = Service::query();
+
+    if ($user->role === 'USER') {
+        $query->where('addedBy', Auth::id());
+    }
+
+    if ($request->has('searchKeyword') && $request->searchKeyword) {
+        $query->where(function ($q) use ($request) {
+            $q->where('id', 'like', '%' . $request->searchKeyword . '%')
+              ->orWhereHas('client', function ($q) use ($request) {
+                  $q->where('name', 'like', '%' . $request->searchKeyword . '%');
+              })
+              ->orWhereHas('vendor', function ($q) use ($request) {
+                  $q->where('name', 'like', '%' . $request->searchKeyword . '%');
+              })
+              ->orWhere('customerName', 'like', '%' . $request->searchKeyword . '%')
+              ->orWhere('mobileNo', 'like', '%' . $request->searchKeyword . '%')
+              ->orWhere('passportNo', 'like', '%' . $request->searchKeyword . '%');
+        });
+    }
+
+    if ($request->has('filteredService') && $request->filteredService !== 'All') {
+        $query->where('service', $request->filteredService);
+    }
+
+    if ($request->has('filteredType') && $request->filteredType !== 'All') {
+        $query->where('paxType', $request->filteredType);
+    }
+
+    if ($request->has('filteredStatus') && $request->filteredStatus !== 'All') {
+        $query->where('status', $request->filteredStatus);
+    }
+
+    $services = $query->with('client', 'reviewer', 'vendor', 'addedBy')
+                      ->orderBy('id', 'desc')
+                      ->get(); // Fetch all records without pagination
+
+    $transactions = DB::table('transactions')
+                      ->select('creditAmount', 'debitAmount', 'tagged_services', 'client', 'vendor')
+                      ->orderBy('id', 'desc')
+                      ->get();
+
+    $services = $services->map(function ($service) use ($transactions) {
+        $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
+            if ($transaction->tagged_services) {
+                $taggedServices = json_decode($transaction->tagged_services, true);
+                return is_array($taggedServices) &&
+                       in_array($service->id, $taggedServices) &&
+                       $transaction->client == $service->client;
+            }
+            return false;
+        });
+
+        $creditAmount = $matchingTransaction->creditAmount ?? 0;
+
+        if ($creditAmount >= $service->sale) {
+            $service->payment_status = ucwords('paid');
+        } elseif ($creditAmount < $service->sale && $creditAmount > 0) {
+            $service->payment_status = ucwords('partial paid');
+        } else {
+            $service->payment_status = ucwords('not paid');
+        }
+
+        $service->payment_amount = $creditAmount;
+
+        $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
+            if ($transaction->tagged_services) {
+                $taggedServices = json_decode($transaction->tagged_services, true);
+                return is_array($taggedServices) &&
+                       in_array($service->id, $taggedServices) &&
+                       $transaction->vendor == $service->vendor;
+            }
+            return false;
+        });
+
+        $debitAmount = $matchingTransaction->debitAmount ?? 0;
+
+        if ($debitAmount >= $service->sale) {
+            $service->payment_status_vendor = ucwords('paid');
+        } elseif ($debitAmount < $service->sale && $debitAmount > 0) {
+            $service->payment_status_vendor = ucwords('partial paid');
+        } else {
+            $service->payment_status_vendor = ucwords('not paid');
+        }
+
+        $service->payment_amount_vendor = $debitAmount;
+
+        return $service;
+    });
+
+    if ($request->has('filteredType1') && $request->filteredType1 !== 'All') {
+        $services = $services->filter(function ($service) use ($request) {
+            return $service->payment_status === ucwords($request->filteredType1);
+        });
+    }
+
+    if ($request->has('filteredType2') && $request->filteredType2 !== 'All') {
+        $services = $services->filter(function ($service) use ($request) {
+            return $service->payment_status_vendor === ucwords($request->filteredType2);
+        });
+    }
+
+    return response()->json(['services' => $services->values()]);
+}
+
 public function fetchAndSaveBookings()
 {
     set_time_limit(300);
