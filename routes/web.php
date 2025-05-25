@@ -80,9 +80,9 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () 
         Route::get('/edit/{id}', [ServiceController::class, 'edit'])->name('service.edit');
         Route::patch('/edit/{id}', [ServiceController::class, 'update'])->name('service.update');
         Route::delete('/delete', [ServiceController::class, 'destroy'])->name('service.destroy');
-
-        Route::patch('/approve', [ServiceController::class, 'approve'])->name('service.approve');
+Route::patch('/approve', [ServiceController::class, 'approve'])->name('service.approve');
         Route::patch('/reject', [ServiceController::class, 'reject'])->name('service.reject');
+        Route::get('/export', [ServiceController::class, 'export'])->name('service.export');
     });
 
     Route::prefix('payment')->group(function () {
