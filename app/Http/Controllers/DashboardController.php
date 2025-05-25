@@ -20,7 +20,7 @@ class DashboardController extends Controller
      */
     public function index()
     {
-        if(Auth::user()->role=='USER'){
+        if(Auth::user()->role=='USER' || Auth::user()->role=='AGENT'){
             $totalClientCount = Client::count();
             $total_pending_service = Service::where('status','PENDING')->where('addedBy', Auth::id())->count();
             $total_approved_service = Service::where('status','APPROVED')->where('addedBy', Auth::id())->count();

@@ -28,190 +28,214 @@ export default function Dashboard({
 
     expenses,
 }) {
-
-  const { data, setData, get, processing, errors, reset } = useForm({
+    const { data, setData, get, processing, errors, reset } = useForm({
         from: "",
         to: "",
     });
 
-  const totalSaleAmount = services.reduce((acc, service) => {
-    if (service.service === 'Visa') {
-      return acc + Math.floor(service?.sale || 0);
-    }
-    return acc;
-  }, 0);
-  const totalSaleAmountt = services.reduce((acc, service) => {
-    if (service.service === 'Flight') {
-      return acc + Math.floor(service?.sale || 0);
-    }
-    return acc;
-  }, 0);
-
-  const paymentCounts = services.reduce(
-    (acc, service) => {
-      if (service.service === 'Visa') {
-        if (service.payment_status === 'Paid') {
-          acc.paid += Math.floor(service?.sale || 0);
-          acc.paidCount++;
+    const totalSaleAmount = services.reduce((acc, service) => {
+        if (service.service === "Visa") {
+            return acc + Math.floor(service?.sale || 0);
         }
-        if (service.payment_status === 'Not Paid') {
-          acc.notPaid += Math.floor(service?.sale || 0);
-          acc.notPaidCount++;
+        return acc;
+    }, 0);
+    const totalSaleAmountt = services.reduce((acc, service) => {
+        if (service.service === "Flight") {
+            return acc + Math.floor(service?.sale || 0);
         }
-        if (service.payment_status === 'Partial Paid') {
-          acc.partialPaid += Math.floor(service?.sale || 0);
-          acc.partialPaidCount++;
+        return acc;
+    }, 0);
+
+    const paymentCounts = services.reduce(
+        (acc, service) => {
+            if (service.service === "Visa") {
+                if (service.payment_status === "Paid") {
+                    acc.paid += Math.floor(service?.sale || 0);
+                    acc.paidCount++;
+                }
+                if (service.payment_status === "Not Paid") {
+                    acc.notPaid += Math.floor(service?.sale || 0);
+                    acc.notPaidCount++;
+                }
+                if (service.payment_status === "Partial Paid") {
+                    acc.partialPaid += Math.floor(service?.sale || 0);
+                    acc.partialPaidCount++;
+                }
+            }
+            return acc;
+        },
+        {
+            paid: 0,
+            notPaid: 0,
+            partialPaid: 0,
+            paidCount: 0,
+            notPaidCount: 0,
+            partialPaidCount: 0,
         }
-      }
-      return acc;
-    },
-    { paid: 0, notPaid: 0, partialPaid: 0, paidCount: 0, notPaidCount: 0, partialPaidCount: 0 }
-  );
-  const filteredServices = services.filter(
-    (service) => service?.payment_status === "Partial Paid" && service?.sale > 0
-  );
+    );
+    const filteredServices = services.filter(
+        (service) =>
+            service?.payment_status === "Partial Paid" && service?.sale > 0
+    );
 
-  const paymentCountss = services.reduce(
-    (acc, service) => {
-      if (service.service === 'Flight') {
-        if (service.payment_status === 'Paid') {
-          acc.paid += Math.floor(service?.sale || 0);
-          acc.paidCount++;
+    const paymentCountss = services.reduce(
+        (acc, service) => {
+            if (service.service === "Flight") {
+                if (service.payment_status === "Paid") {
+                    acc.paid += Math.floor(service?.sale || 0);
+                    acc.paidCount++;
+                }
+                if (service.payment_status === "Not Paid") {
+                    acc.notPaid += Math.floor(service?.sale || 0);
+                    acc.notPaidCount++;
+                }
+                if (service.payment_status === "Partial Paid") {
+                    acc.partialPaid += Math.floor(service?.sale || 0);
+                    acc.partialPaidCount++;
+                }
+            }
+            return acc;
+        },
+        {
+            paid: 0,
+            notPaid: 0,
+            partialPaid: 0,
+            paidCount: 0,
+            notPaidCount: 0,
+            partialPaidCount: 0,
         }
-        if (service.payment_status === 'Not Paid') {
-          acc.notPaid += Math.floor(service?.sale || 0);
-          acc.notPaidCount++;
+    );
+
+    const paymentCounts1 = services.reduce(
+        (acc, service) => {
+            if (service.service === "Visa") {
+                if (service.payment_status === "Paid") acc.paid++;
+                if (service.payment_status === "Not Paid") acc.notPaid++;
+                if (service.payment_status === "Partial Paid")
+                    acc.partialPaid++;
+            }
+            return acc;
+        },
+        { paid: 0, notPaid: 0, partialPaid: 0 }
+    );
+    const paymentCounts11 = services.reduce(
+        (acc, service) => {
+            if (service.service === "Flight") {
+                if (service.payment_status === "Paid") acc.paid++;
+                if (service.payment_status === "Not Paid") acc.notPaid++;
+                if (service.payment_status === "Partial Paid")
+                    acc.partialPaid++;
+            }
+            return acc;
+        },
+        { paid: 0, notPaid: 0, partialPaid: 0 }
+    );
+
+    const clientNameCounts = services.reduce((acc, service) => {
+        if (service?.service === "Visa") {
+            const clientName = service?.client?.name || "Unknown";
+            if (service?.payment_status === "Paid") {
+                acc[clientName] = (acc[clientName] || 0) + 1;
+            }
         }
-        if (service.payment_status === 'Partial Paid') {
-          acc.partialPaid += Math.floor(service?.sale || 0);
-          acc.partialPaidCount++;
+        return acc;
+    }, {});
+    const clientNameCountss = services.reduce((acc, service) => {
+        if (service?.service === "Flight") {
+            const clientName = service?.client?.name || "Unknown";
+            if (service?.payment_status === "Paid") {
+                acc[clientName] = (acc[clientName] || 0) + 1;
+            }
         }
-      }
-      return acc;
-    },
-    { paid: 0, notPaid: 0, partialPaid: 0, paidCount: 0, notPaidCount: 0, partialPaidCount: 0 }
-  );
+        return acc;
+    }, {});
 
-  const paymentCounts1 = services.reduce(
-    (acc, service) => {
-      if (service.service === 'Visa') {
-        if (service.payment_status === 'Paid') acc.paid++;
-        if (service.payment_status === 'Not Paid') acc.notPaid++;
-        if (service.payment_status === 'Partial Paid') acc.partialPaid++;
-      }
-      return acc;
-    },
-    { paid: 0, notPaid: 0, partialPaid: 0 }
-  );
-  const paymentCounts11 = services.reduce(
-  (acc, service) => {
-    if (service.service === 'Flight') {
-      if (service.payment_status === 'Paid') acc.paid++;
-      if (service.payment_status === 'Not Paid') acc.notPaid++;
-      if (service.payment_status === 'Partial Paid') acc.partialPaid++;
-    }
-    return acc;
-  },
-  { paid: 0, notPaid: 0, partialPaid: 0 }
-);
+    const clientNameCounts1 = services.reduce((acc, service) => {
+        if (service?.service === "Visa") {
+            const clientName = service?.client?.name || "Unknown";
+            if (
+                ["Paid", "Partial Paid", "Not Paid"].includes(
+                    service?.payment_status
+                )
+            ) {
+                acc[clientName] = (acc[clientName] || 0) + 1;
+            }
+        }
+        return acc;
+    }, {});
+    const clientNameCounts11 = services.reduce((acc, service) => {
+        if (service?.service === "Flight") {
+            const clientName = service?.client?.name || "Unknown";
+            if (
+                ["Paid", "Partial Paid", "Not Paid"].includes(
+                    service?.payment_status
+                )
+            ) {
+                acc[clientName] = (acc[clientName] || 0) + 1;
+            }
+        }
+        return acc;
+    }, {});
 
-const clientNameCounts = services.reduce((acc, service) => {
-    if (service?.service === 'Visa') {
-      const clientName = service?.client?.name || "Unknown";
-      if (service?.payment_status === "Paid") {
-        acc[clientName] = (acc[clientName] || 0) + 1;
-      }
-    }
-    return acc;
-  }, {});
-  const clientNameCountss = services.reduce((acc, service) => {
-    if (service?.service === 'Flight') {
-      const clientName = service?.client?.name || "Unknown";
-      if (service?.payment_status === "Paid") {
-        acc[clientName] = (acc[clientName] || 0) + 1;
-      }
-    }
-    return acc;
-  }, {});
+    const clientCounts = services.reduce((acc, service) => {
+        if (service?.service === "Visa") {
+            const clientName = service?.client?.name || "Unknown";
+            if (service?.payment_status === "Partial Paid") {
+                acc[clientName] = (acc[clientName] || 0) + 1;
+            }
+        }
+        return acc;
+    }, {});
+    const clientCountss = services.reduce((acc, service) => {
+        if (service?.service === "Flight") {
+            const clientName = service?.client?.name || "Unknown";
+            if (service?.payment_status === "Partial Paid") {
+                acc[clientName] = (acc[clientName] || 0) + 1;
+            }
+        }
+        return acc;
+    }, {});
 
-  const clientNameCounts1 = services.reduce((acc, service) => {
-    if (service?.service === 'Visa') {
-      const clientName = service?.client?.name || "Unknown";
-      if (["Paid", "Partial Paid", "Not Paid"].includes(service?.payment_status)) {
-        acc[clientName] = (acc[clientName] || 0) + 1;
-      }
-    }
-    return acc;
-  }, {});
-  const clientNameCounts11 = services.reduce((acc, service) => {
-    if (service?.service === 'Flight') {
-      const clientName = service?.client?.name || "Unknown";
-      if (["Paid", "Partial Paid", "Not Paid"].includes(service?.payment_status)) {
-        acc[clientName] = (acc[clientName] || 0) + 1;
-      }
-    }
-    return acc;
-  }, {});
+    const clientCounts1 = services.reduce((acc, service) => {
+        if (service?.service === "Visa") {
+            const clientName = service?.client?.name || "Unknown";
 
-  const clientCounts = services.reduce((acc, service) => {
-    if (service?.service === 'Visa') {
-      const clientName = service?.client?.name || "Unknown";
-      if (service?.payment_status === "Partial Paid") {
-        acc[clientName] = (acc[clientName] || 0) + 1;
-      }
-    }
-    return acc;
-  }, {});
-  const clientCountss = services.reduce((acc, service) => {
-    if (service?.service === 'Flight') {
-      const clientName = service?.client?.name || "Unknown";
-      if (service?.payment_status === "Partial Paid") {
-        acc[clientName] = (acc[clientName] || 0) + 1;
-      }
-    }
-    return acc;
-  }, {});
+            if (service?.payment_status === "Not Paid") {
+                acc[clientName] = (acc[clientName] || 0) + 1;
+            }
 
-  const clientCounts1 = services.reduce((acc, service) => {
-    if (service?.service === 'Visa') {
-      const clientName = service?.client?.name || "Unknown";
+            acc[`${clientName}_amount`] =
+                (acc[`${clientName}_amount`] || 0) + (service?.sale || 0);
+        }
+        return acc;
+    }, {});
+    const clientCounts11 = services.reduce((acc, service) => {
+        if (service?.service === "Flight") {
+            const clientName = service?.client?.name || "Unknown";
 
-      if (service?.payment_status === "Not Paid") {
-        acc[clientName] = (acc[clientName] || 0) + 1;
-      }
+            if (service?.payment_status === "Not Paid") {
+                acc[clientName] = (acc[clientName] || 0) + 1;
+            }
 
-      acc[`${clientName}_amount`] =
-        (acc[`${clientName}_amount`] || 0) + (service?.sale || 0);
-    }
-    return acc;
-  }, {});
-  const clientCounts11 = services.reduce((acc, service) => {
-    if (service?.service === 'Flight') {
-      const clientName = service?.client?.name || "Unknown";
+            acc[`${clientName}_amount`] =
+                (acc[`${clientName}_amount`] || 0) + (service?.sale || 0);
+        }
+        return acc;
+    }, {});
 
-      if (service?.payment_status === "Not Paid") {
-        acc[clientName] = (acc[clientName] || 0) + 1;
-      }
-
-      acc[`${clientName}_amount`] =
-        (acc[`${clientName}_amount`] || 0) + (service?.sale || 0);
-    }
-    return acc;
-  }, {});
-
-  const renderedClientNames = new Set();
-  const renderedClientNames1 = new Set();
-  const renderedClientNames3 = new Set();
-  const renderedClientNames4 = new Set();
-  const renderedClientName5 = new Set();
-  const renderedClientNames6 = new Set();
-  const renderedClientNames7 = new Set();
-  const renderedClientNames8 = new Set();
+    const renderedClientNames = new Set();
+    const renderedClientNames1 = new Set();
+    const renderedClientNames3 = new Set();
+    const renderedClientNames4 = new Set();
+    const renderedClientName5 = new Set();
+    const renderedClientNames6 = new Set();
+    const renderedClientNames7 = new Set();
+    const renderedClientNames8 = new Set();
 
     const [isOpen, setIsOpen] = useState(false);
     const toggleAccordion = () => setIsOpen(!isOpen);
 
-   const submit = (e) => {
+    const submit = (e) => {
         e.preventDefault();
         const queryParams = new URLSearchParams();
         if (data.from) queryParams.append("from", data.from);
@@ -254,6 +278,38 @@ const clientNameCounts = services.reduce((acc, service) => {
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg pb-6">
+                        {auth.user.role === "AGENT" && (
+                            <div className="flex p-6 pb-0 text-center">
+                                <div className="flex p-6 pb-0 font-bold">
+                                    Visa Details
+                                </div>
+                                <div className="w-1/4 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                    <p>Total</p>
+                                    <p className="text-3xl font-bold">
+                                        {totalClient.toLocaleString()}
+                                    </p>
+                                </div>
+                                <div className="w-1/4 p-4 bg-yellow-500 text-white rounded-lg">
+                                    <p>Pending</p>
+                                    <p className="text-3xl font-bold">
+                                        {total_pending_service.toLocaleString()}
+                                    </p>
+                                </div>
+                                <div className="w-1/4 p-4 bg-green-500 text-white rounded-lg ml-4">
+                                    <p>Approved</p>
+                                    <p className="text-3xl font-bold">
+                                        {total_approved_service.toLocaleString()}
+                                    </p>
+                                </div>
+                                <div className="w-1/4 p-4 bg-red-500 text-white rounded-lg ml-4">
+                                    <p>Rejected</p>
+                                    <p className="text-3xl font-bold">
+                                        {total_rejected_service.toLocaleString()}
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
                         {auth.user.role === "USER" && (
                             <div className="flex p-6 pb-0">
                                 <div className="w-1/4 p-4 bg-blue-500 text-white rounded-lg mr-4">
@@ -283,7 +339,8 @@ const clientNameCounts = services.reduce((acc, service) => {
                             </div>
                         )}
 
-                        {(auth.user.role === "ADMIN" || auth.user.role === "ACCOUNTANT") &&(
+                        {(auth.user.role === "ADMIN" ||
+                            auth.user.role === "ACCOUNTANT") && (
                             <>
                                 <div className="flex p-6 space-x-4">
                                     <div className="w-1/2">
@@ -394,7 +451,10 @@ const clientNameCounts = services.reduce((acc, service) => {
                                     <div className="w-full p-4 bg-green-500 text-white rounded-lg text-center">
                                         <p>Capital / Current Balance</p>
                                         <p className="text-3xl font-bold">
-                                        BDT {Math.abs(current_balance).toLocaleString()}
+                                            BDT{" "}
+                                            {Math.abs(
+                                                current_balance
+                                            ).toLocaleString()}
                                         </p>
                                     </div>
                                 </div>
@@ -411,41 +471,64 @@ const clientNameCounts = services.reduce((acc, service) => {
                                             className="cursor-pointer p-4 bg-blue-500 text-white font-bold rounded-t-lg flex items-center justify-between"
                                             onClick={toggleAccordion}
                                         >
-             <span>
-            Total Expense:{" "}
-            BDT {new Intl.NumberFormat("en-GB", {
-    style: "decimal",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-}).format(
-    Math.floor(
-        expenses.reduce((sum, purpose) => {
-            const total = parseFloat(purpose.total);
-            return isNaN(total) ? sum : sum + total;
-        }, 0)
-    )
-)}{" "}
-        </span>
-        <span> <Link
-                                                                    className="bg-green-500 text-white px-4 py-2 rounded"
-                                                                    href={route("payment.index")}
-                                                                >
-                                                                    Details
-                                                                </Link></span>
+                                            <span>
+                                                Total Expense: BDT{" "}
+                                                {new Intl.NumberFormat(
+                                                    "en-GB",
+                                                    {
+                                                        style: "decimal",
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                ).format(
+                                                    Math.floor(
+                                                        expenses.reduce(
+                                                            (sum, purpose) => {
+                                                                const total =
+                                                                    parseFloat(
+                                                                        purpose.total
+                                                                    );
+                                                                return isNaN(
+                                                                    total
+                                                                )
+                                                                    ? sum
+                                                                    : sum +
+                                                                          total;
+                                                            },
+                                                            0
+                                                        )
+                                                    )
+                                                )}{" "}
+                                            </span>
+                                            <span>
+                                                {" "}
+                                                <Link
+                                                    className="bg-green-500 text-white px-4 py-2 rounded"
+                                                    href={route(
+                                                        "payment.index"
+                                                    )}
+                                                >
+                                                    Details
+                                                </Link>
+                                            </span>
                                             {/* <span>{isOpen ? "▲" : "▼"}</span> */}
                                         </div>
                                         {/* {isOpen && ( */}
-                                            <div className="p-4 bg-blue-100 text-gray-800 rounded-b-lg">
-                                                <div className="overflow-x-auto overflow-y-auto h-37vh">
-                                                    <table className="w-full bg-white border border-gray-300">
-                                                        <thead>
-                                                        {expenses.length === 0 ? (
-    <tr>
-        <td colSpan="3" className="py-2 px-4 border-b text-center">
-            No data
-        </td>
-    </tr>
-) : (
+                                        <div className="p-4 bg-blue-100 text-gray-800 rounded-b-lg">
+                                            <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                                <table className="w-full bg-white border border-gray-300">
+                                                    <thead>
+                                                        {expenses.length ===
+                                                        0 ? (
+                                                            <tr>
+                                                                <td
+                                                                    colSpan="3"
+                                                                    className="py-2 px-4 border-b text-center"
+                                                                >
+                                                                    No data
+                                                                </td>
+                                                            </tr>
+                                                        ) : (
                                                             <tr>
                                                                 <th className="py-2 px-4 border-b text-center">
                                                                     Purpose
@@ -462,39 +545,56 @@ const clientNameCounts = services.reduce((acc, service) => {
                                                                 </Link>
                                                             </th> */}
                                                             </tr>
-
-                                                            )}
-                                                        </thead>
-                                                        <tbody>
-                                                        {expenses.length === 0 ? (
-                                                        ''
-    // <tr>
-    //     <td colSpan="3" className="py-2 px-4 border-b text-center">
-    //         No data found
-    //     </td>
-    // </tr>
-) : (
-    expenses
-    .filter(purpose => parseFloat(purpose.total) > 0) // Filter out entries with total <= 0
-    .map((purpose, index) => (
-      <tr key={index}>
-        <td className="py-2 px-4 border-b text-center">
-          {purpose.purpose}
-        </td>
-        <td className="py-2 px-4 border-b text-center">
-          {purpose.total
-            .toString()
-            .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
-        </td>
-        <td className="py-2 px-4 border-b text-center"></td>
-      </tr>
-    ))
-)}
-
-                                                        </tbody>
-                                                    </table>
-                                                </div>
+                                                        )}
+                                                    </thead>
+                                                    <tbody>
+                                                        {expenses.length === 0
+                                                            ? ""
+                                                            : // <tr>
+                                                              //     <td colSpan="3" className="py-2 px-4 border-b text-center">
+                                                              //         No data found
+                                                              //     </td>
+                                                              // </tr>
+                                                              expenses
+                                                                  .filter(
+                                                                      (
+                                                                          purpose
+                                                                      ) =>
+                                                                          parseFloat(
+                                                                              purpose.total
+                                                                          ) > 0
+                                                                  ) // Filter out entries with total <= 0
+                                                                  .map(
+                                                                      (
+                                                                          purpose,
+                                                                          index
+                                                                      ) => (
+                                                                          <tr
+                                                                              key={
+                                                                                  index
+                                                                              }
+                                                                          >
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      purpose.purpose
+                                                                                  }
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {purpose.total
+                                                                                      .toString()
+                                                                                      .replace(
+                                                                                          /\B(?=(\d{3})+(?!\d))/g,
+                                                                                          ","
+                                                                                      )}
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center"></td>
+                                                                          </tr>
+                                                                      )
+                                                                  )}
+                                                    </tbody>
+                                                </table>
                                             </div>
+                                        </div>
                                         {/* )} */}
                                     </div>
                                 </div>
@@ -503,30 +603,48 @@ const clientNameCounts = services.reduce((acc, service) => {
                                 </div>
                                 <div className="flex p-6 pt-2">
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>All Visa:                      {(
-                                                paymentCounts1.paid + paymentCounts1.partialPaid + paymentCounts1.notPaid
-                                            ).toLocaleString()}{" "}</p>
-                                        <p>Amount: BDT {" "}{totalSaleAmount.toLocaleString()}  </p>
-
+                                        <p>
+                                            All Visa:{" "}
+                                            {(
+                                                paymentCounts1.paid +
+                                                paymentCounts1.partialPaid +
+                                                paymentCounts1.notPaid
+                                            ).toLocaleString()}{" "}
+                                        </p>
+                                        <p>
+                                            Amount: BDT{" "}
+                                            {totalSaleAmount.toLocaleString()}{" "}
+                                        </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Paid: {paymentCounts1.paid} </p>
-                                        <p>Amount: BDT {" "}{paymentCounts.paid.toLocaleString()}</p>
-
+                                        <p>
+                                            Amount: BDT{" "}
+                                            {paymentCounts.paid.toLocaleString()}
+                                        </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Partially Paid: {paymentCounts1.partialPaid} </p>
-                                        <p>Amount: BDT {" "}{paymentCounts.partialPaid.toLocaleString()}</p>
-
+                                        <p>
+                                            Partially Paid:{" "}
+                                            {paymentCounts1.partialPaid}{" "}
+                                        </p>
+                                        <p>
+                                            Amount: BDT{" "}
+                                            {paymentCounts.partialPaid.toLocaleString()}
+                                        </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Not Paid: {paymentCounts1.notPaid}</p>
-                                        <p>Amount: BDT {" "}{paymentCounts.notPaid.toLocaleString()}</p>
-
+                                        <p>
+                                            Not Paid: {paymentCounts1.notPaid}
+                                        </p>
+                                        <p>
+                                            Amount: BDT{" "}
+                                            {paymentCounts.notPaid.toLocaleString()}
+                                        </p>
                                     </div>
                                 </div>
                                 {/* <div className="flex p-6 pb-0"> */}
-                                    {/* <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                {/* <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Visa</p>
                                         <p className="text-1xl">
                                            Vendor Due:{" "}
@@ -545,7 +663,7 @@ const clientNameCounts = services.reduce((acc, service) => {
                                         </p>
                                         <p className="text-1xl">Client Due: {0} BDT</p>
                                     </div> */}
-                                    {/* <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg mr-4">
+                                {/* <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg mr-4">
                                         <p>Package</p>
                                         <p className="text-1xl">
                                             Total Payable: {totalVendor} BDT
@@ -568,7 +686,7 @@ const clientNameCounts = services.reduce((acc, service) => {
                                 <div className="flex p-6 pb-0 pt-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
                                         <p className="mb-1 font-bold">
-                                          All Visa
+                                            All Visa
                                             {/* Total Vendor Due:{" "} */}
                                             {/* <b>
                                                 {total_payable_amount.toLocaleString()}{" "}
@@ -576,73 +694,148 @@ const clientNameCounts = services.reduce((acc, service) => {
                                             </b> */}
                                         </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
-                                        <table className="w-full bg-white border border-gray-300">
-                                            <thead>
-                                            {services.length === 0 ? (
-    <tr>
-        <td colSpan="3" className="py-2 px-4 border-b text-center">
-            No data
-        </td>
-    </tr>
-) : (
-                                                <tr>
-                                                <th className="py-2 px-4 border-b text-center">Name</th>
-                                                <th className="py-2 px-4 border-b text-center">Count</th>
-                                                <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
-                                                </tr>
-)}
-                                            </thead>
-                                            <tbody>
-                                            {services.length > 0 ? (
-  services
-    .filter((service) => {
-      const clientName = service?.client?.name || "Unknown";
-      const serviceType = service?.service || "";
+                                            <table className="w-full bg-white border border-gray-300">
+                                                <thead>
+                                                    {services.length === 0 ? (
+                                                        <tr>
+                                                            <td
+                                                                colSpan="3"
+                                                                className="py-2 px-4 border-b text-center"
+                                                            >
+                                                                No data
+                                                            </td>
+                                                        </tr>
+                                                    ) : (
+                                                        <tr>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Name
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Count
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Amount (BDT)
+                                                            </th>
+                                                        </tr>
+                                                    )}
+                                                </thead>
+                                                <tbody>
+                                                    {services.length > 0
+                                                        ? services
+                                                              .filter(
+                                                                  (service) => {
+                                                                      const clientName =
+                                                                          service
+                                                                              ?.client
+                                                                              ?.name ||
+                                                                          "Unknown";
+                                                                      const serviceType =
+                                                                          service?.service ||
+                                                                          "";
 
-      // Only show if service is "Visa"
-      if (serviceType !== "Visa") {
-        return false;
-      }
+                                                                      // Only show if service is "Visa"
+                                                                      if (
+                                                                          serviceType !==
+                                                                          "Visa"
+                                                                      ) {
+                                                                          return false;
+                                                                      }
 
-      // Skip duplicate client names
-      if (renderedClientNames1.has(clientName)) {
-        return false;
-      }
+                                                                      // Skip duplicate client names
+                                                                      if (
+                                                                          renderedClientNames1.has(
+                                                                              clientName
+                                                                          )
+                                                                      ) {
+                                                                          return false;
+                                                                      }
 
-      // Mark the clientName as rendered
-      renderedClientNames1.add(clientName);
-      return true;
-    })
-    .map((service, index) => {
-      const clientName = service?.client?.name || "Unknown";
+                                                                      // Mark the clientName as rendered
+                                                                      renderedClientNames1.add(
+                                                                          clientName
+                                                                      );
+                                                                      return true;
+                                                                  }
+                                                              )
+                                                              .map(
+                                                                  (
+                                                                      service,
+                                                                      index
+                                                                  ) => {
+                                                                      const clientName =
+                                                                          service
+                                                                              ?.client
+                                                                              ?.name ||
+                                                                          "Unknown";
 
-      // Calculate total services count for the client
-      const clientCount = clientNameCounts1[clientName] || 0;
+                                                                      // Calculate total services count for the client
+                                                                      const clientCount =
+                                                                          clientNameCounts1[
+                                                                              clientName
+                                                                          ] ||
+                                                                          0;
 
-      // Calculate total payment amount for the client
-      const totalPaymentAmount = services
-        .filter((s) => s?.client?.name === clientName && s?.service === "Visa") // Ensure service is "Visa"
-        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Convert sale to integer safely
+                                                                      // Calculate total payment amount for the client
+                                                                      const totalPaymentAmount =
+                                                                          services
+                                                                              .filter(
+                                                                                  (
+                                                                                      s
+                                                                                  ) =>
+                                                                                      s
+                                                                                          ?.client
+                                                                                          ?.name ===
+                                                                                          clientName &&
+                                                                                      s?.service ===
+                                                                                          "Visa"
+                                                                              ) // Ensure service is "Visa"
+                                                                              .reduce(
+                                                                                  (
+                                                                                      sum,
+                                                                                      s
+                                                                                  ) =>
+                                                                                      sum +
+                                                                                      (parseInt(
+                                                                                          s?.sale
+                                                                                      ) ||
+                                                                                          0),
+                                                                                  0
+                                                                              ); // Convert sale to integer safely
 
-      if (clientCount === 0) {
-        return null;
-      }
+                                                                      if (
+                                                                          clientCount ===
+                                                                          0
+                                                                      ) {
+                                                                          return null;
+                                                                      }
 
-      return (
-        <tr key={index}>
-          <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td>
-          <td className="py-2 px-4 border-b text-center">
-            {totalPaymentAmount.toLocaleString("en-BD")}
-          </td>
-        </tr>
-      );
-    })
-) : (
-    ''
-)}
-
-                                            </tbody>
+                                                                      return (
+                                                                          <tr
+                                                                              key={
+                                                                                  index
+                                                                              }
+                                                                          >
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientName
+                                                                                  }
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientCount
+                                                                                  }
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {totalPaymentAmount.toLocaleString(
+                                                                                      "en-BD"
+                                                                                  )}
+                                                                              </td>
+                                                                          </tr>
+                                                                      );
+                                                                  }
+                                                              )
+                                                        : ""}
+                                                </tbody>
                                             </table>
                                         </div>
                                     </div>
@@ -658,65 +851,167 @@ const clientNameCounts = services.reduce((acc, service) => {
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
-                                                {services.filter((service) => service?.payment_status === "Paid" && service?.sale > 0 && service?.service==="Visa").length === 0 ? (
-    <tr>
-        <td colSpan="3" className="py-2 px-4 border-b text-center">
-            No data
-        </td>
-    </tr>
-) : (
-                                                    <tr>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                            Name
-                                                        </th>
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Count
-                                                        </th>
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Amount (BDT)
-                                                        </th>
-                                                    </tr>
-)}
+                                                    {services.filter(
+                                                        (service) =>
+                                                            service?.payment_status ===
+                                                                "Paid" &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Visa"
+                                                    ).length === 0 ? (
+                                                        <tr>
+                                                            <td
+                                                                colSpan="3"
+                                                                className="py-2 px-4 border-b text-center"
+                                                            >
+                                                                No data
+                                                            </td>
+                                                        </tr>
+                                                    ) : (
+                                                        <tr>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Name
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Count
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Amount (BDT)
+                                                            </th>
+                                                        </tr>
+                                                    )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Paid" && service?.sale > 0 && service?.service === "Visa").length === 0 ? (
-  ''
-) : (
-  services
-    .filter((service) => service?.payment_status === "Paid" && service?.service === "Visa") // Filter for "Paid" and "Visa" services
-    .reduce((acc, service) => {
-      const clientName = service?.client?.name || "Unknown";
+                                                    {services.filter(
+                                                        (service) =>
+                                                            service?.payment_status ===
+                                                                "Paid" &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Visa"
+                                                    ).length === 0
+                                                        ? ""
+                                                        : services
+                                                              .filter(
+                                                                  (service) =>
+                                                                      service?.payment_status ===
+                                                                          "Paid" &&
+                                                                      service?.service ===
+                                                                          "Visa"
+                                                              ) // Filter for "Paid" and "Visa" services
+                                                              .reduce(
+                                                                  (
+                                                                      acc,
+                                                                      service
+                                                                  ) => {
+                                                                      const clientName =
+                                                                          service
+                                                                              ?.client
+                                                                              ?.name ||
+                                                                          "Unknown";
 
-      // Skip duplicate client names
-      if (acc.some(item => item.clientName === clientName)) {
-        return acc;
-      }
+                                                                      // Skip duplicate client names
+                                                                      if (
+                                                                          acc.some(
+                                                                              (
+                                                                                  item
+                                                                              ) =>
+                                                                                  item.clientName ===
+                                                                                  clientName
+                                                                          )
+                                                                      ) {
+                                                                          return acc;
+                                                                      }
 
-      // Accumulate total payment for the client
-      const clientCount = clientNameCounts[clientName] || 0;
-      const totalPaymentAmount = services
-        .filter((s) => s?.client?.name === clientName && s?.payment_status === "Paid" && s?.service === "Visa")
-        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Sum the payments
+                                                                      // Accumulate total payment for the client
+                                                                      const clientCount =
+                                                                          clientNameCounts[
+                                                                              clientName
+                                                                          ] ||
+                                                                          0;
+                                                                      const totalPaymentAmount =
+                                                                          services
+                                                                              .filter(
+                                                                                  (
+                                                                                      s
+                                                                                  ) =>
+                                                                                      s
+                                                                                          ?.client
+                                                                                          ?.name ===
+                                                                                          clientName &&
+                                                                                      s?.payment_status ===
+                                                                                          "Paid" &&
+                                                                                      s?.service ===
+                                                                                          "Visa"
+                                                                              )
+                                                                              .reduce(
+                                                                                  (
+                                                                                      sum,
+                                                                                      s
+                                                                                  ) =>
+                                                                                      sum +
+                                                                                      (parseInt(
+                                                                                          s?.sale
+                                                                                      ) ||
+                                                                                          0),
+                                                                                  0
+                                                                              ); // Sum the payments
 
-      if (clientCount > 0) {
-        acc.push({ clientName, clientCount, totalPaymentAmount });
-      }
-      return acc;
-    }, []) // Reduce to accumulate data for each client
-    .map((item, index) => {
-      const { clientName, clientCount, totalPaymentAmount } = item;
+                                                                      if (
+                                                                          clientCount >
+                                                                          0
+                                                                      ) {
+                                                                          acc.push(
+                                                                              {
+                                                                                  clientName,
+                                                                                  clientCount,
+                                                                                  totalPaymentAmount,
+                                                                              }
+                                                                          );
+                                                                      }
+                                                                      return acc;
+                                                                  },
+                                                                  []
+                                                              ) // Reduce to accumulate data for each client
+                                                              .map(
+                                                                  (
+                                                                      item,
+                                                                      index
+                                                                  ) => {
+                                                                      const {
+                                                                          clientName,
+                                                                          clientCount,
+                                                                          totalPaymentAmount,
+                                                                      } = item;
 
-      return (
-        <tr key={index}>
-          <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td>
-          <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Show total payment as integer */}
-          </td>
-        </tr>
-      );
-    })
-)}
+                                                                      return (
+                                                                          <tr
+                                                                              key={
+                                                                                  index
+                                                                              }
+                                                                          >
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientName
+                                                                                  }
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientCount
+                                                                                  }
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {Math.floor(
+                                                                                      totalPaymentAmount
+                                                                                  ).toLocaleString(
+                                                                                      "en-BD"
+                                                                                  )}{" "}
+                                                                                  {/* Show total payment as integer */}
+                                                                              </td>
+                                                                          </tr>
+                                                                      );
+                                                                  }
+                                                              )}
                                                 </tbody>
                                             </table>
                                         </div>
@@ -724,70 +1019,129 @@ const clientNameCounts = services.reduce((acc, service) => {
                                 </div>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
-                                    <p className="mb-1 font-bold">
-      Total Collection:{" "}
-      <b>
-        {/* Format the total credit amount for service "Visa" with commas and two decimals */}
-        BDT{" "}
-        {new Intl.NumberFormat("en-BD", {
-  style: "decimal",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-}).format(
-  services
-    .filter(client => client.service === "Visa" &&
-      (client.payment_status === "Paid" || client.payment_status === "Partial Paid")) // Filter clients by Visa service and payment status
-    .reduce(
-      (total, client) => total + (parseFloat(client.sale) || 0),
-      0
-    )
-)}
-      </b>
-    </p>
-    <div className="overflow-x-auto overflow-y-auto h-37vh">
-      <table className="w-full bg-white border border-gray-300">
-        <thead>
-           {services.filter((service) => (service?.payment_status === "Paid" || service?.payment_status === "Partial Paid") && service?.sale > 0 && service?.service==="Visa").length === 0 ? (
-          //                                           ''
-          // {services.length > 0 ? (
-            <tr>
-              <td colSpan="2" className="py-2 px-4 border-b text-center">
-                No data
-              </td>
-            </tr>
-          ) : (
-            <tr>
-              <th className="py-2 px-4 border-b text-center">Client</th>
-              <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
-            </tr>
-          )}
-        </thead>
-        <tbody>
-        {services.length === 0 ? '' : (
-  services
-    .filter(
-      (client) =>
-        parseFloat(client.sale) > 0 &&
-        client.service === "Visa" &&
-        (client.payment_status === "Paid" || client.payment_status === "Partial Paid")
-    )
-    .map((client, index) => (
-      <tr key={index}>
-        <td className="py-2 px-4 border-b text-center">{client.client.name}</td>
-        <td className="py-2 px-4 border-b text-center">
-          {/* Format client sale amount with commas */}
-          {new Intl.NumberFormat("en-BD", {
-            style: "decimal",
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }).format(parseFloat(client.sale) || 0)}
-        </td>
-      </tr>
-    ))
-)}
-        </tbody>
-      </table>
-    </div>
+                                        <p className="mb-1 font-bold">
+                                            Total Collection:{" "}
+                                            <b>
+                                                {/* Format the total credit amount for service "Visa" with commas and two decimals */}
+                                                BDT{" "}
+                                                {new Intl.NumberFormat(
+                                                    "en-BD",
+                                                    {
+                                                        style: "decimal",
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                ).format(
+                                                    services
+                                                        .filter(
+                                                            (client) =>
+                                                                client.service ===
+                                                                    "Visa" &&
+                                                                (client.payment_status ===
+                                                                    "Paid" ||
+                                                                    client.payment_status ===
+                                                                        "Partial Paid")
+                                                        ) // Filter clients by Visa service and payment status
+                                                        .reduce(
+                                                            (total, client) =>
+                                                                total +
+                                                                (parseFloat(
+                                                                    client.sale
+                                                                ) || 0),
+                                                            0
+                                                        )
+                                                )}
+                                            </b>
+                                        </p>
+                                        <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                            <table className="w-full bg-white border border-gray-300">
+                                                <thead>
+                                                    {services.filter(
+                                                        (service) =>
+                                                            (service?.payment_status ===
+                                                                "Paid" ||
+                                                                service?.payment_status ===
+                                                                    "Partial Paid") &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Visa"
+                                                    ).length === 0 ? (
+                                                        //                                           ''
+                                                        // {services.length > 0 ? (
+                                                        <tr>
+                                                            <td
+                                                                colSpan="2"
+                                                                className="py-2 px-4 border-b text-center"
+                                                            >
+                                                                No data
+                                                            </td>
+                                                        </tr>
+                                                    ) : (
+                                                        <tr>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Client
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Amount (BDT)
+                                                            </th>
+                                                        </tr>
+                                                    )}
+                                                </thead>
+                                                <tbody>
+                                                    {services.length === 0
+                                                        ? ""
+                                                        : services
+                                                              .filter(
+                                                                  (client) =>
+                                                                      parseFloat(
+                                                                          client.sale
+                                                                      ) > 0 &&
+                                                                      client.service ===
+                                                                          "Visa" &&
+                                                                      (client.payment_status ===
+                                                                          "Paid" ||
+                                                                          client.payment_status ===
+                                                                              "Partial Paid")
+                                                              )
+                                                              .map(
+                                                                  (
+                                                                      client,
+                                                                      index
+                                                                  ) => (
+                                                                      <tr
+                                                                          key={
+                                                                              index
+                                                                          }
+                                                                      >
+                                                                          <td className="py-2 px-4 border-b text-center">
+                                                                              {
+                                                                                  client
+                                                                                      .client
+                                                                                      .name
+                                                                              }
+                                                                          </td>
+                                                                          <td className="py-2 px-4 border-b text-center">
+                                                                              {/* Format client sale amount with commas */}
+                                                                              {new Intl.NumberFormat(
+                                                                                  "en-BD",
+                                                                                  {
+                                                                                      style: "decimal",
+                                                                                      minimumFractionDigits: 2,
+                                                                                      maximumFractionDigits: 2,
+                                                                                  }
+                                                                              ).format(
+                                                                                  parseFloat(
+                                                                                      client.sale
+                                                                                  ) ||
+                                                                                      0
+                                                                              )}
+                                                                          </td>
+                                                                      </tr>
+                                                                  )
+                                                              )}
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
                                         <p className="mb-1 font-bold">
@@ -801,231 +1155,534 @@ const clientNameCounts = services.reduce((acc, service) => {
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
-                                                {services.filter((service) => service?.payment_status === "Not Paid" && service?.sale > 0 && service?.service==="Visa").length === 0 ? (
-    <tr>
-        <td colSpan="3" className="py-2 px-4 border-b text-center">
-            No data
-        </td>
-    </tr>
-) : (
-                                                    <tr>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                            Name
-                                                        </th>
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Count
-                                                        </th>
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Amount (BDT)
-                                                        </th>
-                                                    </tr>
-)}
+                                                    {services.filter(
+                                                        (service) =>
+                                                            service?.payment_status ===
+                                                                "Not Paid" &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Visa"
+                                                    ).length === 0 ? (
+                                                        <tr>
+                                                            <td
+                                                                colSpan="3"
+                                                                className="py-2 px-4 border-b text-center"
+                                                            >
+                                                                No data
+                                                            </td>
+                                                        </tr>
+                                                    ) : (
+                                                        <tr>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Name
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Count
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Amount (BDT)
+                                                            </th>
+                                                        </tr>
+                                                    )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Not Paid" && service?.sale > 0 && service?.service === "Visa").length === 0 ? (
-  '' // If no "Not Paid" Visa services, render nothing
-) : (
-  services
-    .filter((service) => service?.payment_status === "Not Paid" && service?.service === "Visa") // Filter for "Not Paid" and "Visa" services
-    .reduce((acc, service) => {
-      const clientName = service?.client?.name || "Unknown";
+                                                    {services.filter(
+                                                        (service) =>
+                                                            service?.payment_status ===
+                                                                "Not Paid" &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Visa"
+                                                    ).length === 0
+                                                        ? "" // If no "Not Paid" Visa services, render nothing
+                                                        : services
+                                                              .filter(
+                                                                  (service) =>
+                                                                      service?.payment_status ===
+                                                                          "Not Paid" &&
+                                                                      service?.service ===
+                                                                          "Visa"
+                                                              ) // Filter for "Not Paid" and "Visa" services
+                                                              .reduce(
+                                                                  (
+                                                                      acc,
+                                                                      service
+                                                                  ) => {
+                                                                      const clientName =
+                                                                          service
+                                                                              ?.client
+                                                                              ?.name ||
+                                                                          "Unknown";
 
-      // Skip if client is already added to the accumulator
-      if (acc.some(item => item.clientName === clientName)) {
-        return acc;
-      }
+                                                                      // Skip if client is already added to the accumulator
+                                                                      if (
+                                                                          acc.some(
+                                                                              (
+                                                                                  item
+                                                                              ) =>
+                                                                                  item.clientName ===
+                                                                                  clientName
+                                                                          )
+                                                                      ) {
+                                                                          return acc;
+                                                                      }
 
-      // Sum all the payments for this client with "Not Paid" and "Visa" service
-      const totalPaymentAmount = services
-        .filter((s) => s?.client?.name === clientName && s?.payment_status === "Not Paid" && s?.service === "Visa")
-        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Safely sum the sale values
+                                                                      // Sum all the payments for this client with "Not Paid" and "Visa" service
+                                                                      const totalPaymentAmount =
+                                                                          services
+                                                                              .filter(
+                                                                                  (
+                                                                                      s
+                                                                                  ) =>
+                                                                                      s
+                                                                                          ?.client
+                                                                                          ?.name ===
+                                                                                          clientName &&
+                                                                                      s?.payment_status ===
+                                                                                          "Not Paid" &&
+                                                                                      s?.service ===
+                                                                                          "Visa"
+                                                                              )
+                                                                              .reduce(
+                                                                                  (
+                                                                                      sum,
+                                                                                      s
+                                                                                  ) =>
+                                                                                      sum +
+                                                                                      (parseInt(
+                                                                                          s?.sale
+                                                                                      ) ||
+                                                                                          0),
+                                                                                  0
+                                                                              ); // Safely sum the sale values
 
-      const clientCount = services.filter((s) => s?.client?.name === clientName && s?.payment_status === "Not Paid" && s?.service === "Visa").length;
+                                                                      const clientCount =
+                                                                          services.filter(
+                                                                              (
+                                                                                  s
+                                                                              ) =>
+                                                                                  s
+                                                                                      ?.client
+                                                                                      ?.name ===
+                                                                                      clientName &&
+                                                                                  s?.payment_status ===
+                                                                                      "Not Paid" &&
+                                                                                  s?.service ===
+                                                                                      "Visa"
+                                                                          ).length;
 
-      if (clientCount > 0) {
-        acc.push({ clientName, clientCount, totalPaymentAmount });
-      }
-      return acc;
-    }, []) // Use reduce to accumulate each client's data
-    .map((item, index) => {
-      const { clientName, clientCount, totalPaymentAmount } = item;
+                                                                      if (
+                                                                          clientCount >
+                                                                          0
+                                                                      ) {
+                                                                          acc.push(
+                                                                              {
+                                                                                  clientName,
+                                                                                  clientCount,
+                                                                                  totalPaymentAmount,
+                                                                              }
+                                                                          );
+                                                                      }
+                                                                      return acc;
+                                                                  },
+                                                                  []
+                                                              ) // Use reduce to accumulate each client's data
+                                                              .map(
+                                                                  (
+                                                                      item,
+                                                                      index
+                                                                  ) => {
+                                                                      const {
+                                                                          clientName,
+                                                                          clientCount,
+                                                                          totalPaymentAmount,
+                                                                      } = item;
 
-      return (
-        <tr key={index}>
-          <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display the count of "Not Paid" services */}
-          <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
-          </td>
-        </tr>
-      );
-    })
-)}
+                                                                      return (
+                                                                          <tr
+                                                                              key={
+                                                                                  index
+                                                                              }
+                                                                          >
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientName
+                                                                                  }
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientCount
+                                                                                  }
+                                                                              </td>{" "}
+                                                                              {/* Display the count of "Not Paid" services */}
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {Math.floor(
+                                                                                      totalPaymentAmount
+                                                                                  ).toLocaleString(
+                                                                                      "en-BD"
+                                                                                  )}{" "}
+                                                                                  {/* Format the total payment as integer */}
+                                                                              </td>
+                                                                          </tr>
+                                                                      );
+                                                                  }
+                                                              )}
                                                 </tbody>
                                             </table>
                                         </div>
                                     </div>
                                 </div>
-<div className="flex p-6 pb-0 font-bold">
+                                <div className="flex p-6 pb-0 font-bold">
                                     Flight Details
                                 </div>
                                 <div className="flex p-6 pt-2">
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>All Flight:                      {(
-                                                paymentCounts11.paid + paymentCounts11.partialPaid + paymentCounts11.notPaid
-                                            ).toLocaleString()}{" "}</p>
-                                        <p>Amount: BDT {" "}{totalSaleAmountt.toLocaleString()}  </p>
-
+                                        <p>
+                                            All Flight:{" "}
+                                            {(
+                                                paymentCounts11.paid +
+                                                paymentCounts11.partialPaid +
+                                                paymentCounts11.notPaid
+                                            ).toLocaleString()}{" "}
+                                        </p>
+                                        <p>
+                                            Amount: BDT{" "}
+                                            {totalSaleAmountt.toLocaleString()}{" "}
+                                        </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                         <p>Paid: {paymentCounts11.paid} </p>
-                                        <p>Amount: BDT {" "}{paymentCountss.paid.toLocaleString()}</p>
-
+                                        <p>
+                                            Amount: BDT{" "}
+                                            {paymentCountss.paid.toLocaleString()}
+                                        </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Partially Paid: {paymentCounts11.partialPaid} </p>
-                                        <p>Amount: BDT {" "}{paymentCountss.partialPaid.toLocaleString()}</p>
-
+                                        <p>
+                                            Partially Paid:{" "}
+                                            {paymentCounts11.partialPaid}{" "}
+                                        </p>
+                                        <p>
+                                            Amount: BDT{" "}
+                                            {paymentCountss.partialPaid.toLocaleString()}
+                                        </p>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">
-                                        <p>Not Paid: {paymentCounts11.notPaid}</p>
-                                        <p>Amount: BDT {" "}{paymentCountss.notPaid.toLocaleString()}</p>
-
+                                        <p>
+                                            Not Paid: {paymentCounts11.notPaid}
+                                        </p>
+                                        <p>
+                                            Amount: BDT{" "}
+                                            {paymentCountss.notPaid.toLocaleString()}
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="flex p-6 pb-0 pt-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
                                         <p className="mb-1 font-bold">
-                                          All Flight
-                                        </p>
-                                        <div className="overflow-x-auto overflow-y-auto h-37vh">
-                                        <table className="w-full bg-white border border-gray-300">
-                                            <thead>
-                                            {services.length === 0 ? (
-    <tr>
-        <td colSpan="3" className="py-2 px-4 border-b text-center">
-            No data
-        </td>
-    </tr>
-) : (
-                                                <tr>
-                                                <th className="py-2 px-4 border-b text-center">Name</th>
-                                                <th className="py-2 px-4 border-b text-center">Count</th>
-                                                <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
-                                                </tr>
-)}
-                                            </thead>
-                                            <tbody>
-                                            {services.filter((service) => service?.service === "Flight" && service?.sale > 0).length === 0 ? (
-  '' // If no "Flight" services, render nothing
-) : (
-  services
-    .filter((service) => service?.service === "Flight") // Filter for "Flight" services only
-    .reduce((acc, service) => {
-      const clientName = service?.client?.name || "Unknown";
-
-      // Skip if client is already added to the accumulator
-      if (acc.some(item => item.clientName === clientName)) {
-        return acc;
-      }
-
-      // Sum all the payments for this client with "Flight" service
-      const totalPaymentAmount = services
-        .filter((s) => s?.client?.name === clientName && s?.service === "Flight")
-        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Sum the sale values for this client
-
-      const clientCount = services.filter((s) => s?.client?.name === clientName && s?.service === "Flight").length;
-
-      if (clientCount > 0) {
-        acc.push({ clientName, clientCount, totalPaymentAmount });
-      }
-      return acc;
-    }, []) // Use reduce to accumulate each client's data
-    .map((item, index) => {
-      const { clientName, clientCount, totalPaymentAmount } = item;
-
-      return (
-        <tr key={index}>
-          <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display count of "Flight" services */}
-          <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
-          </td>
-        </tr>
-      );
-    })
-)}
-
-                                            </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
-                                        <p className="mb-1 font-bold">
-                                            Paid
+                                            All Flight
                                         </p>
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
-                                                {services.filter((service) => service?.payment_status === "Paid" && service?.sale > 0 && service?.service==="Flight").length === 0 ? (
-    <tr>
-        <td colSpan="3" className="py-2 px-4 border-b text-center">
-            No data
-        </td>
-    </tr>
-) : (
-                                                    <tr>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                            Name
-                                                        </th>
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Count
-                                                        </th>
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Amount (BDT)
-                                                        </th>
-                                                    </tr>
-)}
+                                                    {services.length === 0 ? (
+                                                        <tr>
+                                                            <td
+                                                                colSpan="3"
+                                                                className="py-2 px-4 border-b text-center"
+                                                            >
+                                                                No data
+                                                            </td>
+                                                        </tr>
+                                                    ) : (
+                                                        <tr>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Name
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Count
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Amount (BDT)
+                                                            </th>
+                                                        </tr>
+                                                    )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Paid" && service?.sale > 0 && service?.service === "Flight").length === 0 ? (
-  '' // If no "Flight" services with "Paid" status, render nothing
-) : (
-  services
-    .filter((service) => service?.payment_status === "Paid" && service?.service === "Flight") // Filter for "Paid" and "Flight"
-    .reduce((acc, service) => {
-      const clientName = service?.client?.name || "Unknown";
+                                                    {services.filter(
+                                                        (service) =>
+                                                            service?.service ===
+                                                                "Flight" &&
+                                                            service?.sale > 0
+                                                    ).length === 0
+                                                        ? "" // If no "Flight" services, render nothing
+                                                        : services
+                                                              .filter(
+                                                                  (service) =>
+                                                                      service?.service ===
+                                                                      "Flight"
+                                                              ) // Filter for "Flight" services only
+                                                              .reduce(
+                                                                  (
+                                                                      acc,
+                                                                      service
+                                                                  ) => {
+                                                                      const clientName =
+                                                                          service
+                                                                              ?.client
+                                                                              ?.name ||
+                                                                          "Unknown";
 
-      // Skip if the client has already been added to the accumulator
-      const existingClient = acc.find(item => item.clientName === clientName);
-      if (existingClient) {
-        existingClient.totalPaymentAmount += service?.sale || 0; // Add the sale amount to the existing total
-        existingClient.clientCount += 1; // Increment the count for this client
-      } else {
-        // If client doesn't exist in the accumulator, create a new entry
-        acc.push({
-          clientName,
-          clientCount: 1, // Start with 1 service for this client
-          totalPaymentAmount: service?.sale || 0, // Set the initial sale amount
-        });
-      }
+                                                                      // Skip if client is already added to the accumulator
+                                                                      if (
+                                                                          acc.some(
+                                                                              (
+                                                                                  item
+                                                                              ) =>
+                                                                                  item.clientName ===
+                                                                                  clientName
+                                                                          )
+                                                                      ) {
+                                                                          return acc;
+                                                                      }
 
-      return acc;
-    }, []) // Use reduce to accumulate each client's data
-    .map((item, index) => {
-      const { clientName, clientCount, totalPaymentAmount } = item;
+                                                                      // Sum all the payments for this client with "Flight" service
+                                                                      const totalPaymentAmount =
+                                                                          services
+                                                                              .filter(
+                                                                                  (
+                                                                                      s
+                                                                                  ) =>
+                                                                                      s
+                                                                                          ?.client
+                                                                                          ?.name ===
+                                                                                          clientName &&
+                                                                                      s?.service ===
+                                                                                          "Flight"
+                                                                              )
+                                                                              .reduce(
+                                                                                  (
+                                                                                      sum,
+                                                                                      s
+                                                                                  ) =>
+                                                                                      sum +
+                                                                                      (parseInt(
+                                                                                          s?.sale
+                                                                                      ) ||
+                                                                                          0),
+                                                                                  0
+                                                                              ); // Sum the sale values for this client
 
-      return (
-        <tr key={index}>
-          <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display count of "Flight" services */}
-          <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
-          </td>
-        </tr>
-      );
-    })
-)}
+                                                                      const clientCount =
+                                                                          services.filter(
+                                                                              (
+                                                                                  s
+                                                                              ) =>
+                                                                                  s
+                                                                                      ?.client
+                                                                                      ?.name ===
+                                                                                      clientName &&
+                                                                                  s?.service ===
+                                                                                      "Flight"
+                                                                          ).length;
+
+                                                                      if (
+                                                                          clientCount >
+                                                                          0
+                                                                      ) {
+                                                                          acc.push(
+                                                                              {
+                                                                                  clientName,
+                                                                                  clientCount,
+                                                                                  totalPaymentAmount,
+                                                                              }
+                                                                          );
+                                                                      }
+                                                                      return acc;
+                                                                  },
+                                                                  []
+                                                              ) // Use reduce to accumulate each client's data
+                                                              .map(
+                                                                  (
+                                                                      item,
+                                                                      index
+                                                                  ) => {
+                                                                      const {
+                                                                          clientName,
+                                                                          clientCount,
+                                                                          totalPaymentAmount,
+                                                                      } = item;
+
+                                                                      return (
+                                                                          <tr
+                                                                              key={
+                                                                                  index
+                                                                              }
+                                                                          >
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientName
+                                                                                  }
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientCount
+                                                                                  }
+                                                                              </td>{" "}
+                                                                              {/* Display count of "Flight" services */}
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {Math.floor(
+                                                                                      totalPaymentAmount
+                                                                                  ).toLocaleString(
+                                                                                      "en-BD"
+                                                                                  )}{" "}
+                                                                                  {/* Format the total payment as integer */}
+                                                                              </td>
+                                                                          </tr>
+                                                                      );
+                                                                  }
+                                                              )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
+                                        <p className="mb-1 font-bold">Paid</p>
+                                        <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                            <table className="w-full bg-white border border-gray-300">
+                                                <thead>
+                                                    {services.filter(
+                                                        (service) =>
+                                                            service?.payment_status ===
+                                                                "Paid" &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Flight"
+                                                    ).length === 0 ? (
+                                                        <tr>
+                                                            <td
+                                                                colSpan="3"
+                                                                className="py-2 px-4 border-b text-center"
+                                                            >
+                                                                No data
+                                                            </td>
+                                                        </tr>
+                                                    ) : (
+                                                        <tr>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Name
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Count
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Amount (BDT)
+                                                            </th>
+                                                        </tr>
+                                                    )}
+                                                </thead>
+                                                <tbody>
+                                                    {services.filter(
+                                                        (service) =>
+                                                            service?.payment_status ===
+                                                                "Paid" &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Flight"
+                                                    ).length === 0
+                                                        ? "" // If no "Flight" services with "Paid" status, render nothing
+                                                        : services
+                                                              .filter(
+                                                                  (service) =>
+                                                                      service?.payment_status ===
+                                                                          "Paid" &&
+                                                                      service?.service ===
+                                                                          "Flight"
+                                                              ) // Filter for "Paid" and "Flight"
+                                                              .reduce(
+                                                                  (
+                                                                      acc,
+                                                                      service
+                                                                  ) => {
+                                                                      const clientName =
+                                                                          service
+                                                                              ?.client
+                                                                              ?.name ||
+                                                                          "Unknown";
+
+                                                                      // Skip if the client has already been added to the accumulator
+                                                                      const existingClient =
+                                                                          acc.find(
+                                                                              (
+                                                                                  item
+                                                                              ) =>
+                                                                                  item.clientName ===
+                                                                                  clientName
+                                                                          );
+                                                                      if (
+                                                                          existingClient
+                                                                      ) {
+                                                                          existingClient.totalPaymentAmount +=
+                                                                              service?.sale ||
+                                                                              0; // Add the sale amount to the existing total
+                                                                          existingClient.clientCount += 1; // Increment the count for this client
+                                                                      } else {
+                                                                          // If client doesn't exist in the accumulator, create a new entry
+                                                                          acc.push(
+                                                                              {
+                                                                                  clientName,
+                                                                                  clientCount: 1, // Start with 1 service for this client
+                                                                                  totalPaymentAmount:
+                                                                                      service?.sale ||
+                                                                                      0, // Set the initial sale amount
+                                                                              }
+                                                                          );
+                                                                      }
+
+                                                                      return acc;
+                                                                  },
+                                                                  []
+                                                              ) // Use reduce to accumulate each client's data
+                                                              .map(
+                                                                  (
+                                                                      item,
+                                                                      index
+                                                                  ) => {
+                                                                      const {
+                                                                          clientName,
+                                                                          clientCount,
+                                                                          totalPaymentAmount,
+                                                                      } = item;
+
+                                                                      return (
+                                                                          <tr
+                                                                              key={
+                                                                                  index
+                                                                              }
+                                                                          >
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientName
+                                                                                  }
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientCount
+                                                                                  }
+                                                                              </td>{" "}
+                                                                              {/* Display count of "Flight" services */}
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {Math.floor(
+                                                                                      totalPaymentAmount
+                                                                                  ).toLocaleString(
+                                                                                      "en-BD"
+                                                                                  )}{" "}
+                                                                                  {/* Format the total payment as integer */}
+                                                                              </td>
+                                                                          </tr>
+                                                                      );
+                                                                  }
+                                                              )}
                                                 </tbody>
                                             </table>
                                         </div>
@@ -1033,68 +1690,127 @@ const clientNameCounts = services.reduce((acc, service) => {
                                 </div>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg mr-4">
-                                    <p className="mb-1 font-bold">
-      Total Collection:{" "}
-      <b>
-        {/* Format the total credit amount for service "Visa" with commas and two decimals */}
-        BDT{" "}
-        {new Intl.NumberFormat("en-BD", {
-  style: "decimal",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-}).format(
-  services
-    .filter(client => client.service === "Flight" &&
-      (client.payment_status === "Paid" || client.payment_status === "Partial Paid")) // Filter clients by Flight service and payment status
-    .reduce(
-      (total, client) => total + (parseFloat(client.sale) || 0),
-      0
-    )
-)}
-      </b>
-    </p>
-    <div className="overflow-x-auto overflow-y-auto h-37vh">
-      <table className="w-full bg-white border border-gray-300">
-        <thead>
-        {services.filter((service) => (service?.payment_status === "Paid" || service?.payment_status === "Partial Paid") && service?.sale > 0 && service?.service==="Flight").length === 0 ? (
-            <tr>
-              <td colSpan="2" className="py-2 px-4 border-b text-center">
-                No data
-              </td>
-            </tr>
-          ) : (
-            <tr>
-              <th className="py-2 px-4 border-b text-center">Client</th>
-              <th className="py-2 px-4 border-b text-center">Amount (BDT)</th>
-            </tr>
-          )}
-        </thead>
-        <tbody>
-        {services.length === 0 ? "" : (
-  services
-    .filter(
-      (client) =>
-        parseFloat(client.sale) > 0 &&
-        client.service === "Flight" &&
-        (client.payment_status === "Paid" || client.payment_status === "Partial Paid")
-    )
-    .map((client, index) => (
-      <tr key={index}>
-        <td className="py-2 px-4 border-b text-center">{client.client.name}</td>
-        <td className="py-2 px-4 border-b text-center">
-          {/* Format client sale amount with commas */}
-          {new Intl.NumberFormat("en-BD", {
-            style: "decimal",
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }).format(parseFloat(client.sale) || 0)}
-        </td>
-      </tr>
-    ))
-)}
-        </tbody>
-      </table>
-    </div>
+                                        <p className="mb-1 font-bold">
+                                            Total Collection:{" "}
+                                            <b>
+                                                {/* Format the total credit amount for service "Visa" with commas and two decimals */}
+                                                BDT{" "}
+                                                {new Intl.NumberFormat(
+                                                    "en-BD",
+                                                    {
+                                                        style: "decimal",
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                ).format(
+                                                    services
+                                                        .filter(
+                                                            (client) =>
+                                                                client.service ===
+                                                                    "Flight" &&
+                                                                (client.payment_status ===
+                                                                    "Paid" ||
+                                                                    client.payment_status ===
+                                                                        "Partial Paid")
+                                                        ) // Filter clients by Flight service and payment status
+                                                        .reduce(
+                                                            (total, client) =>
+                                                                total +
+                                                                (parseFloat(
+                                                                    client.sale
+                                                                ) || 0),
+                                                            0
+                                                        )
+                                                )}
+                                            </b>
+                                        </p>
+                                        <div className="overflow-x-auto overflow-y-auto h-37vh">
+                                            <table className="w-full bg-white border border-gray-300">
+                                                <thead>
+                                                    {services.filter(
+                                                        (service) =>
+                                                            (service?.payment_status ===
+                                                                "Paid" ||
+                                                                service?.payment_status ===
+                                                                    "Partial Paid") &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Flight"
+                                                    ).length === 0 ? (
+                                                        <tr>
+                                                            <td
+                                                                colSpan="2"
+                                                                className="py-2 px-4 border-b text-center"
+                                                            >
+                                                                No data
+                                                            </td>
+                                                        </tr>
+                                                    ) : (
+                                                        <tr>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Client
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Amount (BDT)
+                                                            </th>
+                                                        </tr>
+                                                    )}
+                                                </thead>
+                                                <tbody>
+                                                    {services.length === 0
+                                                        ? ""
+                                                        : services
+                                                              .filter(
+                                                                  (client) =>
+                                                                      parseFloat(
+                                                                          client.sale
+                                                                      ) > 0 &&
+                                                                      client.service ===
+                                                                          "Flight" &&
+                                                                      (client.payment_status ===
+                                                                          "Paid" ||
+                                                                          client.payment_status ===
+                                                                              "Partial Paid")
+                                                              )
+                                                              .map(
+                                                                  (
+                                                                      client,
+                                                                      index
+                                                                  ) => (
+                                                                      <tr
+                                                                          key={
+                                                                              index
+                                                                          }
+                                                                      >
+                                                                          <td className="py-2 px-4 border-b text-center">
+                                                                              {
+                                                                                  client
+                                                                                      .client
+                                                                                      .name
+                                                                              }
+                                                                          </td>
+                                                                          <td className="py-2 px-4 border-b text-center">
+                                                                              {/* Format client sale amount with commas */}
+                                                                              {new Intl.NumberFormat(
+                                                                                  "en-BD",
+                                                                                  {
+                                                                                      style: "decimal",
+                                                                                      minimumFractionDigits: 2,
+                                                                                      maximumFractionDigits: 2,
+                                                                                  }
+                                                                              ).format(
+                                                                                  parseFloat(
+                                                                                      client.sale
+                                                                                  ) ||
+                                                                                      0
+                                                                              )}
+                                                                          </td>
+                                                                      </tr>
+                                                                  )
+                                                              )}
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                     <div className="w-1/2 p-4 bg-blue-100 rounded-lg">
                                         <p className="mb-1 font-bold">
@@ -1103,77 +1819,188 @@ const clientNameCounts = services.reduce((acc, service) => {
                                         <div className="overflow-x-auto overflow-y-auto h-37vh">
                                             <table className="w-full bg-white border border-gray-300">
                                                 <thead>
-                                                {services.filter((service) => service?.payment_status === "Not Paid" && service?.sale > 0 && service?.service==="Flight").length === 0 ? (
-    <tr>
-        <td colSpan="3" className="py-2 px-4 border-b text-center">
-            No data
-        </td>
-    </tr>
-) : (
-                                                    <tr>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                            Name
-                                                        </th>
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Count
-                                                        </th>
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Amount (BDT)
-                                                        </th>
-                                                    </tr>
-)}
+                                                    {services.filter(
+                                                        (service) =>
+                                                            service?.payment_status ===
+                                                                "Not Paid" &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Flight"
+                                                    ).length === 0 ? (
+                                                        <tr>
+                                                            <td
+                                                                colSpan="3"
+                                                                className="py-2 px-4 border-b text-center"
+                                                            >
+                                                                No data
+                                                            </td>
+                                                        </tr>
+                                                    ) : (
+                                                        <tr>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Name
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Count
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Amount (BDT)
+                                                            </th>
+                                                        </tr>
+                                                    )}
                                                 </thead>
                                                 <tbody>
-                                                {services.filter((service) => service?.payment_status === "Not Paid" && service?.sale > 0 && service?.service === "Flight").length === 0 ? (
-  '' // If no "Flight" services with "Not Paid" status, render nothing
-) : (
-  services
-    .filter((service) => service?.payment_status === "Not Paid" && service?.service === "Flight") // Filter for "Flight" services that are "Not Paid"
-    .reduce((acc, service) => {
-      const clientName = service?.client?.name || "Unknown";
+                                                    {services.filter(
+                                                        (service) =>
+                                                            service?.payment_status ===
+                                                                "Not Paid" &&
+                                                            service?.sale > 0 &&
+                                                            service?.service ===
+                                                                "Flight"
+                                                    ).length === 0
+                                                        ? "" // If no "Flight" services with "Not Paid" status, render nothing
+                                                        : services
+                                                              .filter(
+                                                                  (service) =>
+                                                                      service?.payment_status ===
+                                                                          "Not Paid" &&
+                                                                      service?.service ===
+                                                                          "Flight"
+                                                              ) // Filter for "Flight" services that are "Not Paid"
+                                                              .reduce(
+                                                                  (
+                                                                      acc,
+                                                                      service
+                                                                  ) => {
+                                                                      const clientName =
+                                                                          service
+                                                                              ?.client
+                                                                              ?.name ||
+                                                                          "Unknown";
 
-      // Skip if the client has already been added to the accumulator
-      if (acc.some(item => item.clientName === clientName)) {
-        return acc;
-      }
+                                                                      // Skip if the client has already been added to the accumulator
+                                                                      if (
+                                                                          acc.some(
+                                                                              (
+                                                                                  item
+                                                                              ) =>
+                                                                                  item.clientName ===
+                                                                                  clientName
+                                                                          )
+                                                                      ) {
+                                                                          return acc;
+                                                                      }
 
-      // Sum all the "sale" values for this client with "Flight" service
-      const totalPaymentAmount = services
-        .filter((s) => s?.client?.name === clientName && s?.service === "Flight" && s?.payment_status === "Not Paid")
-        .reduce((sum, s) => sum + (parseInt(s?.sale) || 0), 0); // Sum the sale values for this client
+                                                                      // Sum all the "sale" values for this client with "Flight" service
+                                                                      const totalPaymentAmount =
+                                                                          services
+                                                                              .filter(
+                                                                                  (
+                                                                                      s
+                                                                                  ) =>
+                                                                                      s
+                                                                                          ?.client
+                                                                                          ?.name ===
+                                                                                          clientName &&
+                                                                                      s?.service ===
+                                                                                          "Flight" &&
+                                                                                      s?.payment_status ===
+                                                                                          "Not Paid"
+                                                                              )
+                                                                              .reduce(
+                                                                                  (
+                                                                                      sum,
+                                                                                      s
+                                                                                  ) =>
+                                                                                      sum +
+                                                                                      (parseInt(
+                                                                                          s?.sale
+                                                                                      ) ||
+                                                                                          0),
+                                                                                  0
+                                                                              ); // Sum the sale values for this client
 
-      const clientCount = services.filter((s) => s?.client?.name === clientName && s?.service === "Flight" && s?.payment_status === "Not Paid").length;
+                                                                      const clientCount =
+                                                                          services.filter(
+                                                                              (
+                                                                                  s
+                                                                              ) =>
+                                                                                  s
+                                                                                      ?.client
+                                                                                      ?.name ===
+                                                                                      clientName &&
+                                                                                  s?.service ===
+                                                                                      "Flight" &&
+                                                                                  s?.payment_status ===
+                                                                                      "Not Paid"
+                                                                          ).length;
 
-      if (clientCount > 0) {
-        acc.push({ clientName, clientCount, totalPaymentAmount });
-      }
-      return acc;
-    }, []) // Use reduce to accumulate each client's data
-    .map((item, index) => {
-      const { clientName, clientCount, totalPaymentAmount } = item;
+                                                                      if (
+                                                                          clientCount >
+                                                                          0
+                                                                      ) {
+                                                                          acc.push(
+                                                                              {
+                                                                                  clientName,
+                                                                                  clientCount,
+                                                                                  totalPaymentAmount,
+                                                                              }
+                                                                          );
+                                                                      }
+                                                                      return acc;
+                                                                  },
+                                                                  []
+                                                              ) // Use reduce to accumulate each client's data
+                                                              .map(
+                                                                  (
+                                                                      item,
+                                                                      index
+                                                                  ) => {
+                                                                      const {
+                                                                          clientName,
+                                                                          clientCount,
+                                                                          totalPaymentAmount,
+                                                                      } = item;
 
-      return (
-        <tr key={index}>
-          <td className="py-2 px-4 border-b text-center">{clientName}</td>
-          <td className="py-2 px-4 border-b text-center">{clientCount}</td> {/* Display count of "Flight" services */}
-          <td className="py-2 px-4 border-b text-center">
-            {Math.floor(totalPaymentAmount).toLocaleString("en-BD")} {/* Format the total payment as integer */}
-          </td>
-        </tr>
-      );
-    })
-)}
+                                                                      return (
+                                                                          <tr
+                                                                              key={
+                                                                                  index
+                                                                              }
+                                                                          >
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientName
+                                                                                  }
+                                                                              </td>
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {
+                                                                                      clientCount
+                                                                                  }
+                                                                              </td>{" "}
+                                                                              {/* Display count of "Flight" services */}
+                                                                              <td className="py-2 px-4 border-b text-center">
+                                                                                  {Math.floor(
+                                                                                      totalPaymentAmount
+                                                                                  ).toLocaleString(
+                                                                                      "en-BD"
+                                                                                  )}{" "}
+                                                                                  {/* Format the total payment as integer */}
+                                                                              </td>
+                                                                          </tr>
+                                                                      );
+                                                                  }
+                                                              )}
                                                 </tbody>
                                             </table>
                                         </div>
                                     </div>
                                 </div>
-                                <div className="flex p-6 pb-0">
-</div>
+                                <div className="flex p-6 pb-0"></div>
                             </>
                         )}
 
-{/* {auth.user.role === "ACCOUNTANT" && (
+                        {/* {auth.user.role === "ACCOUNTANT" && (
                             <>
                                 <div className="flex p-6 pb-0">
                                     <div className="w-1/2 p-4 bg-blue-500 text-white rounded-lg mr-4">

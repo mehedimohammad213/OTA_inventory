@@ -49,23 +49,25 @@ export default function Authenticated({ user, header, children }) {
                                 </NavLink>
                             </div>
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route("client.index")}
-                                    active={
-                                        route().current("client") ||
-                                        route().current("client.*")
-                                    }
-                                >
-                                    <img
-                                        width="14px"
-                                        className="me-2"
-                                        alt="not found"
-                                        src="../../../assets/people-group-solid.svg"
-                                    />{" "}
-                                    Client
-                                </NavLink>
-                            </div>
+                            {user.role !== "AGENT" && (
+                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                    <NavLink
+                                        href={route("client.index")}
+                                        active={
+                                            route().current("client") ||
+                                            route().current("client.*")
+                                        }
+                                    >
+                                        <img
+                                            width="14px"
+                                            className="me-2"
+                                            alt="not found"
+                                            src="../../../assets/people-group-solid.svg"
+                                        />{" "}
+                                        Client
+                                    </NavLink>
+                                </div>
+                            )}
 
                             {(user.role === "ACCOUNTANT" ||
                                 user.role === "ADMIN" ||
@@ -103,6 +105,9 @@ export default function Authenticated({ user, header, children }) {
                                         alt="not found"
                                         src="../../../assets/screwdriver-wrench-solid.svg"
                                     />{" "}
+                                    {user.role === "AGENT" && (
+                                        <span className="mr-1">B2C</span>
+                                    )}
                                     Service Entry
                                 </NavLink>
                             </div>
