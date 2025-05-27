@@ -18,7 +18,7 @@ export default function Add({
         details: [
             {
                 passportNo: "",
-                mobileNo:"",
+                mobileNo: "",
                 // passportExpiryDate: "",
                 passportType: "Regular",
                 customerName: "",
@@ -33,10 +33,16 @@ export default function Add({
                 visaType: "Tourist Visa",
                 country_list: [],
                 visa_type_list: [],
-                paxType:"Regular",
-                paxTypeName:"",
+                paxType: "Regular",
+                paxTypeName: "",
             },
         ],
+        paymentMethod: "",
+        bankName: "",
+        transactionId: "",
+        paidAmount: 0,
+        totalSale: 0,
+        totalDue: 0,
     });
     const [filteredVendors, setFilteredVendors] = useState([]);
 
@@ -158,16 +164,22 @@ export default function Add({
                 country_list: [],
                 visa_type_list: [],
                 paxType: "",
-                paxTypeName:"",
+                paxTypeName: "",
             };
 
             const previousDetails = [...data.details];
 
-            if (previousDetails[0]?.paxType === "Group" || previousDetails[0]?.paxType === "Family") {
+            if (
+                previousDetails[0]?.paxType === "Group" ||
+                previousDetails[0]?.paxType === "Family"
+            ) {
                 const newRow = {
                     ...previousDetails[0],
                     passportNo: "",
-                    mobileNo: previousDetails[0]?.paxType === "Family" ? previousDetails[0]?.mobileNo : "",
+                    mobileNo:
+                        previousDetails[0]?.paxType === "Family"
+                            ? previousDetails[0]?.mobileNo
+                            : "",
                     customerName: "",
                 };
                 setData("details", [...data.details, newRow]);
@@ -180,7 +192,6 @@ export default function Add({
             setData("details", updatedDetails);
         }
     };
-
 
     useEffect(() => {
         const filteredVendors = vendors.filter(
@@ -284,12 +295,23 @@ export default function Add({
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Pax Type
                                                 </th>
-    {(data.details.some(item => item.paxType === "Group" )) && (
-        <th className="py-2 px-4 border-b text-center">Group Name</th>
-    )}
-    {(data.details.some(item => item.paxType === "Family")) && (
-        <th className="py-2 px-4 border-b text-center">Family Name</th>
-    )}
+                                                {data.details.some(
+                                                    (item) =>
+                                                        item.paxType === "Group"
+                                                ) && (
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Group Name
+                                                    </th>
+                                                )}
+                                                {data.details.some(
+                                                    (item) =>
+                                                        item.paxType ===
+                                                        "Family"
+                                                ) && (
+                                                    <th className="py-2 px-4 border-b text-center">
+                                                        Family Name
+                                                    </th>
+                                                )}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Pax Name
                                                 </th>
@@ -384,44 +406,77 @@ export default function Add({
                                                         />
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-    <select
-        id={`client_${index}`}
-        name="client"
-        className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-        value={item.client}
-        required
-        onChange={(e) => {
-            const updatedDetails = [...data.details];
-            updatedDetails[index].client = e.target.value;
-            setData("details", updatedDetails);
-        }}
-    >
-        <option value="">Select</option>
-        {clients
-            .sort((a, b) => a.name.localeCompare(b.name)) // Sort clients by name in ascending order
-            .map((client) => (
-                <option key={client.id} value={client.id}>
-                    {client.name}
-                </option>
-            ))}
-    </select>
-    <InputError
-        message={
-            errors && errors.details && errors.details[index]
-                ? errors.details[index].client
-                : ""
-        }
-        className="mt-2"
-    />
-</td>
+                                                        <select
+                                                            id={`client_${index}`}
+                                                            name="client"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={item.client}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].client =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">
+                                                                Select
+                                                            </option>
+                                                            {clients
+                                                                .sort((a, b) =>
+                                                                    a.name.localeCompare(
+                                                                        b.name
+                                                                    )
+                                                                ) // Sort clients by name in ascending order
+                                                                .map(
+                                                                    (
+                                                                        client
+                                                                    ) => (
+                                                                        <option
+                                                                            key={
+                                                                                client.id
+                                                                            }
+                                                                            value={
+                                                                                client.id
+                                                                            }
+                                                                        >
+                                                                            {
+                                                                                client.name
+                                                                            }
+                                                                        </option>
+                                                                    )
+                                                                )}
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].client
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <select
                                                             id={`paxType${index}`}
                                                             name="paxType"
                                                             className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                                            value={
-                                                                item.paxType
-                                                            }
+                                                            value={item.paxType}
                                                             // required
                                                             onChange={(e) => {
                                                                 const updatedDetails =
@@ -461,58 +516,66 @@ export default function Add({
                                                                     ? errors
                                                                           .details[
                                                                           index
-                                                                      ]
-                                                                          .paxType
+                                                                      ].paxType
                                                                     : ""
                                                             }
                                                             className="mt-2"
                                                         />
                                                     </td>
-                                                    {(data.details.some(item => item.paxType === "Group" || item.paxType === "Family")) && (
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        <TextInput
-                                                            id={`paxTypeName${index}`}
-                                                            type="text"
-                                                            name="paxTypeName"
-                                                            value={
-                                                                item.paxTypeName
-                                                            }
-                                                            className="mt-1 block w-100"
-                                                            autoComplete={`paxTypeName${index}`}
-                                                            required
-                                                            onChange={(e) => {
-                                                                const updatedDetails =
-                                                                    [
-                                                                        ...data.details,
-                                                                    ];
-                                                                updatedDetails[
-                                                                    index
-                                                                ].paxTypeName =
-                                                                    e.target.value;
-                                                                setData(
-                                                                    "details",
-                                                                    updatedDetails
-                                                                );
-                                                            }}
-                                                        />
-                                                        <InputError
-                                                            message={
-                                                                errors &&
-                                                                errors.details &&
-                                                                errors.details[
-                                                                    index
-                                                                ]
-                                                                    ? errors
-                                                                          .details[
-                                                                          index
-                                                                      ]
-                                                                          .paxTypeName
-                                                                    : ""
-                                                            }
-                                                            className="mt-2"
-                                                        />
-                                                    </td>
-                                                )}
+                                                    {data.details.some(
+                                                        (item) =>
+                                                            item.paxType ===
+                                                                "Group" ||
+                                                            item.paxType ===
+                                                                "Family"
+                                                    ) && (
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            <TextInput
+                                                                id={`paxTypeName${index}`}
+                                                                type="text"
+                                                                name="paxTypeName"
+                                                                value={
+                                                                    item.paxTypeName
+                                                                }
+                                                                className="mt-1 block w-100"
+                                                                autoComplete={`paxTypeName${index}`}
+                                                                required
+                                                                onChange={(
+                                                                    e
+                                                                ) => {
+                                                                    const updatedDetails =
+                                                                        [
+                                                                            ...data.details,
+                                                                        ];
+                                                                    updatedDetails[
+                                                                        index
+                                                                    ].paxTypeName =
+                                                                        e.target.value;
+                                                                    setData(
+                                                                        "details",
+                                                                        updatedDetails
+                                                                    );
+                                                                }}
+                                                            />
+                                                            <InputError
+                                                                message={
+                                                                    errors &&
+                                                                    errors.details &&
+                                                                    errors
+                                                                        .details[
+                                                                        index
+                                                                    ]
+                                                                        ? errors
+                                                                              .details[
+                                                                              index
+                                                                          ]
+                                                                              .paxTypeName
+                                                                        : ""
+                                                                }
+                                                                className="mt-2"
+                                                            />
+                                                        </td>
+                                                    )}
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <TextInput
                                                             id={`customerName_${index}`}
@@ -689,8 +752,7 @@ export default function Add({
                                                                     ? errors
                                                                           .details[
                                                                           index
-                                                                      ]
-                                                                          .mobileNo
+                                                                      ].mobileNo
                                                                     : ""
                                                             }
                                                             className="mt-2"
@@ -742,70 +804,148 @@ export default function Add({
                                                             className="mt-2"
                                                         />
                                                     </td> */}
-                                                   <td className="py-2 px-4 border-b text-center">
-    <select
-        id={`vendor_${index}`}
-        name="vendor"
-        className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-        value={item.vendor}
-        required
-        onChange={(e) => {
-            const updatedDetails = [...data.details];
-            updatedDetails[index].vendor = e.target.value;
-            setData("details", updatedDetails);
-            generateCountry(index);
-        }}
-    >
-        <option value="">Select</option>
-        {filteredVendors
-            .sort((a, b) => a.name.localeCompare(b.name)) // Sort vendors by name in ascending order
-            .map((vendor) => (
-                <option key={vendor.id} value={vendor.id}>
-                    {vendor.name}
-                </option>
-            ))}
-    </select>
-    <InputError
-        message={
-            errors && errors.details && errors.details[index]
-                ? errors.details[index].vendor
-                : ""
-        }
-        className="mt-2"
-    />
-</td>
-<td className="py-2 px-4 border-b text-center">
-    <select
-        id={`visaCountry_${index}`}
-        name="visaCountry"
-        className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-        value={item.visaCountry}
-        required
-        onChange={(e) => {
-            const updatedDetails = [...data.details];
-            updatedDetails[index].visaCountry = e.target.value;
-            setData("details", updatedDetails);
-            generateVisaType(index);
-        }}
-    >
-        <option value="">Select</option>
-        {item.country_list
-            .sort((a, b) => a.country.localeCompare(b.country)) // Sort country list by country name in ascending order
-            .map((country, countryIndex) => (
-                <option key={countryIndex} value={country.country}>
-                    {country.country}
-                </option>
-            ))}
-    </select>
-    <InputError
-        message={
-            errors && errors.details && errors.details[index]
-                ? errors.details[index].visaCountry
-                : ""
-        }
-        className="mt-2"
-    />
-</td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <select
+                                                            id={`vendor_${index}`}
+                                                            name="vendor"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={item.vendor}
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].vendor =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                                generateCountry(
+                                                                    index
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">
+                                                                Select
+                                                            </option>
+                                                            {filteredVendors
+                                                                .sort((a, b) =>
+                                                                    a.name.localeCompare(
+                                                                        b.name
+                                                                    )
+                                                                ) // Sort vendors by name in ascending order
+                                                                .map(
+                                                                    (
+                                                                        vendor
+                                                                    ) => (
+                                                                        <option
+                                                                            key={
+                                                                                vendor.id
+                                                                            }
+                                                                            value={
+                                                                                vendor.id
+                                                                            }
+                                                                        >
+                                                                            {
+                                                                                vendor.name
+                                                                            }
+                                                                        </option>
+                                                                    )
+                                                                )}
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ].vendor
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        <select
+                                                            id={`visaCountry_${index}`}
+                                                            name="visaCountry"
+                                                            className="mt-1 block w-100 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                            value={
+                                                                item.visaCountry
+                                                            }
+                                                            required
+                                                            onChange={(e) => {
+                                                                const updatedDetails =
+                                                                    [
+                                                                        ...data.details,
+                                                                    ];
+                                                                updatedDetails[
+                                                                    index
+                                                                ].visaCountry =
+                                                                    e.target.value;
+                                                                setData(
+                                                                    "details",
+                                                                    updatedDetails
+                                                                );
+                                                                generateVisaType(
+                                                                    index
+                                                                );
+                                                            }}
+                                                        >
+                                                            <option value="">
+                                                                Select
+                                                            </option>
+                                                            {item.country_list
+                                                                .sort((a, b) =>
+                                                                    a.country.localeCompare(
+                                                                        b.country
+                                                                    )
+                                                                ) // Sort country list by country name in ascending order
+                                                                .map(
+                                                                    (
+                                                                        country,
+                                                                        countryIndex
+                                                                    ) => (
+                                                                        <option
+                                                                            key={
+                                                                                countryIndex
+                                                                            }
+                                                                            value={
+                                                                                country.country
+                                                                            }
+                                                                        >
+                                                                            {
+                                                                                country.country
+                                                                            }
+                                                                        </option>
+                                                                    )
+                                                                )}
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors &&
+                                                                errors.details &&
+                                                                errors.details[
+                                                                    index
+                                                                ]
+                                                                    ? errors
+                                                                          .details[
+                                                                          index
+                                                                      ]
+                                                                          .visaCountry
+                                                                    : ""
+                                                            }
+                                                            className="mt-2"
+                                                        />
+                                                    </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <select
                                                             id={`visaType_${index}`}
@@ -1352,13 +1492,208 @@ export default function Add({
                                         </div>
                                     </div>
                                 </div> */}
-                                <div className="flex items-center justify-end mt-4">
-                                    <PrimaryButton
+
+                                <div className="flex items-center justify-between mt-4">
+                                    <div className="flex items-center gap-4">
+                                        {data.details.every(
+                                            (detail) =>
+                                                parseInt(detail.client) === 271
+                                        ) &&
+                                            auth.user.role === "AGENT" && (
+                                                <>
+                                                    <select
+                                                        id="paymentMethod"
+                                                        name="paymentMethod"
+                                                        className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                        onChange={(e) =>
+                                                            setData(
+                                                                "paymentMethod",
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        required
+                                                    >
+                                                        <option value="">
+                                                            Select Payment
+                                                            Method
+                                                        </option>
+                                                        <option value="Cash">
+                                                            Cash
+                                                        </option>
+                                                        <option value="POS">
+                                                            POS
+                                                        </option>
+                                                        <option value="bKash">
+                                                            bKash
+                                                        </option>
+                                                        <option value="Nagad">
+                                                            Nagad
+                                                        </option>
+                                                        <option value="SSLCommerz">
+                                                            SSLCommerz
+                                                        </option>
+                                                        <option value="Bank Transfer">
+                                                            Bank Transfer
+                                                        </option>
+                                                    </select>
+                                                    {data.paymentMethod ===
+                                                        "Bank Transfer" && (
+                                                        <>
+                                                            <select
+                                                                id="bankName"
+                                                                name="bankName"
+                                                                className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                                value={
+                                                                    data.bankName ||
+                                                                    ""
+                                                                }
+                                                                onChange={(e) =>
+                                                                    setData(
+                                                                        "bankName",
+                                                                        e.target
+                                                                            .value
+                                                                    )
+                                                                }
+                                                                required
+                                                            >
+                                                                <option value="">
+                                                                    Select Bank
+                                                                </option>
+                                                                <option value="DBBL">
+                                                                    DBBL
+                                                                </option>
+                                                                <option value="City Bank">
+                                                                    City Bank
+                                                                </option>
+                                                                <option value="BRAC Bank">
+                                                                    BRAC Bank
+                                                                </option>
+                                                                <option value="EBL">
+                                                                    EBL
+                                                                </option>
+                                                                <option value="UCB">
+                                                                    UCB
+                                                                </option>
+                                                                <option value="Prime Bank">
+                                                                    Prime Bank
+                                                                </option>
+                                                            </select>
+                                                        </>
+                                                    )}
+                                                    <TextInput
+                                                        id="transactionId"
+                                                        type="text"
+                                                        name="transactionId"
+                                                        placeholder="Transaction ID/Reference No."
+                                                        className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm w-64" // Changed from w-96 to w-64
+                                                        value={
+                                                            data.transactionId ||
+                                                            ""
+                                                        }
+                                                        onChange={(e) =>
+                                                            setData(
+                                                                "transactionId",
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        required
+                                                    />
+                                                    <TextInput
+                                                        id="paidAmount"
+                                                        type="number"
+                                                        name="paidAmount"
+                                                        placeholder="Paid Amount"
+                                                        className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm w-48"
+                                                        value={
+                                                            data.paidAmount ||
+                                                            ""
+                                                        }
+                                                        onChange={(e) =>
+                                                            setData(
+                                                                "paidAmount",
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        required
+                                                    />
+                                                </>
+                                            )}
+                                    </div>
+                                    {/* <PrimaryButton
                                         className="ms-4 bg-green-500"
                                         disabled={processing}
                                     >
                                         Add
-                                    </PrimaryButton>
+                                    </PrimaryButton> */}
+                                    <div className="flex flex-col items-end gap-2">
+                                        {data.details.every(
+                                            (detail) =>
+                                                parseInt(detail.client) === 271
+                                        ) &&
+                                            auth.user.role === "AGENT" && (
+                                                <>
+                                                    <div className="text-gray-700 font-bold">
+                                                        Total Cost:{" "}
+                                                        {(() => {
+                                                            const total =
+                                                                data.details.reduce(
+                                                                    (
+                                                                        sum,
+                                                                        item
+                                                                    ) =>
+                                                                        sum +
+                                                                        (parseFloat(
+                                                                            item.sale
+                                                                        ) || 0),
+                                                                    0
+                                                                );
+                                                            if (
+                                                                total !==
+                                                                data.totalSale
+                                                            ) {
+                                                                setData(
+                                                                    (prev) => ({
+                                                                        ...prev,
+                                                                        totalSale:
+                                                                            total,
+                                                                    })
+                                                                );
+                                                            }
+                                                            return total.toLocaleString();
+                                                        })()}
+                                                    </div>
+                                                    <div className="text-gray-700 font-bold">
+                                                        Due:{" "}
+                                                        {(() => {
+                                                            const due =
+                                                                data.totalSale -
+                                                                (parseFloat(
+                                                                    data.paidAmount
+                                                                ) || 0);
+                                                            if (
+                                                                due !==
+                                                                data.totalDue
+                                                            ) {
+                                                                setData(
+                                                                    (prev) => ({
+                                                                        ...prev,
+                                                                        totalDue:
+                                                                            due,
+                                                                    })
+                                                                );
+                                                            }
+                                                            return due.toLocaleString();
+                                                        })()}
+                                                    </div>
+                                                </>
+                                            )}
+                                        <PrimaryButton
+                                            className="bg-green-500"
+                                            disabled={processing}
+                                        >
+                                            Add
+                                        </PrimaryButton>
+                                    </div>
                                 </div>
                             </form>
                         </div>

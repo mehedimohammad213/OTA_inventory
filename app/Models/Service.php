@@ -63,4 +63,9 @@ class Service extends Model
     public function transactions() {
         return $this->hasMany(Transaction::class);
     }
+
+    public function invoice()
+    {
+        return $this->belongsTo(Invoice::class);
+    }
 }

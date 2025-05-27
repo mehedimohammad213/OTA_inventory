@@ -13,6 +13,12 @@ import { router } from "@inertiajs/react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
 
+import autoTable, { applyPlugin } from "jspdf-autotable"; // Import applyPlugin
+import numberToWords from "number-to-words";
+
+// Apply the autoTable plugin to jsPDF
+applyPlugin(jsPDF);
+
 const styles = `
   @keyframes spin {
     from { transform: rotate(0deg); }
@@ -25,6 +31,7 @@ const styles = `
 `;
 
 export default function Index({ auth, services }) {
+    console.log(services);
     const {
         data,
         setData,
@@ -173,65 +180,693 @@ export default function Index({ auth, services }) {
         });
     };
 
+    // const generate_invoice = (event, service) => {
+
     const generate_invoice = (event, service) => {
         event.preventDefault();
-        console.log(service);
-        const doc = new jsPDF();
 
-        doc.setFontSize(18);
-        doc.text("Service Invoice", 14, 18);
+        // Helper function to create and download a PDF
+        const createAndDownloadPDF = (title, filename, contentGenerator) => {
+            const doc = new jsPDF();
+            contentGenerator(doc);
+            doc.save(filename);
+        };
 
-        doc.setFontSize(12);
-        doc.text(`Service ID: ${service.id || "N/A"}`, 14, 30);
-        doc.text(
-            `Issue Date: ${
-                service.issueDate ? prettifyDate(service.issueDate) : "N/A"
-            }`,
-            14,
-            38
+        // Function to generate the Debit Voucher PDF
+        const generateDebitVoucher = (doc) => {
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const margin = 20; // ~p-6 (24px ~ 6mm)
+            let yOffset = margin;
+            const defaultTextColor = [31, 41, 55]; // text-gray-800 for main text
+            const greyTextColor = [75, 85, 99]; // text-gray-600 for contact info
+            const darkGreyTextColor = [55, 65, 81]; // text-gray-700 for labels
+
+            // --- Header Section ---
+            // Company Name (Left)
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(12);
+            doc.setTextColor(
+                defaultTextColor[0],
+                defaultTextColor[1],
+                defaultTextColor[2]
+            );
+            doc.text("NAVIGATOR TOURISM", margin, yOffset); // Adjusted Y for better alignment
+
+            // Title (Center with black background)
+            const titleText = "Debit Voucher";
+
+            doc.setFont("Helvetica", "bold"); // Ensure bold for title
+            doc.setFontSize(10); // Slightly smaller for better fit in background
+            const titleWidth = doc.getTextWidth(titleText);
+            const titlePadding = 5; // Reduced padding
+            const titleHeight = 8; // Estimated height of text + padding
+            const titleX = (pageWidth - titleWidth) / 2.1;
+
+            doc.setFillColor(0, 0, 0); // bg-black
+            doc.roundedRect(
+                titleX - titlePadding,
+                yOffset - titleHeight / 2 - 1,
+                titleWidth + 2 * titlePadding,
+                titleHeight,
+                4,
+                4,
+                "F"
+            ); // Adjust y for vertical centering
+            doc.setTextColor(255, 255, 255); // text-white
+            doc.text(titleText, titleX, yOffset + 0.4); // Adjust y to center text in rect
+
+            // Contact Info (Right)
+            doc.setFont("Helvetica", "normal");
+            doc.setFontSize(9); // text-xs, slightly smaller for more lines
+            doc.setTextColor(
+                greyTextColor[0],
+                greyTextColor[1],
+                greyTextColor[2]
+            );
+            const contactLines = [
+                "Phone: 01319866334, 01726460277",
+                "Website: www.navigatortourism.com",
+                "Email: info@navigatortourism.com",
+                "Email: accounts@navigatortourism.com",
+                "1/3 Eskaton Garden, Ramna, Dhaka-1000",
+            ];
+            const contactX = pageWidth - margin; // Start from right margin
+            let tempContactY = yOffset - 12; // Start above company name
+
+            contactLines.forEach((line) => {
+                const line_width = doc.getTextWidth(line);
+                doc.text(line, contactX - line_width, tempContactY); // Align right
+                tempContactY += 4.5; // Line height
+            });
+
+            // --- Paid To and Date Section ---
+            yOffset = Math.max(yOffset + 22, tempContactY + 5); // Ensure enough space after header
+
+            doc.setFontSize(11); // text-base
+            doc.setFont("Helvetica", "bold");
+            doc.setTextColor(
+                darkGreyTextColor[0],
+                darkGreyTextColor[1],
+                darkGreyTextColor[2]
+            );
+
+            // Paid To
+            const paidToLabel = "Paid To:";
+            doc.text(paidToLabel, 18, yOffset - 1);
+            const paidToText = service.vendor?.name || "N/A";
+            const paidToBoxX = 16 + doc.getTextWidth(paidToLabel) + 5; // Space after label
+            const paidToBoxWidth = 50; // Fixed width for consistency
+            const paidToBoxHeight = 8; // Consistent height
+            doc.setDrawColor(156, 163, 175); // border-gray-400
+            doc.rect(paidToBoxX, yOffset - 6, paidToBoxWidth, paidToBoxHeight); // Adjust y for vertical centering
+            doc.setFont("Helvetica", "normal");
+            doc.setTextColor(
+                defaultTextColor[0],
+                defaultTextColor[1],
+                defaultTextColor[2]
+            ); // Back to default text color
+            doc.text(paidToText, paidToBoxX + 2, yOffset - 1, {
+                maxWidth: paidToBoxWidth - 4,
+                align: "left",
+            });
+
+            // Date
+            const dateLabel = "Date:";
+            const dateBoxX = pageWidth - 10 - 60;
+            const dateBoxWidth = 50;
+            doc.setFont("Helvetica", "bold");
+            doc.setTextColor(
+                darkGreyTextColor[0],
+                darkGreyTextColor[1],
+                darkGreyTextColor[2]
+            );
+            doc.text(
+                dateLabel,
+                dateBoxX - doc.getTextWidth(dateLabel) - 1.5,
+                yOffset - 1
+            ); // Position label to the left of box
+            doc.setFont("Helvetica", "normal");
+            const dateText = prettifyDate(service.issueDate) || "N/A";
+            doc.setDrawColor(156, 163, 175);
+            doc.rect(dateBoxX, yOffset - 6, dateBoxWidth, paidToBoxHeight); // Adjust y for vertical centering
+            doc.setTextColor(
+                defaultTextColor[0],
+                defaultTextColor[1],
+                defaultTextColor[2]
+            );
+            doc.text(dateText, dateBoxX + 2, yOffset - 1, {
+                maxWidth: dateBoxWidth - 4,
+                align: "left",
+            });
+
+            // --- Table of Particulars ---
+            yOffset += 15; // mt-4 for table start
+            doc.autoTable({
+                startY: yOffset,
+                head: [["Particulars", "Taka", "P/s"]],
+                body: [
+                    [
+                        service.service || "N/A",
+                        `BDT ${service.cost || "0"}`,
+                        "",
+                    ],
+                    ...[...Array(5)].map(() => ["", "", ""]), // Additional empty rows for structure
+                ],
+                theme: "grid",
+                styles: {
+                    font: "Helvetica",
+                    fontSize: 10,
+                    cellPadding: 2,
+                    textColor: darkGreyTextColor, // Text color for table body
+                    lineColor: [107, 114, 128], // border-gray-500 for table lines
+                    lineWidth: 0.1,
+                    minCellHeight: 8, // Slightly reduced min cell height
+                    valign: "middle", // Vertically align text in middle
+                    halign: "left",
+                },
+                headStyles: {
+                    fillColor: [229, 231, 235], // bg-gray-200
+                    textColor: darkGreyTextColor,
+                    fontStyle: "bold",
+                    minCellHeight: 8,
+                },
+                columnStyles: {
+                    0: { halign: "left", cellWidth: 100 }, // Ensure Particulars has enough width
+                    1: { halign: "right", cellWidth: 40 }, // Taka column width
+                    2: { halign: "right", cellWidth: 40 }, // P/s column width
+                },
+                // Hook to potentially adjust column widths after table creation (if needed)
+                didDrawPage: (data) => {
+                    // If you need to make dynamic adjustments after the page is drawn
+                },
+            });
+            yOffset = doc.autoTable.previous?.finalY || yOffset + 60; // Get exact Y after table
+
+            // --- Total and Total Amount in Words ---
+            yOffset += 5; // Small margin after table
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(
+                darkGreyTextColor[0],
+                darkGreyTextColor[1],
+                darkGreyTextColor[2]
+            );
+
+            // Total Label and Amount
+            doc.text("Total:", 13, yOffset);
+            doc.text(`BDT ${service.cost || "0"}.00`, 2 + 23, yOffset); // Align with Taka column
+
+            // Total Amount in Words
+            const amountInWordsLabel = "Total amount in words:";
+            const amountInWords = service.cost
+                ? numberToWords.toWords(service.cost)
+                : "Zero";
+            const amountInWordsText = `${amountInWordsLabel} ${amountInWords} Taka only`;
+
+            doc.setFont("Helvetica", "normal"); // Normal font for actual words
+            doc.setFontSize(11); // Smaller font for words if long
+            doc.setTextColor(
+                defaultTextColor[0],
+                defaultTextColor[1],
+                defaultTextColor[2]
+            );
+
+            const maxWordsWidth =
+                pageWidth -
+                margin -
+                (margin +
+                    40 +
+                    doc.getTextWidth(`BDT ${service.cost || "0"}.00`) +
+                    10); // Space available for words
+            const splitWords = doc.splitTextToSize(
+                amountInWordsText,
+                maxWordsWidth
+            ); // Split if too long
+
+            let wordsY = yOffset;
+            if (splitWords.length > 1) {
+                // If text wraps, adjust position
+                wordsY -= (splitWords.length - 1) * 3; // Move up for multi-line
+            }
+
+            doc.text(
+                splitWords,
+                pageWidth - margin - doc.getTextWidth(splitWords[0]),
+                wordsY
+            ); // Align right, adjust for potential multi-line
+
+            // --- Signatures ---
+            yOffset = Math.max(
+                yOffset + 30,
+                doc.internal.pageSize.getHeight() - margin - 10
+            ); // Push to bottom, ensure enough space
+            // Ensure signature labels don't get cut off by pushing yOffset further up if needed
+            const signatureLineHeight = 10; // Space for the line
+            const labelOffset = 7; // Offset for label below the line
+
+            const signatureCount = 4;
+            const totalSignatureAreaWidth = pageWidth - 2 * margin;
+            const spaceBetweenSignatures = 10; // Adjustable space between each
+            const effectiveSignatureWidth =
+                (totalSignatureAreaWidth -
+                    (signatureCount - 1) * spaceBetweenSignatures) /
+                signatureCount;
+
+            const signatureLabels = [
+                "Received by",
+                "Accounts",
+                "Manager",
+                "Approved by",
+            ];
+
+            doc.setFontSize(10);
+            doc.setTextColor(
+                darkGreyTextColor[0],
+                darkGreyTextColor[1],
+                darkGreyTextColor[2]
+            );
+            doc.setDrawColor(0, 0, 0); // Black for signature lines
+            doc.setLineWidth(0.2); // Thin line
+
+            signatureLabels.forEach((label, idx) => {
+                const currentX =
+                    margin +
+                    idx * (effectiveSignatureWidth + spaceBetweenSignatures);
+                const labelWidth = doc.getTextWidth(label);
+                const labelX =
+                    currentX + (effectiveSignatureWidth - labelWidth) / 2; // Center label under line
+
+                // Draw line
+                doc.line(
+                    currentX,
+                    yOffset,
+                    currentX + effectiveSignatureWidth,
+                    yOffset
+                );
+
+                // Draw label
+                doc.text(label, labelX, yOffset + labelOffset);
+            });
+        };
+
+        // Function to generate the Money Receipt PDF
+        const generateMoneyReceipt = (doc) => {
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const margin = 20; // p-8 (32px ~ 8mm)
+            let yOffset = margin - 5; // Reduced top margin
+            const defaultTextColor = [55, 65, 81]; // text-gray-700
+            const blue800 = [0, 0, 0]; // text-blue-800
+            const gray600 = [75, 85, 99]; // text-gray-600
+            const gray300 = [209, 213, 219]; // border-gray-300
+            const gray400 = [156, 163, 175]; // border-gray-400
+            const black = [0, 0, 0]; // text-black
+
+            // --- Header Section ---
+            // Company Name (Top-Left)
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(14); // Reduced font size
+            doc.setTextColor(blue800[0], blue800[1], blue800[2]); // text-blue-800
+            doc.text("NAVIGATOR TOURISM", margin, yOffset);
+
+            // Title (Centered)
+            const titleText = "MONEY RECEIPT";
+            const titleWidth = doc.getTextWidth(titleText);
+            doc.setFontSize(12); // Reduced font size
+            doc.text(titleText, (pageWidth - titleWidth) / 2, yOffset);
+
+            // Contact Info (Top-Right, separate lines)
+            yOffset += 0; // No additional space
+            doc.setFont("Helvetica", "normal");
+            doc.setFontSize(8); // Reduced font size
+            doc.setTextColor(gray600[0], gray600[1], gray600[2]);
+            const contactLines = [
+                "Phone: +88 01933989333, +88 02 226600275",
+                "Website: www.navigatortourism.com",
+                "Email: accounts@navigatortourism.com",
+                "Y.S. Sakanari Garden, Romina, Dhaka-1200, Bangladesh",
+                "Email: info@navigatortourism.com",
+            ];
+            let tempContactY = yOffset; // Start at updated yOffset
+            contactLines.forEach((line) => {
+                const lineWidth = doc.getTextWidth(line);
+                doc.text(line, pageWidth - margin - lineWidth, tempContactY);
+                tempContactY += 3; // Reduced line spacing
+            });
+
+            // Border Below Header
+            yOffset = Math.max(yOffset + 5, tempContactY + 0); // Minimal spacing
+            doc.setDrawColor(gray300[0], gray300[1], gray300[2]); // border-gray-300
+            doc.setLineWidth(0.5); // border-b-2
+            doc.line(margin, yOffset, pageWidth - margin, yOffset);
+
+            // --- Receipt Details Section ---
+            let leftColYOffset = yOffset + 12; // Increased space below divider to ~30px
+            doc.setFontSize(10); // Reduced font size for details
+            doc.setTextColor(
+                defaultTextColor[0],
+                defaultTextColor[1],
+                defaultTextColor[2]
+            );
+
+            // Left Column (SL No., Received From, Purpose)
+            doc.setFont("Helvetica", "bold");
+            doc.text("SL No.:", margin, leftColYOffset);
+            doc.setFont("Helvetica", "normal");
+            doc.setFontSize(12); // Reduced from 14
+            doc.setTextColor(black[0], black[1], black[2]);
+            const slNoText = `${service.id || "N/A"}`;
+            doc.text(
+                slNoText,
+                margin + doc.getTextWidth("SL No.:") + 5,
+                leftColYOffset
+            );
+            doc.setDrawColor(gray400[0], gray400[1], gray400[2]);
+            doc.setLineDash([1, 1]);
+            doc.line(
+                margin + doc.getTextWidth("SL No.:") + 5,
+                leftColYOffset + 2,
+                margin +
+                    doc.getTextWidth("SL No.:") +
+                    5 +
+                    doc.getTextWidth(slNoText),
+                leftColYOffset + 2
+            );
+            doc.setLineDash();
+
+            leftColYOffset += 8;
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(10);
+            doc.text("Received From:", margin, leftColYOffset);
+            doc.setFont("Helvetica", "normal");
+            const receivedFromText = service.customerName || "N/A";
+            const maxTextWidth =
+                pageWidth / 2 -
+                margin -
+                doc.getTextWidth("Received From:") -
+                10;
+            const splitReceivedFrom = doc.splitTextToSize(
+                receivedFromText,
+                maxTextWidth
+            );
+            doc.text(
+                splitReceivedFrom,
+                margin + doc.getTextWidth("Received From:") + 5,
+                leftColYOffset
+            );
+            doc.setDrawColor(gray400[0], gray400[1], gray400[2]);
+            doc.setLineDash([1, 1]);
+            doc.line(
+                margin + doc.getTextWidth("Received From:") + 5,
+                leftColYOffset + 2,
+                margin +
+                    doc.getTextWidth("Received From:") +
+                    5 +
+                    doc.getTextWidth(splitReceivedFrom[0]),
+                leftColYOffset + 2
+            );
+            doc.setLineDash();
+            leftColYOffset += 4 * splitReceivedFrom.length;
+
+            leftColYOffset += 4;
+            doc.setFont("Helvetica", "bold");
+            doc.text("Purpose:", margin, leftColYOffset);
+            doc.setFont("Helvetica", "normal");
+            const purposeText = `${service.service || "N/A"}`;
+            const splitPurpose = doc.splitTextToSize(purposeText, maxTextWidth);
+            doc.text(
+                splitPurpose,
+                margin + doc.getTextWidth("Purpose:") + 5,
+                leftColYOffset
+            );
+            doc.setDrawColor(gray400[0], gray400[1], gray400[2]);
+            doc.setLineDash([1, 1]);
+            doc.line(
+                margin + doc.getTextWidth("Purpose:") + 5,
+                leftColYOffset + 2,
+                margin +
+                    doc.getTextWidth("Purpose:") +
+                    5 +
+                    doc.getTextWidth(splitPurpose[0]),
+                leftColYOffset + 2
+            );
+            doc.setLineDash();
+            leftColYOffset += 4 * splitPurpose.length;
+
+            // Right Column (Date, Invoice No.) immediately below divider, aligned right
+            let rightColYOffset = yOffset + 12; // Align with divider, including 30px space
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(10);
+            const dateTextRight = prettifyDate(service.issueDate) || "N/A";
+            const dateValueX =
+                pageWidth - margin - doc.getTextWidth(dateTextRight); // Right-aligned value
+            const dateLabelX = dateValueX - doc.getTextWidth("Date:") - 10; // Increased gap to 10 units
+            doc.text("Date:", dateLabelX, rightColYOffset);
+            doc.setFont("Helvetica", "normal");
+            doc.text(dateTextRight, dateValueX, rightColYOffset);
+            doc.setDrawColor(gray400[0], gray400[1], gray400[2]);
+            doc.setLineDash([1, 1]);
+            doc.line(
+                dateValueX,
+                rightColYOffset + 2,
+                pageWidth - margin,
+                rightColYOffset + 2
+            ); // Underline to right margin
+            doc.setLineDash();
+
+            rightColYOffset += 8;
+            const invoiceText = `${service.id || "N/A"}`;
+            const invoiceValueX =
+                pageWidth - margin - doc.getTextWidth(invoiceText); // Right-aligned value
+            const invoiceLabelX =
+                invoiceValueX - doc.getTextWidth("Invoice No.:") - 10; // Increased gap to 10 units
+            doc.setFont("Helvetica", "bold");
+            doc.text("Invoice No.:", invoiceLabelX, rightColYOffset);
+            doc.setFont("Helvetica", "normal");
+            doc.text(invoiceText, invoiceValueX, rightColYOffset);
+            doc.setDrawColor(gray400[0], gray400[1], gray400[2]);
+            doc.setLineDash([1, 1]);
+            doc.line(
+                invoiceValueX,
+                rightColYOffset + 2,
+                pageWidth - margin,
+                rightColYOffset + 2
+            ); // Underline to right margin
+            doc.setLineDash();
+
+            // --- Payment Method Section ---
+            yOffset = Math.max(leftColYOffset + 12, rightColYOffset + 12); // Use max of left and right columns
+            doc.setFontSize(10);
+            doc.setTextColor(
+                defaultTextColor[0],
+                defaultTextColor[1],
+                defaultTextColor[2]
+            );
+
+            doc.setDrawColor(gray400[0], gray400[1], gray400[2]);
+            doc.rect(margin, yOffset - 3, 4, 4);
+            doc.text("Cash", margin + 8, yOffset);
+
+            yOffset += 6;
+            doc.rect(margin, yOffset - 3, 4, 4);
+            doc.text("Bank Cheque/Transfer", margin + 8, yOffset);
+            doc.setTextColor(gray600[0], gray600[1], gray600[2]);
+            const chqNoX = margin + 70;
+            doc.text("CHQ NO.", chqNoX, yOffset);
+            doc.setLineDash([1, 1]);
+            doc.line(
+                chqNoX + doc.getTextWidth("CHQ NO.") + 2,
+                yOffset + 2,
+                chqNoX + doc.getTextWidth("CHQ NO.") + 2 + 32,
+                yOffset + 2
+            );
+            doc.setLineDash();
+
+            const bankX = chqNoX + 60;
+            doc.text("Bank", bankX, yOffset);
+            doc.setLineDash([1, 1]);
+            doc.line(
+                bankX + doc.getTextWidth("Bank") + 2,
+                yOffset + 2,
+                bankX + doc.getTextWidth("Bank") + 2 + 32,
+                yOffset + 2
+            );
+            doc.setLineDash();
+
+            const chqDateX = bankX + 60;
+            doc.text("CHQ Date", chqDateX, yOffset);
+            doc.setLineDash([1, 1]);
+            doc.line(
+                chqDateX + doc.getTextWidth("CHQ Date") + 2,
+                yOffset + 2,
+                chqDateX + doc.getTextWidth("CHQ Date") + 2 + 27,
+                yOffset + 2
+            );
+            doc.setLineDash();
+
+            yOffset += 6;
+            doc.setTextColor(
+                defaultTextColor[0],
+                defaultTextColor[1],
+                defaultTextColor[2]
+            );
+            doc.setDrawColor(gray400[0], gray400[1], gray400[2]);
+            doc.rect(margin, yOffset - 3, 4, 4);
+            doc.text("Other", margin + 8, yOffset);
+
+            yOffset += 6;
+            doc.setDrawColor(gray300[0], gray300[1], gray300[2]);
+            doc.setLineWidth(0.2);
+            doc.line(margin, yOffset, pageWidth - margin, yOffset);
+
+            // --- Amount Section ---
+            yOffset += 10;
+            const colWidth = (pageWidth - 2 * margin - 10) / 2;
+
+            // Amount Box
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(10); // Reduced font size
+            doc.setTextColor(
+                defaultTextColor[0],
+                defaultTextColor[1],
+                defaultTextColor[2]
+            );
+            doc.text("Amount", margin, yOffset);
+
+            let currentAmountY = yOffset + 8; // Increased gap between label and box
+            const amountText = `BDT ${String(service.sale || "0")}`;
+            const amountWidth = doc.getTextWidth(amountText);
+            const amountX = margin + (colWidth - amountWidth) / 2;
+            doc.setDrawColor(black[0], black[1], black[2]);
+            doc.setLineWidth(0.5);
+            doc.roundedRect(margin, currentAmountY - 5, colWidth, 12, 3, 3);
+            doc.setFontSize(12); // Reduced from 14
+            doc.text(amountText, amountX, currentAmountY + 3);
+
+            // Amount in Words Box
+            let currentWordsY = yOffset + 8; // Match spacing with Amount
+            doc.setFontSize(10);
+            doc.text("Amount (In Words)", margin + colWidth + 10, yOffset);
+
+            const amountInWords = service.sale
+                ? numberToWords.toWords(service.sale)
+                : "Zero";
+            const wordsText = `${amountInWords} Taka only`;
+            const wordsWidth = doc.getTextWidth(wordsText);
+            const wordsX = margin + colWidth + 10 + (colWidth - wordsWidth) / 2; // Center the text
+            doc.setDrawColor(black[0], black[1], black[2]);
+            doc.setLineWidth(0.5);
+            doc.roundedRect(
+                margin + colWidth + 10,
+                currentWordsY - 5,
+                colWidth,
+                12,
+                3,
+                3
+            );
+            doc.setFont("Helvetica", "bold"); // Set bold font
+            doc.setFontSize(8); // Reduced font size
+            doc.text(wordsText, wordsX, currentWordsY + 3); // Centered text
+
+            // --- Received By Section ---
+            yOffset = Math.max(
+                currentAmountY + 20,
+                currentWordsY + 20,
+                doc.internal.pageSize.getHeight() - margin - 15
+            );
+            doc.setDrawColor(gray300[0], gray300[1], gray300[2]);
+            doc.setLineWidth(0.5);
+            doc.line(margin, yOffset, pageWidth - margin, yOffset);
+
+            doc.setFontSize(8); // Reduced font size
+            doc.setTextColor(
+                defaultTextColor[0],
+                defaultTextColor[1],
+                defaultTextColor[2]
+            );
+            const receivedText = "RECEIVED BY";
+            const receivedWidth = doc.getTextWidth(receivedText);
+            doc.text(
+                receivedText,
+                pageWidth - margin - receivedWidth,
+                yOffset + 5
+            );
+        };
+        // Generate and download Debit Voucher
+        createAndDownloadPDF(
+            "Debit Voucher",
+            `debit_voucher_${service.id || "N/A"}.pdf`,
+            generateDebitVoucher
         );
-        doc.text(`Client: ${service.client?.name || "N/A"}`, 14, 46);
-        doc.text(`Vendor: ${service.vendor?.name || "N/A"}`, 14, 54);
-        doc.text(`Pax Name: ${service.customerName || "N/A"}`, 14, 62);
-        doc.text(`Service Type: ${service.service || "N/A"}`, 14, 70);
 
-        // Add more fields as needed
-        let y = 78;
-        if (service.passportNo) {
-            doc.text(`Passport No: ${service.passportNo}`, 14, y);
-            y += 8;
-        }
-        if (service.mobileNo) {
-            doc.text(`Mobile No: ${service.mobileNo}`, 14, y);
-            y += 8;
-        }
-        if (service.cost !== undefined) {
-            doc.text(`Cost: ${service.cost}`, 14, y);
-            y += 8;
-        }
-        if (service.sale !== undefined) {
-            doc.text(`Sale: ${service.sale}`, 14, y);
-            y += 8;
-        }
-        if (service.profit !== undefined) {
-            doc.text(`Profit: ${service.profit}`, 14, y);
-            y += 8;
-        }
-        if (service.payment_status) {
-            doc.text(`Client Payment Status: ${service.payment_status}`, 14, y);
-            y += 8;
-        }
-        if (service.status) {
-            doc.text(`Status: ${service.status}`, 14, y);
-            y += 8;
-        }
-        if (service.remarks) {
-            doc.text(`Remarks: ${service.remarks}`, 14, y);
-            y += 8;
-        }
-
-        doc.save(`service_invoice_${service.id || "N/A"}.pdf`);
+        // Generate and download Money Receipt with increased delay
+        // This delay is good to ensure the first PDF is fully handled by the browser
+        setTimeout(() => {
+            createAndDownloadPDF(
+                "Money Receipt",
+                `money_receipt_${service.id || "N/A"}.pdf`,
+                generateMoneyReceipt
+            );
+        }, 1000); // Delay of 1 second (1000ms)
     };
+
+    //     event.preventDefault();
+    //     console.log(service);
+    //     const doc = new jsPDF();
+
+    //     doc.setFontSize(18);
+    //     doc.text("Service Invoice", 14, 18);
+
+    //     doc.setFontSize(12);
+    //     doc.text(`Service ID: ${service.id || "N/A"}`, 14, 30);
+    //     doc.text(
+    //         `Issue Date: ${
+    //             service.issueDate ? prettifyDate(service.issueDate) : "N/A"
+    //         }`,
+    //         14,
+    //         38
+    //     );
+    //     doc.text(`Client: ${service.client?.name || "N/A"}`, 14, 46);
+    //     doc.text(`Vendor: ${service.vendor?.name || "N/A"}`, 14, 54);
+    //     doc.text(`Pax Name: ${service.customerName || "N/A"}`, 14, 62);
+    //     doc.text(`Service Type: ${service.service || "N/A"}`, 14, 70);
+
+    //     // Add more fields as needed
+    //     let y = 78;
+    //     if (service.passportNo) {
+    //         doc.text(`Passport No: ${service.passportNo}`, 14, y);
+    //         y += 8;
+    //     }
+    //     if (service.mobileNo) {
+    //         doc.text(`Mobile No: ${service.mobileNo}`, 14, y);
+    //         y += 8;
+    //     }
+    //     if (service.cost !== undefined) {
+    //         doc.text(`Cost: ${service.cost}`, 14, y);
+    //         y += 8;
+    //     }
+    //     if (service.sale !== undefined) {
+    //         doc.text(`Sale: ${service.sale}`, 14, y);
+    //         y += 8;
+    //     }
+    //     if (service.profit !== undefined) {
+    //         doc.text(`Profit: ${service.profit}`, 14, y);
+    //         y += 8;
+    //     }
+    //     if (service.payment_status) {
+    //         doc.text(`Client Payment Status: ${service.payment_status}`, 14, y);
+    //         y += 8;
+    //     }
+    //     if (service.status) {
+    //         doc.text(`Status: ${service.status}`, 14, y);
+    //         y += 8;
+    //     }
+    //     if (service.remarks) {
+    //         doc.text(`Remarks: ${service.remarks}`, 14, y);
+    //         y += 8;
+    //     }
+
+    //     doc.save(`service_invoice_${service.id || "N/A"}.pdf`);
+    // };
 
     const downloadExcel = async () => {
         // if (isDownloading) return; // Prevent multiple clicks

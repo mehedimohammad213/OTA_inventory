@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Client;
+use App\Models\Invoice;
 use App\Models\Service;
 use App\Models\VisaPrice;
 use Illuminate\Support\Facades\Auth;
@@ -24,137 +25,275 @@ class ServiceController extends Controller
     /**
      * Display a listing of the resource.
      */
+    // V1.0- without invoices
+    // public function index(Request $request)
+    // {
+    //     $user = Auth::user();
+
+    //     $query = Service::query();
+
+    //     if ($user->role === 'USER') {
+    //         $query->where('addedBy', Auth::id());
+    //     }
+
+    //     if ($request->has('searchKeyword') && $request->searchKeyword) {
+    //         $query->where(function ($q) use ($request) {
+    //             $q->where('id', 'like', '%' . $request->searchKeyword . '%')
+    //               ->orWhereHas('client', function ($q) use ($request) {
+    //                   $q->where('name', 'like', '%' . $request->searchKeyword . '%');
+    //               })
+    //               ->orWhereHas('vendor', function ($q) use ($request) {
+    //                   $q->where('name', 'like', '%' . $request->searchKeyword . '%');
+    //               })
+    //               ->orWhere('customerName', 'like', '%' . $request->searchKeyword . '%')
+    //               ->orWhere('mobileNo', 'like', '%' . $request->searchKeyword . '%')
+    //               ->orWhere('passportNo', 'like', '%' . $request->searchKeyword . '%');
+    //         });
+    //     }
+
+    //     if ($request->has('filteredService') && $request->filteredService !== 'All') {
+    //         $query->where('service', $request->filteredService);
+    //     }
+
+    //     if ($request->has('filteredType') && $request->filteredType !== 'All') {
+    //         $query->where('paxType', $request->filteredType);
+    //     }
+
+    //     if ($request->has('filteredStatus') && $request->filteredStatus !== 'All') {
+    //         $query->where('status', $request->filteredStatus);
+    //     }
+
+    //     $services = $query->with('client', 'reviewer', 'vendor', 'addedBy')
+    //                       ->orderBy('id', 'desc')
+    //                       ->paginate(50);
+
+    //     $transactions = DB::table('transactions')
+    //                       ->select('creditAmount', 'debitAmount', 'tagged_services', 'client', 'vendor')
+    //                       ->orderBy('id', 'desc')
+    //                       ->get();
+
+    //     $services->getCollection()->transform(function ($service) use ($transactions) {
+    //         $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
+    //             if ($transaction->tagged_services) {
+    //                 $taggedServices = json_decode($transaction->tagged_services, true);
+    //                 return is_array($taggedServices) &&
+    //                        in_array($service->id, $taggedServices) &&
+    //                        $transaction->client == $service->client;
+    //             }
+    //             return false;
+    //         });
+
+    //         $creditAmount = $matchingTransaction->creditAmount ?? 0;
+
+    //         if ($creditAmount >= $service->sale) {
+    //             $service->payment_status = ucwords('paid');
+    //         } elseif ($creditAmount < $service->sale && $creditAmount > 0) {
+    //             $service->payment_status = ucwords('partial paid');
+    //         } else {
+    //             $service->payment_status = ucwords('not paid');
+    //         }
+
+    //         $service->payment_amount = $creditAmount;
+
+    //         return $service;
+    //     });
+
+    //     $services->getCollection()->transform(function ($service) use ($transactions) {
+    //         $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
+    //             if ($transaction->tagged_services) {
+    //                 $taggedServices = json_decode($transaction->tagged_services, true);
+    //                 return is_array($taggedServices) &&
+    //                        in_array($service->id, $taggedServices) &&
+    //                        $transaction->vendor == $service->vendor;
+    //             }
+    //             return false;
+    //         });
+
+    //         $debitAmount = $matchingTransaction->debitAmount ?? 0;
+
+    //         if ($debitAmount >= $service->sale) {
+    //             $service->payment_status_vendor = ucwords('paid');
+    //         } elseif ($debitAmount < $service->sale && $debitAmount > 0) {
+    //             $service->payment_status_vendor = ucwords('partial paid');
+    //         } else {
+    //             $service->payment_status_vendor = ucwords('not paid');
+    //         }
+
+    //         $service->payment_amount_vendor = $debitAmount;
+
+    //         return $service;
+    //     });
+
+    //     if ($request->has('filteredType1') && $request->filteredType1 !== 'All') {
+    //         $filteredCollection = $services->getCollection()->filter(function ($service) use ($request) {
+    //             return $service->payment_status === ucwords($request->filteredType1);
+    //         });
+
+    //         $services = new LengthAwarePaginator(
+    //             $filteredCollection,
+    //             $filteredCollection->count(),
+    //             $services->perPage(),
+    //             $services->currentPage(),
+    //             ['path' => request()->url(), 'query' => request()->query()]
+    //         );
+    //     }
+
+    //     if ($request->has('filteredType2') && $request->filteredType2 !== 'All') {
+    //         $filteredCollection = $services->getCollection()->filter(function ($service) use ($request) {
+    //             return $service->payment_status_vendor === ucwords($request->filteredType2);
+    //         });
+
+    //         $services = new LengthAwarePaginator(
+    //             $filteredCollection,
+    //             $filteredCollection->count(),
+    //             $services->perPage(),
+    //             $services->currentPage(),
+    //             ['path' => request()->url(), 'query' => request()->query()]
+    //         );
+    //     }
+
+    //     return Inertia::render('Service/Index', [
+    //         'services' => $services,
+    //         'transactions' => $transactions,
+    //     ]);
+    // }
+
     public function index(Request $request)
-    {
-        $user = Auth::user();
+{
+    $user = Auth::user();
 
-        $query = Service::query();
+    $query = Service::query();
 
-        if ($user->role === 'USER') {
-            $query->where('addedBy', Auth::id());
-        }
-
-        if ($request->has('searchKeyword') && $request->searchKeyword) {
-            $query->where(function ($q) use ($request) {
-                $q->where('id', 'like', '%' . $request->searchKeyword . '%')
-                  ->orWhereHas('client', function ($q) use ($request) {
-                      $q->where('name', 'like', '%' . $request->searchKeyword . '%');
-                  })
-                  ->orWhereHas('vendor', function ($q) use ($request) {
-                      $q->where('name', 'like', '%' . $request->searchKeyword . '%');
-                  })
-                  ->orWhere('customerName', 'like', '%' . $request->searchKeyword . '%')
-                  ->orWhere('mobileNo', 'like', '%' . $request->searchKeyword . '%')
-                  ->orWhere('passportNo', 'like', '%' . $request->searchKeyword . '%');
-            });
-        }
-
-        if ($request->has('filteredService') && $request->filteredService !== 'All') {
-            $query->where('service', $request->filteredService);
-        }
-
-        if ($request->has('filteredType') && $request->filteredType !== 'All') {
-            $query->where('paxType', $request->filteredType);
-        }
-
-        if ($request->has('filteredStatus') && $request->filteredStatus !== 'All') {
-            $query->where('status', $request->filteredStatus);
-        }
-
-        $services = $query->with('client', 'reviewer', 'vendor', 'addedBy')
-                          ->orderBy('id', 'desc')
-                          ->paginate(50);
-
-        $transactions = DB::table('transactions')
-                          ->select('creditAmount', 'debitAmount', 'tagged_services', 'client', 'vendor')
-                          ->orderBy('id', 'desc')
-                          ->get();
-
-        $services->getCollection()->transform(function ($service) use ($transactions) {
-            $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
-                if ($transaction->tagged_services) {
-                    $taggedServices = json_decode($transaction->tagged_services, true);
-                    return is_array($taggedServices) &&
-                           in_array($service->id, $taggedServices) &&
-                           $transaction->client == $service->client;
-                }
-                return false;
-            });
-
-            $creditAmount = $matchingTransaction->creditAmount ?? 0;
-
-            if ($creditAmount >= $service->sale) {
-                $service->payment_status = ucwords('paid');
-            } elseif ($creditAmount < $service->sale && $creditAmount > 0) {
-                $service->payment_status = ucwords('partial paid');
-            } else {
-                $service->payment_status = ucwords('not paid');
-            }
-
-            $service->payment_amount = $creditAmount;
-
-            return $service;
-        });
-
-        $services->getCollection()->transform(function ($service) use ($transactions) {
-            $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
-                if ($transaction->tagged_services) {
-                    $taggedServices = json_decode($transaction->tagged_services, true);
-                    return is_array($taggedServices) &&
-                           in_array($service->id, $taggedServices) &&
-                           $transaction->vendor == $service->vendor;
-                }
-                return false;
-            });
-
-            $debitAmount = $matchingTransaction->debitAmount ?? 0;
-
-            if ($debitAmount >= $service->sale) {
-                $service->payment_status_vendor = ucwords('paid');
-            } elseif ($debitAmount < $service->sale && $debitAmount > 0) {
-                $service->payment_status_vendor = ucwords('partial paid');
-            } else {
-                $service->payment_status_vendor = ucwords('not paid');
-            }
-
-            $service->payment_amount_vendor = $debitAmount;
-
-            return $service;
-        });
-
-        if ($request->has('filteredType1') && $request->filteredType1 !== 'All') {
-            $filteredCollection = $services->getCollection()->filter(function ($service) use ($request) {
-                return $service->payment_status === ucwords($request->filteredType1);
-            });
-
-            $services = new LengthAwarePaginator(
-                $filteredCollection,
-                $filteredCollection->count(),
-                $services->perPage(),
-                $services->currentPage(),
-                ['path' => request()->url(), 'query' => request()->query()]
-            );
-        }
-
-        if ($request->has('filteredType2') && $request->filteredType2 !== 'All') {
-            $filteredCollection = $services->getCollection()->filter(function ($service) use ($request) {
-                return $service->payment_status_vendor === ucwords($request->filteredType2);
-            });
-
-            $services = new LengthAwarePaginator(
-                $filteredCollection,
-                $filteredCollection->count(),
-                $services->perPage(),
-                $services->currentPage(),
-                ['path' => request()->url(), 'query' => request()->query()]
-            );
-        }
-
-        return Inertia::render('Service/Index', [
-            'services' => $services,
-            'transactions' => $transactions,
-        ]);
+    if ($user->role === 'USER') {
+        $query->where('addedBy', Auth::id());
     }
+
+    if ($request->has('searchKeyword') && $request->searchKeyword) {
+        $query->where(function ($q) use ($request) {
+            $q->where('id', 'like', '%' . $request->searchKeyword . '%')
+              ->orWhereHas('client', function ($q) use ($request) {
+                  $q->where('name', 'like', '%' . $request->searchKeyword . '%');
+              })
+              ->orWhereHas('vendor', function ($q) use ($request) {
+                  $q->where('name', 'like', '%' . $request->searchKeyword . '%');
+              })
+              ->orWhere('customerName', 'like', '%' . $request->searchKeyword . '%')
+              ->orWhere('mobileNo', 'like', '%' . $request->searchKeyword . '%')
+              ->orWhere('passportNo', 'like', '%' . $request->searchKeyword . '%');
+        });
+    }
+
+    if ($request->has('filteredService') && $request->filteredService !== 'All') {
+        $query->where('service', $request->filteredService);
+    }
+
+    if ($request->has('filteredType') && $request->filteredType !== 'All') {
+        $query->where('paxType', $request->filteredType);
+    }
+
+    if ($request->has('filteredStatus') && $request->filteredStatus !== 'All') {
+        $query->where('status', $request->filteredStatus);
+    }
+
+    // 👉 Include 'invoice' relationship
+    $services = $query->with('client', 'reviewer', 'vendor', 'addedBy', 'invoice')
+                      ->orderBy('id', 'desc')
+                      ->paginate(50);
+
+    // Transactions from database
+    $transactions = DB::table('transactions')
+                      ->select('creditAmount', 'debitAmount', 'tagged_services', 'client', 'vendor')
+                      ->orderBy('id', 'desc')
+                      ->get();
+
+    // 💵 Client-side payment status
+    $services->getCollection()->transform(function ($service) use ($transactions) {
+        $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
+            if ($transaction->tagged_services) {
+                $taggedServices = json_decode($transaction->tagged_services, true);
+                return is_array($taggedServices) &&
+                       in_array($service->id, $taggedServices) &&
+                       $transaction->client == $service->client;
+            }
+            return false;
+        });
+
+        $creditAmount = $matchingTransaction->creditAmount ?? 0;
+
+        $service->payment_status = $creditAmount >= $service->sale
+            ? 'Paid'
+            : ($creditAmount > 0 ? 'Partial Paid' : 'Not Paid');
+
+        $service->payment_amount = $creditAmount;
+
+        // ✅ Attach invoice data
+        if ($service->invoice) {
+            $service->invoice_total = $service->invoice->total;
+            $service->invoice_due = $service->invoice->due;
+            $service->invoice_paid = $service->invoice->paid;
+        }
+
+        return $service;
+    });
+
+    // 💰 Vendor-side payment status
+    $services->getCollection()->transform(function ($service) use ($transactions) {
+        $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
+            if ($transaction->tagged_services) {
+                $taggedServices = json_decode($transaction->tagged_services, true);
+                return is_array($taggedServices) &&
+                       in_array($service->id, $taggedServices) &&
+                       $transaction->vendor == $service->vendor;
+            }
+            return false;
+        });
+
+        $debitAmount = $matchingTransaction->debitAmount ?? 0;
+
+        $service->payment_status_vendor = $debitAmount >= $service->sale
+            ? 'Paid'
+            : ($debitAmount > 0 ? 'Partial Paid' : 'Not Paid');
+
+        $service->payment_amount_vendor = $debitAmount;
+
+        return $service;
+    });
+
+    // 🔍 Filter by client-side payment status
+    if ($request->has('filteredType1') && $request->filteredType1 !== 'All') {
+        $filteredCollection = $services->getCollection()->filter(function ($service) use ($request) {
+            return $service->payment_status === ucwords($request->filteredType1);
+        });
+
+        $services = new LengthAwarePaginator(
+            $filteredCollection,
+            $filteredCollection->count(),
+            $services->perPage(),
+            $services->currentPage(),
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+    }
+
+    // 🔍 Filter by vendor-side payment status
+    if ($request->has('filteredType2') && $request->filteredType2 !== 'All') {
+        $filteredCollection = $services->getCollection()->filter(function ($service) use ($request) {
+            return $service->payment_status_vendor === ucwords($request->filteredType2);
+        });
+
+        $services = new LengthAwarePaginator(
+            $filteredCollection,
+            $filteredCollection->count(),
+            $services->perPage(),
+            $services->currentPage(),
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+    }
+
+    return Inertia::render('Service/Index', [
+        'services' => $services,
+        'transactions' => $transactions,
+    ]);
+}
 
     //all service without pagination
     public function export(Request $request)
@@ -430,6 +569,8 @@ public function fetchAndSaveBookings()
                 'details.*.passportType' => 'required|string',
             ]);
 
+            // dd($request);
+
             // $serviceData = [
             //     'service' => $request->input('service'),
             //     'addedBy' => Auth::id(),
@@ -443,6 +584,36 @@ public function fetchAndSaveBookings()
             //     unset($detail['country_list']);
             //     unset($detail['visa_type_list']);
             // }
+
+            $countryWiseCount = collect($details)->groupBy('visaCountry')
+                ->map(function ($group) {
+                    return [
+                        'country' => $group->first()['visaCountry'],
+                        'count' => $group->count()
+                    ];
+                });
+
+            // Create description string
+            $description = $countryWiseCount->map(function ($item) {
+                return "{$item['country']}- {$item['count']} Visa";
+            })->implode(', ');
+
+            // dd($description);
+
+            $invoice = Invoice::create([
+                'invoice_no' => 'INV' . time(),
+                'name' => $details[0]['customerName'],
+                'service_type' => $request->input('service'),
+                'total' => $request->input('totalSale'),
+                'paid' => $request->input('paidAmount'),
+                'due' => $request->input('totalDue'),
+                'payment_method' => $request->input('paymentMethod'),
+                'method_name' => $request->input('bankName'),
+                'transaction_id' => $request->input('transactionId'),
+                'details' => $description, // Add the country-wise visa count as description
+            ]);
+
+
             $services = [];
             foreach ($details as $detail) {
                 $serviceData = [
@@ -466,6 +637,7 @@ public function fetchAndSaveBookings()
                     "visaType"=>$detail['visaType'],
                     "paxType"=>$detail['paxType'],
                     "paxTypeName"=>$detail['paxTypeName'],
+                    'invoice_id' => $invoice->id,
                 ];
                 $services[] = $serviceData;
             }
