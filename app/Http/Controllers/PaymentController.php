@@ -11,6 +11,7 @@ use App\Models\Transaction;
 use App\Models\Service;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
@@ -117,591 +118,266 @@ class PaymentController extends Controller
     public function store(Request $request)
     {
         try {
+            // Validate request
+            $validated = $request->validate([
+                'mode' => 'required|string', // Allow 'Unknown Client' or integer ID
+                'details' => 'required|array|min:1',
+                'details.*.issueDate' => 'required|date',
+                'details.*.transactionDetails' => 'required|string',
+                'details.*.debit' => 'required|numeric|min:0',
+                'details.*.credit' => 'required|numeric|min:0',
+                'details.*.transactionCategory' => 'required|in:1,2,3,4,5,12',
+                'details.*.transactionSubCategory' => 'required|integer',
+                'details.*.tagged_services' => [
+                    'required_if:details.*.transactionCategory,1,2',
+                    'array',
+                ],
+                'details.*.tagged_services.*' => 'integer|exists:services,id',
+                'details.*.invoiceNo' => 'nullable|string',
+                'details.*.note' => 'required|string',
+            ]);
+
+            // Ensure at least one of debit or credit is non-zero (optional, remove if zero values are valid)
+            foreach ($validated['details'] as $index => $detail) {
+                if ($detail['debit'] == 0 && $detail['credit'] == 0) {
+                    return back()->withErrors([
+                        "details.$index" => 'At least one of debit or credit must be non-zero.',
+                    ])->withInput();
+                }
+            }
+
             DB::beginTransaction();
 
-            $details=$request->input('details');
-            $transactions=[];
-            foreach($details as $detail){
-                if($request->input('mode')=='Unknown Client'){
-                    $account = Client::findOrFail(30);
-                }
-                else{
-                    $account = Account::findOrFail($request->input('mode'));
+            $transactions = [];
+            foreach ($validated['details'] as $detail) {
+                // Determine account or client for mode
+                if ($validated['mode'] === 'Unknown Client') {
+                    $account = Client::findOrFail(config('app.unknown_client_id', 30));
+                } else {
+                    $account = Account::findOrFail($validated['mode']);
                 }
 
-                $entryDetails=[
-                    'issueDate'=>$detail['issueDate'],
-                    'note'=>$detail['note'],
-                    'type'=>'Payment',
-                    'status'=>'APPROVED',
-                    'mode'=>$account->name,
-                    'note'=>$detail['note'],
-                    'transactionDetails'=>$detail['transactionDetails'],
-                    'addedBy'=>Auth::id(),
+                // Base entry details
+                $baseDetails = [
+                    'issueDate' => $detail['issueDate'],
+                    'note' => $detail['note'],
+                    'type' => 'Payment',
+                    'status' => 'APPROVED',
+                    'mode' => $account->name,
+                    'transactionDetails' => $detail['transactionDetails'],
+                    'addedBy' => Auth::id(),
                     'created_at' => now(),
                     'updated_at' => now(),
+                    'tagged_services' => !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null,
+                    'refNo' => $detail['invoiceNo'],
+                    'debitAmount' => 0.00, // Default to prevent missing field
+                    'creditAmount' => 0.00, // Default to prevent missing field
                 ];
-                $entryDetailsTwo=[
-                    'issueDate'=>$detail['issueDate'],
-                    'note'=>$detail['note'],
-                    'type'=>'Payment',
-                    'status'=>'APPROVED',
-                    'mode'=>$account->name,
-                    'note'=>$detail['note'],
-                    'transactionDetails'=>$detail['transactionDetails'],
-                    'addedBy'=>Auth::id(),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-                $methodEntryDetails=[
-                    'issueDate'=>$detail['issueDate'],
-                    'note'=>$detail['note'],
-                    'type'=>'Payment',
-                    'status'=>'APPROVED',
-                    'mode'=>$account->name,
-                    'note'=>$detail['note'],
-                    'transactionDetails'=>$detail['transactionDetails'],
-                    'addedBy'=>Auth::id(),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-                // receivable
-                if($detail['transactionCategory']=='1'){
-                    if($detail['debit']==0){
-                        $client = Client::findOrFail($detail['transactionSubCategory']);
-                        $clientBalance=$client->balance+0-($detail['credit']);
-                        $client->balance=$clientBalance;
-                        $client->save();
 
-                        if($request->input('mode')=='Unknown Client'){
-                            $account = Client::findOrFail(30);
-                            $accountBalance=$account->balance+0-($detail['credit']);
-                            $account->balance=$accountBalance;
-                            $account->save();
-                        }
-                        else{
-                            $account = Account::findOrFail($request->input('mode'));
-                            $accountBalance=$account->balance+0-($detail['credit']);
-                            $account->balance=$accountBalance;
-                            $account->save();
-                        }
+                // Initialize transaction entries
+                $entryDetails = $baseDetails;
+                $methodEntryDetails = $baseDetails;
+                $entryDetailsTwo = null;
 
-                        $entryDetails['debitAmount']=$detail['credit'];
-                        $entryDetails['creditAmount']=0.00;
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
+                // Handle transaction categories
+                if ($detail['transactionCategory'] == '1') { // Receivable (Client)
+                    $client = Client::findOrFail($detail['transactionSubCategory']);
+                    $clientBalance = $client->balance + $detail['debit'] - $detail['credit'];
+                    $client->balance = $clientBalance;
+                    $client->save();
 
+                    $accountBalance = $account->balance + $detail['debit'] - $detail['credit'];
+                    $account->balance = $accountBalance;
+                    $account->save();
 
-                        $entryDetails['type']='Visa Payment';
-                        $entryDetails['balance']=$clientBalance;
-                        $entryDetails['client']=$client->id;
-                        $entryDetails['vendor']=null;
-                        $entryDetails['account']=null;
-                        $entryDetails['subType']=null;
-                        $entryDetails['refNo']=$detail['invoiceNo'];
+                    $entryDetails['debitAmount'] = $detail['credit'];
+                    $entryDetails['creditAmount'] = $detail['debit'];
+                    $entryDetails['balance'] = $clientBalance;
+                    $entryDetails['client'] = $client->id;
+                    $entryDetails['vendor'] = null;
+                    $entryDetails['account'] = null;
+                    $entryDetails['subType'] = null;
+                    $entryDetails['type'] = 'Visa Payment';
 
-                        $methodEntryDetails['creditAmount']=$detail['credit'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
+                    $methodEntryDetails['debitAmount'] = $detail['debit'];
+                    $methodEntryDetails['creditAmount'] = $detail['credit'];
+                    $methodEntryDetails['balance'] = $accountBalance;
+                    $methodEntryDetails['client'] = $validated['mode'] === 'Unknown Client' ? $account->id : null;
+                    $methodEntryDetails['account'] = $validated['mode'] !== 'Unknown Client' ? $account->id : null;
+                    $methodEntryDetails['vendor'] = null;
+                    $methodEntryDetails['subType'] = null;
+                } elseif ($detail['transactionCategory'] == '2') { // Payable (Vendor)
+                    $vendor = Vendor::findOrFail($detail['transactionSubCategory']);
+                    $vendorBalance = $vendor->balance + $detail['debit'] - $detail['credit'];
+                    $vendor->balance = $vendorBalance;
+                    $vendor->save();
 
-                        $methodEntryDetails['debitAmount']=0.00;
-                        $methodEntryDetails['balance']=$accountBalance;
-                        if($request->input('mode')=='Unknown Client'){
-                            $methodEntryDetails['client']=$account->id;
-                            $methodEntryDetails['account']=null;
-                        }
-                        else{
-                            $methodEntryDetails['account']=$account->id;
-                            $methodEntryDetails['client']=null;
-                        }
-                        // $methodEntryDetails['client']=null;
-                        $methodEntryDetails['vendor']=null;
-                        $methodEntryDetails['subType']=null;
-                        $methodEntryDetails['refNo']=$detail['invoiceNo'];
-                    }
-                    else if($detail['credit']==0){
-                        $client = Client::findOrFail($detail['transactionSubCategory']);
-                        $clientBalance=$client->balance+($detail['debit']);
-                        $client->balance=$clientBalance;
-                        $client->save();
+                    $accountBalance = $account->balance + $detail['debit'] - $detail['credit'];
+                    $account->balance = $accountBalance;
+                    $account->save();
 
-                        if($request->input('mode')=='Unknown Client'){
-                            $account = Client::findOrFail(30);
-                            $accountBalance=$account->balance+($detail['debit']);
-                            $account->balance=$accountBalance;
-                            $account->save();
-                        }
-                        else{
-                            $account = Account::findOrFail($request->input('mode'));
-                            $accountBalance=$account->balance+($detail['debit']);
-                            $account->balance=$accountBalance;
-                            $account->save();
-                        }
+                    $entryDetails['debitAmount'] = $detail['credit'];
+                    $entryDetails['creditAmount'] = $detail['debit'];
+                    $entryDetails['balance'] = $vendorBalance;
+                    $entryDetails['vendor'] = $vendor->id;
+                    $entryDetails['client'] = null;
+                    $entryDetails['account'] = null;
+                    $entryDetails['subType'] = null;
+                    $entryDetails['type'] = 'Visa Payment';
 
-                        $entryDetails['creditAmount']=$detail['debit'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
+                    $methodEntryDetails['debitAmount'] = $detail['debit'];
+                    $methodEntryDetails['creditAmount'] = $detail['credit'];
+                    $methodEntryDetails['balance'] = $accountBalance;
+                    $methodEntryDetails['account'] = $account->id;
+                    $methodEntryDetails['client'] = null;
+                    $methodEntryDetails['vendor'] = null;
+                    $methodEntryDetails['subType'] = null;
+                } elseif ($detail['transactionCategory'] == '3') { // B2B
+                    $accountTo = Account::findOrFail($detail['transactionSubCategory']);
+                    $accountToBalance = $accountTo->balance + $detail['debit'] - $detail['credit'];
+                    $accountTo->balance = $accountToBalance;
+                    $accountTo->save();
 
+                    $accountFrom = Account::findOrFail($validated['mode']);
+                    $accountFromBalance = $accountFrom->balance + $detail['debit'] - $detail['credit'];
+                    $accountFrom->balance = $accountFromBalance;
+                    $accountFrom->save();
 
-                        $entryDetails['debitAmount']=0.00;
-                        $entryDetails['type']='Visa Payment';
-                        $entryDetails['balance']=$clientBalance;
-                        $entryDetails['client']=$client->id;
-                        $entryDetails['vendor']=null;
-                        $entryDetails['account']=null;
-                        $entryDetails['subType']=null;
-                        $entryDetails['refNo']=$detail['invoiceNo'];
+                    $entryDetails['debitAmount'] = $detail['debit'];
+                    $entryDetails['creditAmount'] = $detail['credit'];
+                    $entryDetails['balance'] = $accountFromBalance;
+                    $entryDetails['account'] = $accountFrom->id;
+                    $entryDetails['vendor'] = null;
+                    $entryDetails['client'] = null;
+                    $entryDetails['subType'] = null;
 
-                        $methodEntryDetails['debitAmount']=$detail['debit'];
-                        $methodEntryDetails['creditAmount']=0.00;
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
+                    $methodEntryDetails['debitAmount'] = $detail['credit'];
+                    $methodEntryDetails['creditAmount'] = $detail['debit'];
+                    $methodEntryDetails['balance'] = $accountToBalance;
+                    $methodEntryDetails['account'] = $accountTo->id;
+                    $methodEntryDetails['vendor'] = null;
+                    $methodEntryDetails['client'] = null;
+                    $methodEntryDetails['subType'] = null;
+                } elseif ($detail['transactionCategory'] == '4') { // Capital
+                    $capital = Account::findOrFail($detail['transactionCategory']);
+                    $capitalBalance = $capital->balance + $detail['debit'] - $detail['credit'];
+                    $capital->balance = $capitalBalance;
+                    $capital->save();
 
+                    $accountFrom = Account::findOrFail($validated['mode']);
+                    $accountFromBalance = $accountFrom->balance + $detail['debit'] - $detail['credit'];
+                    $accountFrom->balance = $accountFromBalance;
+                    $accountFrom->save();
 
-                        $methodEntryDetails['balance']=$accountBalance;
-                        if($request->input('mode')=='Unknown Client'){
-                            $methodEntryDetails['client']=$account->id;
-                            $methodEntryDetails['account']=null;
-                        }
-                        else{
-                            $methodEntryDetails['account']=$account->id;
-                            $methodEntryDetails['client']=null;
-                        }
-                        // $methodEntryDetails['client']=null;
-                        $methodEntryDetails['vendor']=null;
-                        $methodEntryDetails['subType']=null;
-                        $methodEntryDetails['refNo']=$detail['invoiceNo'];
-                    }
-                    // $client = Client::findOrFail($detail['transactionSubCategory']);
-                    // $clientBalance=$client->balance+($detail['amount']);
-                    // $client->balance=$clientBalance;
-                    // $client->save();
+                    $entryDetails['debitAmount'] = $detail['credit'];
+                    $entryDetails['creditAmount'] = $detail['debit'];
+                    $entryDetails['balance'] = $capitalBalance;
+                    $entryDetails['account'] = $capital->id;
+                    $entryDetails['vendor'] = null;
+                    $entryDetails['client'] = null;
+                    $entryDetails['subType'] = $detail['transactionSubCategory'];
 
-                    // $account = Account::findOrFail($request->input('mode'));
-                    // $accountBalance=$account->balance+($detail['amount']);
-                    // $account->balance=$accountBalance;
-                    // $account->save();
+                    $methodEntryDetails['debitAmount'] = $detail['debit'];
+                    $methodEntryDetails['creditAmount'] = $detail['credit'];
+                    $methodEntryDetails['balance'] = $accountFromBalance;
+                    $methodEntryDetails['account'] = $accountFrom->id;
+                    $methodEntryDetails['vendor'] = null;
+                    $methodEntryDetails['client'] = null;
+                    $methodEntryDetails['subType'] = null;
+                } elseif ($detail['transactionCategory'] == '5') { // Expense
+                    $expense = Account::findOrFail($detail['transactionCategory']);
+                    $expenseBalance = $expense->balance + $detail['debit'] - $detail['credit'];
+                    $expense->balance = $expenseBalance;
+                    $expense->save();
 
-                    // $entryDetails['creditAmount']=$detail['amount'];
-                    // $entryDetails['type']='Visa Payment';
-                    // $entryDetails['debitAmount']=0.00;
-                    // $entryDetails['balance']=$clientBalance;
-                    // $entryDetails['client']=$client->id;
-                    // $entryDetails['vendor']=null;
-                    // $entryDetails['account']=null;
-                    // $entryDetails['subType']=null;
-                    // $entryDetails['refNo']=$detail['invoiceNo'];
+                    $accountFrom = Account::findOrFail($validated['mode']);
+                    $accountFromBalance = $accountFrom->balance + $detail['debit'] - $detail['credit'];
+                    $accountFrom->balance = $accountFromBalance;
+                    $accountFrom->save();
 
-                    // $methodEntryDetails['debitAmount']=$detail['amount'];
-                    // $methodEntryDetails['creditAmount']=0.00;
-                    // $methodEntryDetails['balance']=$accountBalance;
-                    // $methodEntryDetails['account']=$account->id;
-                    // $methodEntryDetails['client']=null;
-                    // $methodEntryDetails['vendor']=null;
-                    // $methodEntryDetails['subType']=null;
-                    // $methodEntryDetails['refNo']=$detail['invoiceNo'];
+                    $capital = Account::findOrFail(4);
+                    $capitalBalance = $capital->balance + $detail['debit'] - $detail['credit'];
+                    $capital->balance = $capitalBalance;
+                    $capital->save();
 
-                    $transactions[] = $entryDetails;
-                    $transactions[] = $methodEntryDetails;
-                }
-                // payable
-                if ($detail['transactionCategory'] == '2') {
-                    if ($detail['debit'] == 0) {
-                        $vendor = Vendor::findOrFail($detail['transactionSubCategory']);
-                        $vendorBalance = $vendor->balance + 0 - ($detail['credit']);
-                        $vendor->balance = $vendorBalance;
-                        $vendor->save();
+                    $entryDetails['debitAmount'] = $detail['credit'];
+                    $entryDetails['creditAmount'] = $detail['debit'];
+                    $entryDetails['balance'] = $expenseBalance;
+                    $entryDetails['account'] = $expense->id;
+                    $entryDetails['vendor'] = null;
+                    $entryDetails['client'] = null;
+                    $entryDetails['subType'] = $detail['transactionSubCategory'];
 
-                        $account = Account::findOrFail($request->input('mode'));
-                        $accountBalance = $account->balance + 0 - ($detail['credit']);
-                        $account->balance = $accountBalance;
-                        $account->save();
+                    $entryDetailsTwo = $baseDetails;
+                    $entryDetailsTwo['debitAmount'] = $detail['credit'];
+                    $entryDetailsTwo['creditAmount'] = $detail['debit'];
+                    $entryDetailsTwo['balance'] = $capitalBalance;
+                    $entryDetailsTwo['account'] = $capital->id;
+                    $entryDetailsTwo['vendor'] = null;
+                    $entryDetailsTwo['client'] = null;
+                    $entryDetailsTwo['subType'] = $detail['transactionSubCategory'];
 
-                        $entryDetails['creditAmount'] = 0.00;
-                        $entryDetails['debitAmount'] = $detail['credit'];
-                        $entryDetails['balance'] = $vendorBalance;
-                        $entryDetails['vendor'] = $vendor->id;
-                        $entryDetails['type'] = 'Visa Payment';
-                        $entryDetails['account'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = null;
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
+                    $methodEntryDetails['debitAmount'] = $detail['debit'];
+                    $methodEntryDetails['creditAmount'] = $detail['credit'];
+                    $methodEntryDetails['balance'] = $accountFromBalance;
+                    $methodEntryDetails['account'] = $accountFrom->id;
+                    $methodEntryDetails['vendor'] = null;
+                    $methodEntryDetails['client'] = null;
+                    $methodEntryDetails['subType'] = null;
+                } elseif ($detail['transactionCategory'] == '12') { // Loan
+                    $expense = Account::findOrFail($detail['transactionCategory']);
+                    $expenseBalance = $expense->balance + $detail['debit'] - $detail['credit'];
+                    $expense->balance = $expenseBalance;
+                    $expense->save();
 
-                        $methodEntryDetails['debitAmount'] = 0.00;
-                        $methodEntryDetails['creditAmount'] = $detail['credit'];
-                        $methodEntryDetails['balance'] = $accountBalance;
-                        $methodEntryDetails['account'] = $account->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                    } else if ($detail['credit'] == 0) {
-                        $vendor = Vendor::findOrFail($detail['transactionSubCategory']);
-                        $vendorBalance = $vendor->balance + ($detail['debit']);
-                        $vendor->balance = $vendorBalance;
-                        $vendor->save();
+                    $accountFrom = Account::findOrFail($validated['mode']);
+                    $accountFromBalance = $accountFrom->balance + $detail['debit'] - $detail['credit'];
+                    $accountFrom->balance = $accountFromBalance;
+                    $accountFrom->save();
 
-                        $account = Account::findOrFail($request->input('mode'));
-                        $accountBalance = $account->balance + ($detail['debit']);
-                        $account->balance = $accountBalance;
-                        $account->save();
+                    $entryDetails['debitAmount'] = $detail['credit'];
+                    $entryDetails['creditAmount'] = $detail['debit'];
+                    $entryDetails['balance'] = $expenseBalance;
+                    $entryDetails['account'] = $expense->id;
+                    $entryDetails['vendor'] = null;
+                    $entryDetails['client'] = null;
+                    $entryDetails['subType'] = $detail['transactionSubCategory'];
 
-                        $entryDetails['debitAmount'] = 0.00;
-                        $entryDetails['creditAmount'] = $detail['debit'];
-                        $entryDetails['balance'] = $vendorBalance;
-                        $entryDetails['vendor'] = $vendor->id;
-                        $entryDetails['type'] = 'Visa Payment';
-                        $entryDetails['account'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = null;
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-
-                        $methodEntryDetails['creditAmount'] = 0.00;
-                        $methodEntryDetails['debitAmount'] = $detail['debit'];
-                        $methodEntryDetails['balance'] = $accountBalance;
-                        $methodEntryDetails['account'] = $account->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                    }
-
-                    $transactions[] = $entryDetails;
-                    $transactions[] = $methodEntryDetails;
+                    $methodEntryDetails['debitAmount'] = $detail['debit'];
+                    $methodEntryDetails['creditAmount'] = $detail['credit'];
+                    $methodEntryDetails['balance'] = $accountFromBalance;
+                    $methodEntryDetails['account'] = $accountFrom->id;
+                    $methodEntryDetails['vendor'] = null;
+                    $methodEntryDetails['client'] = null;
+                    $methodEntryDetails['subType'] = null;
                 }
 
-                // b2b
-                if ($detail['transactionCategory'] == '3') {
-                    if ($detail['debit'] == 0) {
-                        $accountTo = Account::findOrFail($detail['transactionSubCategory']);
-                        $accountToBalance = $accountTo->balance + 0 - ($detail['credit']);
-                        $accountTo->balance = $accountToBalance;
-                        $accountTo->save();
-
-                        $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance = $accountFrom->balance + 0 - ($detail['credit']);
-                        $accountFrom->balance = $accountFromBalance;
-                        $accountFrom->save();
-
-                        $entryDetails['debitAmount'] = 0.00;
-                        $entryDetails['creditAmount'] = $detail['credit'];
-                        $entryDetails['balance'] = $accountFromBalance;
-                        $entryDetails['account'] = $accountFrom->id;
-                        $entryDetails['vendor'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = null;
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-
-                        $methodEntryDetails['creditAmount'] = 0.00;
-                        $methodEntryDetails['debitAmount'] = $detail['credit'];
-                        $methodEntryDetails['balance'] = $accountToBalance;
-                        $methodEntryDetails['account'] = $accountTo->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                    } else if ($detail['credit'] == 0) {
-                        $accountTo = Account::findOrFail($detail['transactionSubCategory']);
-                        $accountToBalance = $accountTo->balance + ($detail['debit']);
-                        $accountTo->balance = $accountToBalance;
-                        $accountTo->save();
-
-                        $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance = $accountFrom->balance + ($detail['debit']);
-                        $accountFrom->balance = $accountFromBalance;
-                        $accountFrom->save();
-
-                        $entryDetails['creditAmount'] = 0.00;
-                        $entryDetails['debitAmount'] = $detail['debit'];
-                        $entryDetails['balance'] = $accountFromBalance;
-                        $entryDetails['account'] = $accountFrom->id;
-                        $entryDetails['vendor'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = null;
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-
-                        $methodEntryDetails['debitAmount'] = 0.00;
-                        $methodEntryDetails['creditAmount'] = $detail['debit'];
-                        $methodEntryDetails['balance'] = $accountToBalance;
-                        $methodEntryDetails['account'] = $accountTo->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                    }
-
-                    $transactions[] = $entryDetails;
-                    $transactions[] = $methodEntryDetails;
-                }
-
-                // capital
-                if ($detail['transactionCategory'] == '4') {
-                    if ($detail['debit'] == 0) {
-                        $capital = Account::findOrFail($detail['transactionCategory']);
-                        $capitalBalance = $capital->balance + 0 - ($detail['credit']);
-                        $capital->balance = $capitalBalance;
-                        $capital->save();
-
-                        $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance = $accountFrom->balance + 0 - ($detail['credit']);
-                        $accountFrom->balance = $accountFromBalance;
-                        $accountFrom->save();
-
-                        $entryDetails['creditAmount'] = 0.00;
-                        $entryDetails['debitAmount'] = $detail['credit'];
-                        $entryDetails['balance'] = $capitalBalance;
-                        $entryDetails['account'] = $capital->id;
-                        $entryDetails['vendor'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = $detail['transactionSubCategory'];
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-
-                        $methodEntryDetails['debitAmount'] = 0.00;
-                        $methodEntryDetails['creditAmount'] = $detail['credit'];
-                        $methodEntryDetails['balance'] = $accountFromBalance;
-                        $methodEntryDetails['account'] = $accountFrom->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                    } else if ($detail['credit'] == 0) {
-                        $capital = Account::findOrFail($detail['transactionCategory']);
-                        $capitalBalance = $capital->balance + ($detail['debit']);
-                        $capital->balance = $capitalBalance;
-                        $capital->save();
-
-                        $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance = $accountFrom->balance + ($detail['debit']);
-                        $accountFrom->balance = $accountFromBalance;
-                        $accountFrom->save();
-
-                        $entryDetails['debitAmount'] = 0.00;
-                        $entryDetails['creditAmount'] = $detail['debit'];
-                        $entryDetails['balance'] = $capitalBalance;
-                        $entryDetails['account'] = $capital->id;
-                        $entryDetails['vendor'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = $detail['transactionSubCategory'];
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-
-                        $methodEntryDetails['creditAmount'] = 0.00;
-                        $methodEntryDetails['debitAmount'] = $detail['debit'];
-                        $methodEntryDetails['balance'] = $accountFromBalance;
-                        $methodEntryDetails['account'] = $accountFrom->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                    }
-
-                    $transactions[] = $entryDetails;
-                    $transactions[] = $methodEntryDetails;
-                }
-
-                // expense
-                if ($detail['transactionCategory'] == '5') {
-                    // Check for tagged_services and set to null if not available
-                    $tagged_services = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-
-                    // Add tagged_services field to both entryDetails and methodEntryDetails
-                    $entryDetails['tagged_services'] = $tagged_services;
-                    $methodEntryDetails['tagged_services'] = $tagged_services;
-                    $entryDetailsTwo['tagged_services'] = $tagged_services; // Add tagged_services to entryDetailsTwo as well
-
-                    if ($detail['debit'] == 0) {
-                        // Debit case: Expense and capital adjustments
-                        $expense = Account::findOrFail($detail['transactionCategory']);
-                        $expenseBalance = $expense->balance + 0 - ($detail['credit']);
-                        $expense->balance = $expenseBalance;
-                        $expense->save();
-
-                        $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance = $accountFrom->balance + 0 - ($detail['credit']);
-                        $accountFrom->balance = $accountFromBalance;
-                        $accountFrom->save();
-
-                        $capital = Account::findOrFail(4);
-                        $capital_balance = $capital->balance + 0 - ($detail['credit']);
-                        $capital->balance = $capital_balance;
-                        $capital->save();
-
-                        // Entry details setup for debit case
-                        $entryDetails['creditAmount'] = 0.00;
-                        $entryDetails['debitAmount'] = $detail['credit'];
-                        $entryDetails['balance'] = $expenseBalance;
-                        $entryDetails['account'] = $expense->id;
-                        $entryDetails['vendor'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = $detail['transactionSubCategory'];
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-
-                        $entryDetailsTwo['creditAmount'] = 0.00;
-                        $entryDetailsTwo['debitAmount'] = $detail['credit'];
-                        $entryDetailsTwo['balance'] = $capital_balance;
-                        $entryDetailsTwo['account'] = $capital->id;
-                        $entryDetailsTwo['vendor'] = null;
-                        $entryDetailsTwo['client'] = null;
-                        $entryDetailsTwo['subType'] = $detail['transactionSubCategory'];
-                        $entryDetailsTwo['refNo'] = $detail['invoiceNo'];
-
-                        $methodEntryDetails['debitAmount'] = 0.00;
-                        $methodEntryDetails['creditAmount'] = $detail['credit'];
-                        $methodEntryDetails['balance'] = $accountFromBalance;
-                        $methodEntryDetails['account'] = $accountFrom->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                    } elseif ($detail['credit'] == 0) {
-                        // Credit case: Expense and capital adjustments
-                        $expense = Account::findOrFail($detail['transactionCategory']);
-                        $expenseBalance = $expense->balance + ($detail['debit']);
-                        $expense->balance = $expenseBalance;
-                        $expense->save();
-
-                        $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance = $accountFrom->balance + ($detail['debit']);
-                        $accountFrom->balance = $accountFromBalance;
-                        $accountFrom->save();
-
-                        $capital = Account::findOrFail(4);
-                        $capital_balance = $capital->balance + ($detail['debit']);
-                        $capital->balance = $capital_balance;
-                        $capital->save();
-
-                        // Entry details setup for credit case
-                        $entryDetails['debitAmount'] = 0.00;
-                        $entryDetails['creditAmount'] = $detail['debit'];
-                        $entryDetails['balance'] = $expenseBalance;
-                        $entryDetails['account'] = $expense->id;
-                        $entryDetails['vendor'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = $detail['transactionSubCategory'];
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-
-                        $entryDetailsTwo['debitAmount'] = 0.00;
-                        $entryDetailsTwo['creditAmount'] = $detail['debit'];
-                        $entryDetailsTwo['balance'] = $capital_balance;
-                        $entryDetailsTwo['account'] = $capital->id;
-                        $entryDetailsTwo['vendor'] = null;
-                        $entryDetailsTwo['client'] = null;
-                        $entryDetailsTwo['subType'] = $detail['transactionSubCategory'];
-                        $entryDetailsTwo['refNo'] = $detail['invoiceNo'];
-
-                        $methodEntryDetails['creditAmount'] = 0.00;
-                        $methodEntryDetails['debitAmount'] = $detail['debit'];
-                        $methodEntryDetails['balance'] = $accountFromBalance;
-                        $methodEntryDetails['account'] = $accountFrom->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                    }
-
-                    // Add the entries to the transactions array
-                    $transactions[] = $entryDetails;
-                    $transactions[] = $methodEntryDetails;
+                $transactions[] = $entryDetails;
+                $transactions[] = $methodEntryDetails;
+                if ($entryDetailsTwo) {
                     $transactions[] = $entryDetailsTwo;
                 }
-
-
-
-                // loan
-                if ($detail['transactionCategory'] == '12') {
-                    // Handle case where debit is 0
-                    if ($detail['debit'] == 0) {
-                        $expense = Account::findOrFail($detail['transactionCategory']);
-                        $expenseBalance = $expense->balance + 0 - ($detail['credit']);
-                        $expense->balance = $expenseBalance;
-                        $expense->save();
-
-                        $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance = $accountFrom->balance + 0 - ($detail['credit']);
-                        $accountFrom->balance = $accountFromBalance;
-                        $accountFrom->save();
-
-                        $entryDetails['creditAmount'] = 0.00;
-                        $entryDetails['debitAmount'] = $detail['credit'];
-                        $entryDetails['balance'] = $expenseBalance;
-                        $entryDetails['account'] = $expense->id;
-                        $entryDetails['vendor'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = $detail['transactionSubCategory'];
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-
-                        $methodEntryDetails['debitAmount'] = 0.00;
-                        $methodEntryDetails['creditAmount'] = $detail['credit'];
-                        $methodEntryDetails['balance'] = $accountFromBalance;
-                        $methodEntryDetails['account'] = $accountFrom->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                    }
-                    // Handle case where credit is 0
-                    else if ($detail['credit'] == 0) {
-                        $expense = Account::findOrFail($detail['transactionCategory']);
-                        $expenseBalance = $expense->balance + ($detail['debit']);
-                        $expense->balance = $expenseBalance;
-                        $expense->save();
-
-                        $accountFrom = Account::findOrFail($request->input('mode'));
-                        $accountFromBalance = $accountFrom->balance + ($detail['debit']);
-                        $accountFrom->balance = $accountFromBalance;
-                        $accountFrom->save();
-
-                        $entryDetails['debitAmount'] = 0.00;
-                        $entryDetails['creditAmount'] = $detail['debit'];
-                        $entryDetails['balance'] = $expenseBalance;
-                        $entryDetails['account'] = $expense->id;
-                        $entryDetails['vendor'] = null;
-                        $entryDetails['client'] = null;
-                        $entryDetails['subType'] = $detail['transactionSubCategory'];
-                        $entryDetails['refNo'] = $detail['invoiceNo'];
-                        $entryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-
-                        $methodEntryDetails['creditAmount'] = 0.00;
-                        $methodEntryDetails['debitAmount'] = $detail['debit'];
-                        $methodEntryDetails['balance'] = $accountFromBalance;
-                        $methodEntryDetails['account'] = $accountFrom->id;
-                        $methodEntryDetails['vendor'] = null;
-                        $methodEntryDetails['client'] = null;
-                        $methodEntryDetails['subType'] = null;
-                        $methodEntryDetails['refNo'] = $detail['invoiceNo'];
-                        $methodEntryDetails['tagged_services'] = !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null;
-                    }
-
-                    // Add entry details to transactions array
-                    $transactions[] = $entryDetails;
-                    $transactions[] = $methodEntryDetails;
-                }
-
             }
-            Transaction::insert($transactions);
-            DB::commit();
 
+            // Log transactions for debugging
+            Log::debug('Transactions to insert:', $transactions);
+
+            // Insert transactions in chunks to handle large datasets
+            foreach (array_chunk($transactions, 100) as $chunk) {
+                Transaction::insert($chunk);
+            }
+
+            DB::commit();
             return redirect()->route('payment.index')->with('success', 'Transaction created successfully');
         } catch (\Exception $e) {
-            dd($e);
             DB::rollback();
-            return redirect()->route('payment.create')->with('error', 'Failed to create transaction');
+            Log::error('Payment store error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return back()->withErrors(['error' => 'Failed to create transaction: ' . $e->getMessage()])->withInput();
         }
     }
-
     /**
      * Display the specified resource.
      */

@@ -4,6 +4,7 @@ import TextInput from "@/Components/TextInput.jsx";
 import { useState } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import { router } from '@inertiajs/react';
+import Modal from "@/Components/Modal";
 
 export default function Add({ auth, transactions, filters,allSubNames}) {
     const [searchKeyword, setSearchKeyword] = useState(filters.searchKeyword || "");
@@ -19,6 +20,9 @@ export default function Add({ auth, transactions, filters,allSubNames}) {
         });
         return grouped;
     });
+    // State for modal
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedTransaction, setSelectedTransaction] = useState(null);
 
     // Helper to get current subNames
     const currentSubNames = subNamesByAccount[vendorStatus] || [];
@@ -152,6 +156,18 @@ export default function Add({ auth, transactions, filters,allSubNames}) {
     }
 };
 
+
+    // Open modal with transaction details
+    const handleDetailsClick = (transaction) => {
+        setSelectedTransaction(transaction);
+        setIsModalOpen(true);
+    };
+
+    // Close modal
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setSelectedTransaction(null);
+    };
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -165,7 +181,12 @@ export default function Add({ auth, transactions, filters,allSubNames}) {
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex justify-between items-end mb-6">
-                        <div className="w-full">
+                        <form className="w-full" onSubmit={(e) =>
+                             e.preventDefault()
+                            || applyFilters()
+                             
+                             } >
+                            <div className="w-full">
                             <div className="flex items-end space-x-4 mb-3">
                                 <div className="flex-grow w-1/2">
                                     <label htmlFor="client" className="block text-sm font-medium text-gray-700">
@@ -180,7 +201,7 @@ export default function Add({ auth, transactions, filters,allSubNames}) {
                                         autoComplete="searchKeyword"
                                         placeholder="Search with ID, Transaction Details, Client, Vendor, Account"
                                         onChange={handleSearchChange}
-                                        required
+                                        
                                     />
                                 </div>
                                 {/* Create Transaction Button */}
@@ -274,32 +295,34 @@ export default function Add({ auth, transactions, filters,allSubNames}) {
                                     />
                                 </div>
                                 <button
+                                    type="submit"
                                     className="bg-green-500 text-xs font-bold text-white uppercase px-12 h-9 rounded-md flex items-center justify-center"
-                                    onClick={applyFilters}
+                                    
                                 >
                                     Apply
                                 </button>
                             </div>
                         </div>
+                        </form>
                     </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
                             {transactions.data.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
-                                    <table className="w-full bg-white border border-gray-300">
+                                    <table className="table-fixed w-full bg-white border border-gray-300">
                                         <thead className="bg-white sticky top-[-1px]">
                                             <tr>
-                                                <th className="py-2 px-4 border-b text-center">ID</th>
-                                                <th className="py-2 px-4 border-b text-center">Issue Date</th>
-                                                <th className="py-2 px-4 border-b text-center">Transaction Details</th>
-                                                <th className="py-2 px-4 border-b text-center">Client</th>
-                                                <th className="py-2 px-4 border-b text-center">Vendor</th>
-                                                <th className="py-2 px-4 border-b text-center">Account</th>
-                                                <th className="py-2 px-4 border-b text-center">Category</th>
-                                                <th className="py-2 px-4 border-b text-center">Note</th>
-                                                <th className="py-2 px-4 border-b text-center">Debit (BDT)</th>
-                                                <th className="py-2 px-4 border-b text-center">Credit (BDT)</th>
-                                                <th className="py-2 px-4 border-b text-center">Balance (BDT)</th>
+                                                <th className="py-2 px-4 border-b text-center w-16">ID</th>
+                                                    <th className="py-2 px-4 border-b text-center w-28">Issue Date</th>
+                                                    <th className="py-2 px-4 border-b text-center w-64">Transaction Details</th>
+                                                    <th className="py-2 px-4 border-b text-center w-48">Client</th>
+                                                    <th className="py-2 px-4 border-b text-center w-48">Vendor</th>
+                                                    <th className="py-2 px-4 border-b text-center w-32">Account</th>
+                                                    <th className="py-2 px-4 border-b text-center w-48">Category</th>
+                                                    <th className="py-2 px-4 border-b text-center w-64">Note</th>
+                                                    <th className="py-2 px-4 border-b text-center w-64">Amount (BDT)</th>
+                                                    <th className="py-2 px-4 border-b text-center w-32">Balance (BDT)</th>
+                                                     <th className="py-2 px-4 border-b text-center w-32">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -363,20 +386,30 @@ export default function Add({ auth, transactions, filters,allSubNames}) {
           })()
         : "N/A"}
 </td>
-                                                                                                      <td className="py-2 px-4 border-b text-center">
-                                                            {
-                                                                transaction.note
-                                                                ?transaction.note:"N/A"
-                                                            }
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
+                                                                                                 <td className="py-2 px-4 border-b text-center w-48 overflow-hidden text-ellipsis">
+  {transaction.note || "N/A"}
+</td>
+                                                    {/* <td className="py-2 px-4 border-b text-center">
                                                         {transaction.debitAmount.toLocaleString()}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {transaction.creditAmount.toLocaleString()}
+                                                    </td> */}
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {transaction.creditAmount.toLocaleString()}
+                                                    
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {transaction.balance.toLocaleString()}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center w-32">
+                                                        <div className="flex gap-2 items-center justify-center">
+                                                        
+                                                        
+                                                        <button className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-20 rounded-md"
+                                                        onClick={() => handleDetailsClick(transaction)}
+                                                        >Details</button>
+                                                    </div>
                                                     </td>
                                                 </tr>
                                             ))}
@@ -386,7 +419,8 @@ export default function Add({ auth, transactions, filters,allSubNames}) {
                             ) : (
                                 <h3 className="text-center">No data</h3>
                             )}
-                            <div className="flex justify-between items-center mt-4">
+                           {transactions.data.length>0 &&(
+                             <div className="flex justify-between items-center mt-4">
                                 {/* Previous Button */}
                                 <button
                                     className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
@@ -455,10 +489,76 @@ export default function Add({ auth, transactions, filters,allSubNames}) {
                                     Next
                                 </button>
                             </div>
+                           )}
                         </div>
                     </div>
                 </div>
             </div>
+          
+        {/* Modal for Transaction Details */}
+            <Modal show={isModalOpen} onClose={closeModal} 
+            className="w-[90vw] sm:w-[85vw] md:w-[85vw] lg:w-[95vw] xl:w-[70vw] 2xl:w-[65vw] max-w-[1200px]">
+                {selectedTransaction && (
+                    <div className="p-6">
+                        <h2 className="text-lg font-semibold mb-4 text-center">Transaction Details</h2>
+                        <div className="overflow-x-auto">
+                            <table className="table-fixed w-5/4 border-collapse border border-gray-300">
+                                <thead>
+                                    <tr className="bg-gray-100">
+                                        <th className="py-2 px-4 border-b text-center w-16">ID</th>
+                                        <th className="py-2 px-4 border-b text-center w-28">Issue Date</th>
+                                        <th className="py-2 px-4 border-b text-center w-80">Transaction Details</th>
+                                        <th className="py-2 px-4 border-b text-center w-64">Client</th>
+                                        <th className="py-2 px-4 border-b text-center w-64">Vendor</th>
+                                        <th className="py-2 px-4 border-b text-center w-48">Account</th>
+                                        <th className="py-2 px-4 border-b text-center w-64">Category</th>
+                                        <th className="py-2 px-4 border-b text-center w-80">Note</th>
+                                        <th className="py-2 px-4 border-b text-center w-48">Amount (BDT)</th>
+                                        <th className="py-2 px-4 border-b text-center w-48">Balance (BDT)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td className="py-2 px-4 border-b text-center">{selectedTransaction.id}</td>
+                                        <td className="py-2 px-4 border-b text-center">{prettifyDate(selectedTransaction.issueDate)}</td>
+                                        <td className="py-2 px-4 border-b text-center truncate">{selectedTransaction.transactionDetails}</td>
+                                        <td className="py-2 px-4 border-b text-center">{selectedTransaction.client?.name || "N/A"}</td>
+                                        <td className="py-2 px-4 border-b text-center">{selectedTransaction.vendor?.name || "N/A"}</td>
+                                        <td className="py-2 px-4 border-b text-center">{selectedTransaction.account?.name || "N/A"}</td>
+                                        <td className="py-2 px-4 border-b text-center">
+                                            {selectedTransaction.account && selectedTransaction.account.subNames
+                                                ? (() => {
+                                                      try {
+                                                          const parsedSubNames = JSON.parse(selectedTransaction.account.subNames);
+                                                          const matchedSubName = parsedSubNames.find(
+                                                              (sub) => sub.id.toString() === selectedTransaction.subType?.toString()
+                                                          );
+                                                          return matchedSubName ? matchedSubName.name : "N/A";
+                                                      } catch (error) {
+                                                          console.error("Error parsing subNames:", error);
+                                                          return "N/A";
+                                                      }
+                                                  })()
+                                                : "N/A"}
+                                        </td>
+                                        <td className="py-2 px-4 border-b text-center truncate">{selectedTransaction.note || "N/A"}</td>
+                                        <td className="py-2 px-4 border-b text-center">{selectedTransaction.creditAmount.toLocaleString()}</td>
+                                        <td className="py-2 px-4 border-b text-center">{selectedTransaction.balance.toLocaleString()}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button
+                            className="mt-4 bg-red-500 text-white px-4 py-2 rounded w-full"
+                            onClick={closeModal}
+                        >
+                            Close
+                        </button>
+                    </div>
+                )}
+            </Modal>
+         
+            
         </AuthenticatedLayout>
-    );
+    ); 
 }
