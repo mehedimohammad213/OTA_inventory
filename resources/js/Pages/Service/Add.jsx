@@ -43,6 +43,7 @@ export default function Add({
         paidAmount: 0,
         totalSale: 0,
         totalDue: 0,
+        assigned_to: "",
     });
     const [filteredVendors, setFilteredVendors] = useState([]);
 
@@ -97,6 +98,18 @@ export default function Add({
         }
         setData("details", updatedDetails);
     };
+
+    useEffect(() => {
+        const allClientsAre271 =
+            data.details.length > 0 &&
+            data.details.every((detail) => parseInt(detail.client) === 271);
+
+        setData((prevData) => ({
+            ...prevData,
+            assigned_to: allClientsAre271 ? 14 : null,
+            is_b2c: allClientsAre271,
+        }));
+    }, [data.details]);
 
     const submit = async (e) => {
         e.preventDefault();
@@ -1510,6 +1523,10 @@ export default function Add({
                                                                 "paymentMethod",
                                                                 e.target.value
                                                             )
+                                                        }
+                                                        value={
+                                                            data.paymentMethod ||
+                                                            ""
                                                         }
                                                         required
                                                     >
