@@ -68,4 +68,9 @@ class Service extends Model
     {
         return $this->belongsTo(Invoice::class);
     }
+
+    public function assignedTo()
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
 }

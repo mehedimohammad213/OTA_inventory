@@ -58,4 +58,9 @@ class User extends Authenticatable
     public function transactions(){
         return $this->hasMany(Transaction::class, 'addedBy', 'id');
     }
+
+    public function assignedServices()
+    {
+        return $this->hasMany(Service::class, 'assigned_to');
+    }
 }

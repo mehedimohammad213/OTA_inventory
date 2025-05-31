@@ -27,6 +27,7 @@ export default function Dashboard({
     receivable_client_wise,
 
     expenses,
+    total_submitted_service,
 }) {
     const { data, setData, get, processing, errors, reset } = useForm({
         from: "",
@@ -281,27 +282,38 @@ export default function Dashboard({
                         {auth.user.role === "AGENT" && (
                             <div className="flex p-6 pb-0 text-center">
                                 <div className="flex p-6 pb-0 font-bold">
-                                    Visa Details
+                                    Visa Details (B2C)
                                 </div>
-                                <div className="w-1/4 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                <div className="w-1/3 p-4 bg-blue-500 text-white rounded-lg mr-4">
                                     <p>Total</p>
                                     <p className="text-3xl font-bold">
-                                        {totalClient.toLocaleString()}
+                                        {(
+                                            total_pending_service +
+                                            total_submitted_service +
+                                            total_approved_service +
+                                            total_rejected_service
+                                        ).toLocaleString()}
                                     </p>
                                 </div>
-                                <div className="w-1/4 p-4 bg-yellow-500 text-white rounded-lg">
+                                <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg">
                                     <p>Pending</p>
                                     <p className="text-3xl font-bold">
                                         {total_pending_service.toLocaleString()}
                                     </p>
                                 </div>
-                                <div className="w-1/4 p-4 bg-green-500 text-white rounded-lg ml-4">
+                                <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg ml-4">
+                                    <p>Submitted</p>
+                                    <p className="text-3xl font-bold">
+                                        {total_submitted_service.toLocaleString()}
+                                    </p>
+                                </div>
+                                <div className="w-1/3 p-4 bg-green-500 text-white rounded-lg ml-4">
                                     <p>Approved</p>
                                     <p className="text-3xl font-bold">
                                         {total_approved_service.toLocaleString()}
                                     </p>
                                 </div>
-                                <div className="w-1/4 p-4 bg-red-500 text-white rounded-lg ml-4">
+                                <div className="w-1/3 p-4 bg-red-500 text-white rounded-lg ml-4">
                                     <p>Rejected</p>
                                     <p className="text-3xl font-bold">
                                         {total_rejected_service.toLocaleString()}

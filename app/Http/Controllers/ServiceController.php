@@ -164,8 +164,14 @@ class ServiceController extends Controller
 
     $query = Service::query();
 
-    if ($user->role === 'USER') {
-        $query->where('addedBy', Auth::id());
+    if ($user->role === 'USER' || $user->role === 'AGENT') {
+        // prev
+        // $query->where('addedBy', Auth::id());
+        // prev end
+        $query->where(function ($q) {
+            $q->where('addedBy', Auth::id())
+                ->orWhere('assigned_to', Auth::id());
+        });
     }
 
     if ($request->has('searchKeyword') && $request->searchKeyword) {
@@ -613,7 +619,7 @@ public function fetchAndSaveBookings()
                 'details' => $description, // Add the country-wise visa count as description
             ]);
 
-
+            // dd($request->all());
             $services = [];
             foreach ($details as $detail) {
                 $serviceData = [
@@ -638,6 +644,8 @@ public function fetchAndSaveBookings()
                     "paxType"=>$detail['paxType'],
                     "paxTypeName"=>$detail['paxTypeName'],
                     'invoice_id' => $invoice->id,
+                    'assigned_to' => $request->input('assigned_to'),
+                    'visa_status' => $request->input('is_b2c') ? 'PENDING' : null,
                 ];
                 $services[] = $serviceData;
             }
@@ -687,7 +695,7 @@ public function fetchAndSaveBookings()
             // } catch (\Exception $e) {
             //     return response()->json(['error' => $e->getMessage()], 500);
             // }
-            $service = Service::find($id);
+            $service = Service::with('invoice')->find($id);
             if (!$service) {
                 abort(404, 'Service not found');
             }
@@ -713,7 +721,7 @@ public function fetchAndSaveBookings()
 
             $details = $request->input('details')[0];
 
-            // dd($details);
+            // dd($request->all());
 
             $service->service = $request->input('service');
             $service->mobileNo = $details['mobileNo'];
@@ -734,6 +742,14 @@ public function fetchAndSaveBookings()
             $service->paxTypeName = $details['paxTypeName'];
 
             $service->save();
+
+            $invoice = Invoice::findOrFail($request->input('invoice_id'));
+            $invoice->payment_method = $request->input('paymentMethod');
+            $invoice->method_name = $request->input('bankName');
+            $invoice->paid = $request->input('paidAmount');
+            $invoice->total = $request->input('totalSale');
+            $invoice->due = $request->input('totalDue');
+            $invoice->save();
 
             return redirect()->route('service.index')->with('success', 'Service updated successfully');
         } catch (ValidationException $e) {
@@ -870,6 +886,53 @@ public function fetchAndSaveBookings()
         } catch (\Exception $e) {
             // Handle exceptions or errors, you might want to log them
             return redirect()->route('service.index')->with('error', 'Failed to reject service');
+        }
+    }
+
+    public function change_status(Request $request)
+    {
+        try {
+            // Retrieve the client ID from the request
+            $id = $request->input('serviceId');
+            $purpose = $request->input('purpose');
+
+            // dd($id);
+
+            // Find the client by ID
+            $service = Service::findOrFail($id);
+
+            $service->visa_status=$purpose;
+            // $service->reviewedBy=Auth::id();
+            $service->save();
+
+            // You can also return a success message or redirect as needed
+            return redirect()->route('service.index')->with('success', 'Service status changed successfully');
+        } catch (\Exception $e) {
+            // Handle exceptions or errors, you might want to log them
+            return redirect()->route('service.index')->with('error', 'Failed to change service status');
+        }
+    }
+    public function status(string $id)
+    {
+        try {
+            // Find the initial service
+            // $service = Service::find($id);
+            $invoice = Invoice::where('invoice_no', $id)->first();
+
+            if (!$invoice) {
+                abort(404, 'Not found');
+            }
+
+            // Get all related services with same invoice_id
+            $all_services = Service::where('invoice_id', $invoice->id)
+                ->select('id', 'customerName', 'visa_status')
+                ->get();
+
+            return Inertia::render('Service/Show', [
+                'all_services' => $all_services
+            ]);
+        } catch (\Exception $e) {
+            abort(500, 'Error retrieving the details');
         }
     }
 }

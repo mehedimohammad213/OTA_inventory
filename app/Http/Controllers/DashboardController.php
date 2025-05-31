@@ -22,9 +22,18 @@ class DashboardController extends Controller
     {
         if(Auth::user()->role=='USER' || Auth::user()->role=='AGENT'){
             $totalClientCount = Client::count();
-            $total_pending_service = Service::where('status','PENDING')->where('addedBy', Auth::id())->count();
-            $total_approved_service = Service::where('status','APPROVED')->where('addedBy', Auth::id())->count();
-            $total_rejected_service = Service::where('status','REJECTED')->where('addedBy', Auth::id())->count();
+            $total_submitted_service=0;
+            if(Auth::user()->role == 'USER') {
+                $total_pending_service = Service::where('status','PENDING')->where('addedBy', Auth::id())->count();
+                $total_approved_service = Service::where('status','APPROVED')->where('addedBy', Auth::id())->count();
+                $total_rejected_service = Service::where('status','REJECTED')->where('addedBy', Auth::id())->count();
+            }
+            else {
+                $total_pending_service = Service::where('visa_status','PENDING')->where('addedBy', Auth::id())->count();
+                $total_submitted_service = Service::where('visa_status','SUBMITTED')->where('addedBy', Auth::id())->count();
+                $total_approved_service = Service::where('visa_status','REJECTED')->where('addedBy', Auth::id())->count();
+                $total_rejected_service = Service::where('visa_status','REJECTED')->where('addedBy', Auth::id())->count();
+            }
 
             // demo amount
             $totalVendorCount = 0;
@@ -101,6 +110,7 @@ class DashboardController extends Controller
             $total_pending_service = 0;
             $total_approved_service = 0;
             $total_rejected_service = 0;
+            $total_submitted_service=0;
 
             $expenses = [];
             // demo amount end
@@ -324,7 +334,7 @@ class DashboardController extends Controller
     });
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
 
-        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount,  'services' => $services, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses]);
+        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount,  'services' => $services, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses, 'total_submitted_service'=>$total_submitted_service]);
     }
 
     /**
