@@ -265,6 +265,30 @@ class ServiceController extends Controller
         return $service;
     });
 
+    // cost sale profit calculation in runtime
+    $groupedByInvoice = $services->getCollection()->filter(function ($service) {
+    return $service->invoice_id !== null;
+    })->groupBy('invoice_id');
+
+    foreach ($groupedByInvoice as $invoiceId => $serviceGroup) {
+        $totalCost = $serviceGroup->sum(function ($item) {
+            return $item->cost ?? 0; // You must have `cost` column in `services` table
+        });
+
+        $totalSale = $serviceGroup->sum('sale');
+        $totalProfit = $totalSale - $totalCost;
+
+        // Attach calculated values to all services' invoice
+        foreach ($serviceGroup as $service) {
+            if ($service->invoice) {
+                $service->invoice->cost = $totalCost;
+                $service->invoice->sale = $totalSale;
+                $service->invoice->profit = $totalProfit;
+            }
+        }
+    }
+    // cost sale profit calculation in runtime end
+
     // 🔍 Filter by client-side payment status
     if ($request->has('filteredType1') && $request->filteredType1 !== 'All') {
         $filteredCollection = $services->getCollection()->filter(function ($service) use ($request) {

@@ -1650,7 +1650,7 @@ export default function Add({
                                             auth.user.role === "AGENT" && (
                                                 <>
                                                     <div className="text-gray-700 font-bold">
-                                                        Total Cost:{" "}
+                                                        Total:{" "}
                                                         {(() => {
                                                             const total =
                                                                 data.details.reduce(
