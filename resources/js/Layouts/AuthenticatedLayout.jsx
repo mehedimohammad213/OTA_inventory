@@ -43,7 +43,7 @@ export default function Authenticated({ user, header, children }) {
                                         width="14px"
                                         className="me-2"
                                         alt="not found"
-                                        src="../../../assets/gauge-high-solid.svg"
+                                        src="../../../assets/dash.svg"
                                     />{" "}
                                     Dashboard
                                 </NavLink>
@@ -62,7 +62,7 @@ export default function Authenticated({ user, header, children }) {
                                             width="14px"
                                             className="me-2"
                                             alt="not found"
-                                            src="../../../assets/people-group-solid.svg"
+                                            src="../../../assets/client.svg"
                                         />{" "}
                                         Client
                                     </NavLink>
@@ -84,7 +84,7 @@ export default function Authenticated({ user, header, children }) {
                                             width="14px"
                                             alt="not found"
                                             className="me-2"
-                                            src="../../../assets/store-solid.svg"
+                                            src="../../../assets/vendor.svg"
                                         />{" "}
                                         Vendor
                                     </NavLink>
@@ -103,7 +103,7 @@ export default function Authenticated({ user, header, children }) {
                                         width="14px"
                                         className="me-2"
                                         alt="not found"
-                                        src="../../../assets/screwdriver-wrench-solid.svg"
+                                        src="../../../assets/service.svg"
                                     />{" "}
                                     {user.role === "AGENT" && (
                                         <span className="mr-1">B2C</span>
@@ -126,7 +126,7 @@ export default function Authenticated({ user, header, children }) {
                                             width="14px"
                                             className="me-2"
                                             alt="not found"
-                                            src="../../../assets/money-bill-transfer-solid.svg"
+                                            src="../../../assets/tens.svg"
                                         />{" "}
                                         Transaction
                                     </NavLink>
@@ -147,9 +147,28 @@ export default function Authenticated({ user, header, children }) {
                                             width="14px"
                                             className="me-2"
                                             alt="not found"
-                                            src="../../../assets/coins-solid.svg"
+                                            src="../../../assets/finance.svg"
                                         />{" "}
                                         Finance
+                                    </NavLink>
+                                </div>
+                            )}
+                               {user.role !== "AGENT" && (
+                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                    <NavLink
+                                        href={route("invoice.index")}
+                                        active={
+                                            route().current("invoice") ||
+                                            route().current("invoice.*")
+                                        }
+                                    >
+                                        <img
+                                            width="14px"
+                                            className="me-2"
+                                            alt="not found"
+                                            src="../../../assets/invo.svg"
+                                        />{" "}
+                                        Invoice
                                     </NavLink>
                                 </div>
                             )}
@@ -168,7 +187,7 @@ export default function Authenticated({ user, header, children }) {
                                                     width="14px"
                                                     alt="not found"
                                                     className="me-2"
-                                                    src="../../../assets/user-tie-solid.svg"
+                                                    src="../../../assets/userr.svg"
                                                 />{" "}
                                                 {user.name}
                                                 <svg
