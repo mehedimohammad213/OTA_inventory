@@ -41,3 +41,26 @@
             } */
    
   }
+  /* Custom style to mimic the image calendar */
+.rdp {
+  --rdp-cell-size: 40px;
+  font-family: 'Inter', sans-serif;
+}
+.rdp-day_selected {
+  background-color: #1a1a1a;
+  color: white;
+}
+.rdp-day_today {
+  color: #7c3aed; /* similar to your "20" highlighted */
+}
+.custom-date-input {
+    border-color: gray; /* Custom border color */
+    background-color: #f0f8ff; /* Light blue background */
+    font-weight: bold; /* Bold text */
+    
+}
+
+.custom-date-input:focus {
+    outline: 2px solid gray; /* Custom focus outline */
+     /* Subtle shadow on focus */
+}
