@@ -5,6 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\PaymentController;
@@ -93,6 +94,16 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function () 
         Route::get('/edit/{id}', [PaymentController::class, 'edit'])->name('payment.edit');
         Route::patch('/edit/{id}', [PaymentController::class, 'update'])->name('payment.update');
         Route::delete('/delete', [PaymentController::class, 'destroy'])->name('payment.destroy');
+    });
+
+        Route::prefix('invoice')->group(function () {
+        Route::get('/', [InvoiceController::class, 'index'])->name('invoice.index');
+        Route::get('/add', [InvoiceController::class, 'create'])->name('invoice.create');
+        Route::post('/add', [InvoiceController::class, 'store'])->name('invoice.store');
+        Route::get('/edit/{id}', [InvoiceController::class, 'edit'])->name('invoice.edit');
+        Route::get('/statement/{id}', [InvoiceController::class, 'statement'])->name('invoice.statement');
+        Route::patch('/edit/{id}', [InvoiceController::class, 'update'])->name('invoice.update');
+        Route::delete('/delete', [InvoiceController::class, 'destroy'])->name('invoice.destroy');
     });
 });
 
