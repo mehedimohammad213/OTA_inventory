@@ -30,7 +30,7 @@ export default function Authenticated({ user, header, children }) {
                                 </Link>
                             </div>
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                            <div className="hidden space-x-7 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink
                                     // href={route("dashboard")}
                                     href={route("dashboard", {
@@ -50,7 +50,7 @@ export default function Authenticated({ user, header, children }) {
                             </div>
 
                             {user.role !== "AGENT" && (
-                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                <div className="hidden space-x-7 sm:-my-px sm:ms-10 sm:flex">
                                     <NavLink
                                         href={route("client.index")}
                                         active={
@@ -72,7 +72,7 @@ export default function Authenticated({ user, header, children }) {
                             {(user.role === "ACCOUNTANT" ||
                                 user.role === "ADMIN" ||
                                 user.role === "USER") && (
-                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                <div className="hidden space-x-7 sm:-my-px sm:ms-10 sm:flex">
                                     <NavLink
                                         href={route("vendor.index")}
                                         active={
@@ -91,7 +91,7 @@ export default function Authenticated({ user, header, children }) {
                                 </div>
                             )}
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                            <div className="hidden space-x-7 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink
                                     href={route("service.index")}
                                     active={
@@ -114,7 +114,7 @@ export default function Authenticated({ user, header, children }) {
 
                             {(user.role === "ACCOUNTANT" ||
                                 user.role === "ADMIN") && (
-                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                <div className="hidden space-x-7 sm:-my-px sm:ms-10 sm:flex">
                                     <NavLink
                                         href={route("payment.index")}
                                         active={
@@ -135,7 +135,7 @@ export default function Authenticated({ user, header, children }) {
 
                             {(user.role === "ACCOUNTANT" ||
                                 user.role === "ADMIN") && (
-                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                <div className="hidden space-x-7 sm:-my-px sm:ms-10 sm:flex">
                                     <NavLink
                                         href={route("account.index")}
                                         active={
@@ -154,7 +154,7 @@ export default function Authenticated({ user, header, children }) {
                                 </div>
                             )}
                                {user.role !== "AGENT" && (
-                                <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                <div className="hidden space-x-7 sm:-my-px sm:ms-10 sm:flex">
                                     <NavLink
                                         href={route("invoice.index")}
                                         active={
