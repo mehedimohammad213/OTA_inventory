@@ -544,8 +544,7 @@ const formatNumber = (number) => {
       (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
     );
 
-    const tableData = filteredServices.map((service, index) => ({
-      id: (index + 1).toString().padStart(2, '0'),
+    const tableData = filteredServices.map((service) => ({
       name: service.client?.name === 'INDIVIDUAL' ? 'INDIVIDUAL' :
             service.client?.name === 'B2C' ? 'B2C' : service.client?.name || 'Unknown',
       amount: (parseFloat(service.sale) || 0).toFixed(2),
@@ -553,7 +552,7 @@ const formatNumber = (number) => {
 
     return {
       totalB2B: totalB2B.toFixed(2),
-      totalB2C: totalB2C.toFixed(2),
+      totalB2C: b2cCombinedCollections.toFixed(2),
       totalIndividual: totalIndividual.toFixed(2),
       items: tableData,
     };
@@ -563,63 +562,81 @@ const formatNumber = (number) => {
     const b2bVisaDues = services
       .filter(service => 
         (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
-        service.service === 'Visa' && service.payment_status === 'Not Paid'
+        service.service === 'Visa' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Not Paid'
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
     const individualVisaDues = services
       .filter(service => 
         service.client?.name === 'INDIVIDUAL' && 
-        service.service === 'Visa' && service.payment_status === 'Not Paid'
+        service.service === 'Visa' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Not Paid'
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
     const b2cVisaDues = services
       .filter(service => 
         service.client?.name === 'B2C' && 
-        service.service === 'Visa' && service.payment_status === 'Not Paid'
+        service.service === 'Visa' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Not Paid'
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
     const b2bFlightDues = services
       .filter(service => 
         (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
-        service.service === 'Flight' && service.payment_status === 'Not Paid'
+        service.service === 'Flight' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Not Paid'
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
     const individualFlightDues = services
-      .filter(service =>
+      .filter(service => 
         service.client?.name === 'INDIVIDUAL' && 
-        service.service === 'Flight' && service.payment_status === 'Not Paid'
+        service.service === 'Flight' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Not Paid'
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
     const b2cFlightDues = services
       .filter(service => 
         service.client?.name === 'B2C' && 
-        service.service === 'Flight' && service.payment_status === 'Not Paid'
+        service.service === 'Flight' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Not Paid'
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
     const b2bCombinedDues = services
       .filter(service => 
         (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
-        ['Visa', 'Flight'].includes(service.service) && service.payment_status === 'Not Paid'
+        ['Visa', 'Flight'].includes(service.service) && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Not Paid'
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
     const individualCombinedDues = services
       .filter(service => 
         service.client?.name === 'INDIVIDUAL' && 
-        ['Visa', 'Flight'].includes(service.service) && service.payment_status === 'Not Paid'
+        ['Visa', 'Flight'].includes(service.service) && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Not Paid'
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
     const b2cCombinedDues = services
       .filter(service => 
         service.client?.name === 'B2C' && 
-        ['Visa', 'Flight'].includes(service.service) && service.payment_status === 'Not Paid'
+        ['Visa', 'Flight'].includes(service.service) && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Not Paid'
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
@@ -630,7 +647,7 @@ const formatNumber = (number) => {
       totalB2C = b2cVisaDues;
       totalIndividual = individualVisaDues;
     } else if (duesFilter === "Flight") {
-      totalB2B = b2bFlightDues;
+      totalB2B = b2bFlightCollections;
       totalB2C = b2cFlightDues;
       totalIndividual = individualFlightDues;
     } else {
@@ -641,7 +658,9 @@ const formatNumber = (number) => {
 
     const serviceTypes = duesFilter === "All" ? ["Visa", "Flight"] : [duesFilter];
     const filteredServices = services.filter(service =>
-      serviceTypes.includes(service.service) && service.payment_status === 'Not Paid'
+      serviceTypes.includes(service.service) &&
+      service.status?.toUpperCase() === 'APPROVED' &&
+      service.payment_status === 'Not Paid'
     );
 
     const groupedByClient = filteredServices.reduce((acc, service) => {
@@ -654,8 +673,7 @@ const formatNumber = (number) => {
       return acc;
     }, {});
 
-    const tableData = Object.entries(groupedByClient).map(([clientName, data], index) => ({
-      id: (index + 1).toString().padStart(2, '0'),
+    const tableData = Object.entries(groupedByClient).map(([clientName, data]) => ({
       name: clientName,
       count: data.count,
       amount: formatNumber(data.amount),
@@ -671,8 +689,7 @@ const formatNumber = (number) => {
 
   const calculateExpenses = () => {
     const total = expenses.reduce((sum, expense) => sum + (parseFloat(expense.total) || 0), 0);
-    const items = expenses.map((expense, index) => ({
-      id: (index + 1).toString().padStart(2, '0'),
+    const items = expenses.map((expense) => ({
       purpose: expense.purpose,
       amount: (parseFloat(expense.total) || 0).toFixed(2),
     }));
@@ -683,15 +700,13 @@ const formatNumber = (number) => {
     };
   };
 
-  //Updated calculatePayables to only map data for table
   const calculatePayables = () => {
     const categories = payableFilter === "All" ? ["Visa", "Flight"] : [payableFilter];
     const filteredVendors = payable_vendor_wise.filter(vendor =>
       categories.includes(vendor.category)
     );
     const total = filteredVendors.reduce((sum, vendor) => sum + (parseFloat(vendor.balance) || 0), 0);
-    const items = filteredVendors.map((vendor, index) => ({
-      id: (index + 1).toString().padStart(2, '0'),
+    const items = filteredVendors.map((vendor) => ({
       purpose: vendor.name || 'Unknown',
       amount: parseFloat(vendor.balance) || 0,
     }));
@@ -719,7 +734,6 @@ const formatNumber = (number) => {
           <table className="w-full bg-white text-left border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">#{}</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
               </tr>
@@ -727,14 +741,13 @@ const formatNumber = (number) => {
             <tbody>
               {(!currentTab.items || currentTab.items.length === 0) ? (
                 <tr>
-                  <td colSpan="3" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                  <td colSpan="2" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
                     No data available
                   </td>
                 </tr>
               ) : (
-                currentTab.items.map((item) => (
-                  <tr key={item.id} className="border-b lg:py-5">
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.id}</td>
+                currentTab.items.map((item, index) => (
+                  <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                   </tr>
@@ -750,7 +763,6 @@ const formatNumber = (number) => {
           <table className="w-full bg-white text-left border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">#{}</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Count</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
@@ -759,14 +771,13 @@ const formatNumber = (number) => {
             <tbody>
               {(!currentTab.items || currentTab.items.length === 0) ? (
                 <tr>
-                  <td colSpan="4" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                  <td colSpan="3" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
                     No data available
                   </td>
                 </tr>
               ) : (
-                currentTab.items.map((item) => (
-                  <tr key={item.id} className="border-b lg:py-5">
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.id}</td>
+                currentTab.items.map((item, index) => (
+                  <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
@@ -783,7 +794,6 @@ const formatNumber = (number) => {
           <table className="w-full bg-white text-left border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">#{}</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Purpose</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
               </tr>
@@ -791,14 +801,13 @@ const formatNumber = (number) => {
             <tbody>
               {(!currentTab.items || currentTab.items.length === 0) ? (
                 <tr>
-                  <td colSpan="3" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                  <td colSpan="2" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
                     No data available
                   </td>
                 </tr>
               ) : (
-                currentTab.items.map((item) => (
-                  <tr key={item.id} className="border-b lg:py-5">
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.id}</td>
+                currentTab.items.map((item, index) => (
+                  <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.purpose}</td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
                       {formatNumber(parseFloat(item.amount))}
@@ -1007,6 +1016,7 @@ const formatNumber = (number) => {
       );
     }
   };
+
 
 
 
