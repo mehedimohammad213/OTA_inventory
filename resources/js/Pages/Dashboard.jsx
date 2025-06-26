@@ -842,7 +842,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-collection" />
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-collection" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -861,7 +861,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-b2c" />
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -875,7 +875,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-individual" />
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -909,7 +909,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-b2b" />
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2b" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -928,7 +928,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-b2c" />
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -942,7 +942,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-individual" />
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -976,10 +976,10 @@ const formatNumber = (number) => {
               {renderTable()}
             </div>
           </div>
-          <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full lg:w-1/3 flex items-center justify-start gap-3 mb-2 sm:mb-3">
+          <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full lg:w-1/3 flex items-center justify-start gap-3 mb-2 sm:mb-3 lg:mt-[60px]">
             <div className="flex items-center">
               <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-amount" />
+                <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-amount" />
               </div>
             </div>
             <div className="text-left">
