@@ -15,7 +15,7 @@ import taka from "../../../public/assets/taka.png";
 import takaSm from "../../../public/assets/taka-sm.png";
 import download from "../../../public/assets/download.png";
 import { RiArrowDropDownLine } from "react-icons/ri";
-import MaterialDatePicker from "./MaterialDatePicker";
+
 import takaBlue from "../../../public/assets/taka-blue.png"
 
 
@@ -40,117 +40,175 @@ export default function Dashboard({
     total_submitted_service,
 }) {
   // Extract query parameters from URL
-  const queryParams = new URLSearchParams(window.location.search);
+const queryParams = new URLSearchParams(window.location.search);
   const initialFrom = queryParams.get("from") || "";
   const initialTo = queryParams.get("to") || "";
 
-  // Initialize useForm with query parameters
+  const parseDate = (dateStr) => {
+    const date = new Date(dateStr);
+    return isNaN(date) ? null : date;
+  };
+
   const { data, setData, get, errors } = useForm({
     from: initialFrom,
     to: initialTo,
   });
 
-    console.log(totalClient);
-    console.log(totalVendor);
-    console.log("services", services);
-    console.log("expense",expenses)
-    console.log('payable_vendor_wise', payable_vendor_wise);
+  // Set default dates dynamically: today and one month ago
+  const today = new Date(); // Current date and time (e.g., June 26, 2025, 1:06 PM +06)
+  const oneMonthAgo = new Date(today);
+  oneMonthAgo.setMonth(today.getMonth() - 1);
+  const [from, setFrom] = useState(parseDate(initialFrom) || oneMonthAgo);
+  const [to, setTo] = useState(parseDate(initialTo) || today);
+  const [activePicker, setActivePicker] = useState(null);
+  const [calendarDate, setCalendarDate] = useState(today);
+  const [selectedYear, setSelectedYear] = useState(today.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
+  const [isYearDropdownOpen, setIsYearDropdownOpen] = useState(false);
+  const [isMonthDropdownOpen, setIsMonthDropdownOpen] = useState(false);
+  const [isSetupComplete, setIsSetupComplete] = useState(false); // Track setup completion
 
-    // Filter services by date range
-const filterServicesByDate = (services, fromDate, toDate) => {
+  const fromRef = useRef();
+  const toRef = useRef();
+  const yearDropdownRef = useRef();
+  const monthDropdownRef = useRef();
+
+  const filterServicesByDate = (services, fromDate, toDate) => {
     if (!fromDate || !toDate) return services;
     const startDate = new Date(fromDate);
     const endDate = new Date(toDate);
-    endDate.setHours(23, 59, 59, 999); // Include the whole day
+    endDate.setHours(23, 59, 59, 999);
     return services.filter((service) => {
-      const serviceDate = new Date(service.serviceDate || service.issueDate); // Adjust field name as needed
+      const serviceDate = new Date(service.serviceDate || service.issueDate);
       return serviceDate >= startDate && serviceDate <= endDate;
     });
   };
 
-// State for date pickers
-  const [from, setFrom] = useState(initialFrom ? new Date(initialFrom) : null);
-  const [to, setTo] = useState(initialTo ? new Date(initialTo) : null);
-  const [activePicker, setActivePicker] = useState(null);
-  const [calendarDate, setCalendarDate] = useState(new Date());
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-  const [isYearDropdownOpen, setIsYearDropdownOpen] = useState(false);
-  const [isMonthDropdownOpen, setIsMonthDropdownOpen] = useState(false);
-
-  const fromRef = useRef();
-  const toRef = useRef();
-   const yearDropdownRef = useRef();
-    const monthDropdownRef = useRef();
-
-  // Sync form data with date picker states
   useEffect(() => {
-    setData({
-      from: from ? formatDate(from) : "",
-      to: to ? formatDate(to) : "",
-    });
+    if (data.from !== (from ? formatDate(from) : "") || data.to !== (to ? formatDate(to) : "")) {
+      setData({ from: from ? formatDate(from) : "", to: to ? formatDate(to) : "" });
+    }
   }, [from, to]);
 
-  // Format date to YYYY-MM-DD
+  // [CHANGED] Enhanced setup with fallback navigation
+useEffect(() => {
+  if (!isSetupComplete && (!parseDate(initialFrom) || !parseDate(initialTo))) {
+    console.log("Initial setup started, current data:", { from: data.from, to: data.to });
+    const defaultFrom = formatDate(oneMonthAgo);
+    const defaultTo = formatDate(today);
+    console.log("Applying default dates:", defaultFrom, defaultTo);
+    setData({ from: defaultFrom, to: defaultTo }, () => {
+      console.log("State updated to (callback):", { from: data.from, to: data.to });
+      // Force navigation immediately after state update
+      get(route("dashboard", { from: defaultFrom, to: defaultTo }), {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        onBefore: () => console.log("Before navigation to:", route("dashboard", { from: defaultFrom, to: defaultTo })),
+        onSuccess: (page) => {
+          console.log("Navigation successful, page data:", page.props);
+          setFrom(new Date(defaultFrom));
+          setTo(new Date(defaultTo));
+          console.log("URL updated successfully to:", window.location.href);
+          setIsSetupComplete(true); // Mark setup as complete only after success
+        },
+        onError: (errors) => {
+          console.log("Error applying default filters:", errors);
+          alert("Error applying default filters: " + Object.values(errors).join(", "));
+          // Fallback to manual navigation
+          console.log("Inertia failed, attempting manual navigation");
+          window.location.href = route("dashboard", { from: defaultFrom, to: defaultTo });
+        },
+        onFinish: () => console.log("Inertia request finished, final URL:", window.location.href),
+      });
+    });
+  }
+}, [isSetupComplete, initialFrom, initialTo]);
+
   const formatDate = (date) => {
     if (!date || isNaN(date.getTime())) return "";
-    return date.toLocaleDateString("en-CA"); // Outputs YYYY-MM-DD (e.g., '2023-01-01')
+    return date.toLocaleDateString("en-CA");
   };
 
- // Handle date selection
-const handleDateSelect = (date) => {
-  if (!date) return;
-  if (activePicker === 'from') {
-    setFrom(date);
-  } else if (activePicker === 'to') {
-    setTo(date);
+  const handleDateSelect = (date) => {
+    if (!date) return;
+    if (activePicker === "from") setFrom(date);
+    else if (activePicker === "to") setTo(date);
+    setActivePicker(null);
+  };
+
+const handleApply = () => {
+  console.log("handleApply called with data:", data);
+  if (!data.from || !data.to) {
+    console.log("Invalid dates detected, data:", data);
+    alert("Please select both start and end dates.");
+    return;
   }
-  setActivePicker(null);
+  if (new Date(data.to) < new Date(data.from)) {
+    console.log("Date comparison failed: End date before start date");
+    alert("End date cannot be before start date.");
+    return;
+  }
+  console.log("Attempting to apply URL with:", { from: data.from, to: data.to });
+  get(route("dashboard", { from: data.from, to: data.to }), {
+    preserveState: true,
+    preserveScroll: true,
+    replace: true, // Force URL replacement
+    onBefore: () => console.log("Before navigation to:", route("dashboard", { from: data.from, to: data.to })),
+    onSuccess: (page) => {
+      console.log("Navigation successful, page data:", page.props);
+      setFrom(data.from ? new Date(data.from) : null);
+      setTo(data.to ? new Date(data.to) : null);
+      console.log("URL updated successfully to:", window.location.href);
+    },
+    onError: (errors) => {
+      console.log("Error applying filters:", errors);
+      alert("Error applying filters: " + Object.values(errors).join(", "));
+      // Fallback to manual navigation
+      console.log("Inertia failed, attempting manual navigation");
+      window.location.href = route("dashboard", { from: data.from, to: data.to });
+    },
+    onFinish: () => console.log("Inertia request finished, final URL:", window.location.href),
+  });
 };
 
-// Handle apply button click
-  const handleApply = () => {
-    // Validate dates
-    if (!data.from || !data.to) {
-      alert("Please select both start and end dates.");
-      return;
-    }
-    if (new Date(data.to) < new Date(data.from)) {
-      alert("End date cannot be before start date.");
-      return;
-    }
-
-    get(route("dashboard", { from: data.from, to: data.to }), {
+  // Fallback function to force default values
+  const handleApplyWithDefaults = () => {
+    const defaultFrom = formatDate(oneMonthAgo);
+    const defaultTo = formatDate(today);
+    console.log("Forcing navigation with defaults:", { from: defaultFrom, to: defaultTo });
+    get(route("dashboard", { from: defaultFrom, to: defaultTo }), {
       preserveState: true,
       preserveScroll: true,
+      replace: true, // Force URL replacement
+      onBefore: () => console.log("Before navigation to:", route("dashboard", { from: defaultFrom, to: defaultTo })),
       onSuccess: () => {
-        // Update date picker states
-        setFrom(data.from ? new Date(data.from) : null);
-        setTo(data.to ? new Date(data.to) : null);
+        setFrom(new Date(defaultFrom));
+        setTo(new Date(defaultTo));
+        console.log("URL updated successfully to:", window.location.href);
       },
       onError: (errors) => {
-        alert("Error applying filters: " + Object.values(errors).join(", "));
+        console.log("Error applying default filters:", errors);
+        alert("Error applying default filters: " + Object.values(errors).join(", "));
+        // [CHANGED] Fallback to manual navigation if Inertia fails
+        console.log("Inertia failed, attempting manual navigation");
+        window.location.href = route("dashboard", { from: defaultFrom, to: defaultTo });
       },
     });
   };
 
-  // Calendar logic
   const getDaysInMonth = (year, month) => {
     const date = new Date(year, month, 1);
     const days = [];
     const firstDay = date.getDay();
     const lastDay = new Date(year, month + 1, 0).getDate();
-
-    for (let i = 0; i < firstDay; i++) {
-      days.push(null);
-    }
-    for (let i = 1; i <= lastDay; i++) {
-      days.push(new Date(year, month, i));
-    }
+    for (let i = 0; i < firstDay; i++) days.push(null);
+    for (let i = 1; i <= lastDay; i++) days.push(new Date(year, month, i));
+    while (days.length < 42) days.push(null); // Pad to 6x7 grid
     return days;
   };
 
-const days = getDaysInMonth(selectedYear, selectedMonth);
+  const days = getDaysInMonth(selectedYear, selectedMonth);
 
   const prevMonth = () => {
     if (selectedMonth === 0) {
@@ -170,8 +228,7 @@ const days = getDaysInMonth(selectedYear, selectedMonth);
     }
   };
 
-  //click outside the callender
-useEffect(() => {
+  useEffect(() => {
     const handleClickOutside = (event) => {
       if (
         fromRef.current &&
@@ -198,7 +255,7 @@ useEffect(() => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-const monthNames = [
+  const monthNames = [
     "January",
     "February",
     "March",
@@ -365,24 +422,9 @@ const totalVisaCollections = b2bVisaCollections + individualVisaCollections + b2
 const totalFlightCollections = b2bFlightCollections + individualFlightCollections + b2cFlightCollections;
 const totalCombinedCollections = b2bCombinedCollections + individualCombinedCollections + b2cCombinedCollections;
 
-console.log('b2bVisaCollections', b2bVisaCollections);
-console.log('individualVisaCollections', individualVisaCollections);
-console.log('b2cVisaCollections', b2cVisaCollections);
-console.log('b2bFlightCollections', b2bFlightCollections);
-console.log('individualFlightCollections', individualFlightCollections);
-console.log('b2cFlightCollections', b2cFlightCollections);
-console.log('b2bCombinedCollections', b2bCombinedCollections);
-console.log('individualCombinedCollections', individualCombinedCollections);
-console.log('b2cCombinedCollections', b2cCombinedCollections);
-console.log('totalVisaCollections', totalVisaCollections);
-console.log('totalFlightCollections', totalFlightCollections);
-console.log('totalCombinedCollections', totalCombinedCollections);
 
 
 // Tab functionality
-
-// CHANGED: Calculate dynamic Expense data
-
 
 
 //Added number formatting function
@@ -394,6 +436,7 @@ const formatNumber = (number) => {
 };
   const [activeTab, setActiveTab] = useState("Expense");
   const [collectionFilter, setCollectionFilter] = useState("Visa");
+  const [payableFilter, setPayableFilter] = useState("Visa");
   const [duesFilter, setDuesFilter] = useState("Visa");
   // Calculate collections based on filter
   const calculateCollections = () => {
@@ -641,9 +684,13 @@ const formatNumber = (number) => {
   };
 
   //Updated calculatePayables to only map data for table
- const calculatePayables = () => {
-    const total = payable_vendor_wise.reduce((sum, vendor) => sum + (parseFloat(vendor.balance) || 0), 0);
-    const items = payable_vendor_wise.map((vendor, index) => ({
+  const calculatePayables = () => {
+    const categories = payableFilter === "All" ? ["Visa", "Flight"] : [payableFilter];
+    const filteredVendors = payable_vendor_wise.filter(vendor =>
+      categories.includes(vendor.category)
+    );
+    const total = filteredVendors.reduce((sum, vendor) => sum + (parseFloat(vendor.balance) || 0), 0);
+    const items = filteredVendors.map((vendor, index) => ({
       id: (index + 1).toString().padStart(2, '0'),
       purpose: vendor.name || 'Unknown',
       amount: parseFloat(vendor.balance) || 0,
@@ -668,7 +715,7 @@ const formatNumber = (number) => {
   const renderTable = () => {
     if (activeTab === "Collection") {
       return (
-        <div className="overflow-x-auto overflow-y-auto h-37vh -mt-[2px]">
+        <div className="overflow-x-auto overflow-y-auto h-37vh">
           <table className="w-full bg-white text-left border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
@@ -678,20 +725,28 @@ const formatNumber = (number) => {
               </tr>
             </thead>
             <tbody>
-              {currentTab.items.map((item) => (
-                <tr key={item.id} className="border-b lg:py-5">
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.id}</td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+              {(!currentTab.items || currentTab.items.length === 0) ? (
+                <tr>
+                  <td colSpan="3" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                    No data available
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                currentTab.items.map((item) => (
+                  <tr key={item.id} className="border-b lg:py-5">
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.id}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       );
     } else if (activeTab === "Dues") {
       return (
-        <div className="overflow-x-auto overflow-y-auto h-37vh -mt-[2px]">
+        <div className="overflow-x-auto overflow-y-auto h-37vh">
           <table className="w-full bg-white text-left border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
@@ -702,21 +757,29 @@ const formatNumber = (number) => {
               </tr>
             </thead>
             <tbody>
-              {currentTab.items.map((item) => (
-                <tr key={item.id} className="border-b lg:py-5">
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.id}</td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+              {(!currentTab.items || currentTab.items.length === 0) ? (
+                <tr>
+                  <td colSpan="4" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                    No data available
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                currentTab.items.map((item) => (
+                  <tr key={item.id} className="border-b lg:py-5">
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.id}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       );
     } else {
       return (
-        <div className="overflow-x-auto overflow-y-auto h-37vh -mt-[2px]">
+        <div className="overflow-x-auto overflow-y-auto h-37vh">
           <table className="w-full bg-white text-left border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
@@ -726,15 +789,23 @@ const formatNumber = (number) => {
               </tr>
             </thead>
             <tbody>
-              {currentTab.items.map((item) => (
-                <tr key={item.id} className="border-b lg:py-5">
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.id}</td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.purpose}</td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
-                    {formatNumber(parseFloat(item.amount))}
+              {(!currentTab.items || currentTab.items.length === 0) ? (
+                <tr>
+                  <td colSpan="3" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                    No data available
                   </td>
                 </tr>
-              ))}
+              ) : (
+                currentTab.items.map((item) => (
+                  <tr key={item.id} className="border-b lg:py-5">
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.id}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.purpose}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
+                      {formatNumber(parseFloat(item.amount))}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -762,7 +833,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-collection" />
+                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-collection" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -781,7 +852,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
+                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-b2c" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -795,7 +866,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
+                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-individual" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -829,7 +900,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2b" />
+                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-b2b" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -848,7 +919,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
+                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-b2c" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -862,7 +933,7 @@ const formatNumber = (number) => {
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
+                    <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-individual" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -877,21 +948,55 @@ const formatNumber = (number) => {
           </div>
         </div>
       );
+    } else if (activeTab === "Payable") {
+      return (
+        <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
+          <div className="w-full lg:w-2/3">
+            <div className="h-16 sm:h-16 lg:h-12 p-2 sm:p-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
+              <select
+                value={payableFilter}
+                onChange={(e) => setPayableFilter(e.target.value)}
+                className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg"
+              >
+                <option value="Flight">Flight</option>
+                <option value="Visa">Visa</option>
+                <option value="All">All</option>
+              </select>
+            </div>
+            <div className="overflow-x-auto rounded-xl">
+              {renderTable()}
+            </div>
+          </div>
+          <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full lg:w-1/3 flex items-center justify-start gap-3 mb-2 sm:mb-3">
+            <div className="flex items-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                <img className="w-4 sm:w-5 lg:w-6" src={takaBlue} alt="total-amount" />
+              </div>
+            </div>
+            <div className="text-left">
+              <p className="text-[#858CA2] text-xs sm:text-sm">Total Payable</p>
+              <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                <img className="h-3 sm:h-4" src={takaSm} alt="" />
+                {formatNumber(currentTab.total)}
+              </p>
+            </div>
+          </div>
+        </div>
+      );
     } else {
       return (
         <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
-          <div className="overflow-x-auto w-full lg:w-2/3 rounded-xl">
+          <div className="w-full lg:w-2/3 rounded-xl">
             {renderTable()}
           </div>
           <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full lg:w-1/3 flex items-center justify-start gap-3 mb-2 sm:mb-3">
             <div className="flex items-center">
               <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                <img className={`${activeTab === "Expense" ? "w-4 sm:w-5 lg:w-6" : "w-16 sm:w-16 lg:w-16"}`}
- src={activeTab === "Expense" ? totalExpanse : takaBlue} alt="total-amount" />
+                <img className="w-4 sm:w-5 lg:w-6" src={totalExpanse} alt="total-amount" />
               </div>
             </div>
             <div className="text-left">
-              <p className="text-[#858CA2] text-xs sm:text-sm">Total {activeTab}</p>
+              <p className="text-[#858CA2] text-xs sm:text-sm">Total Expense</p>
               <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                 <img className="h-3 sm:h-4" src={takaSm} alt="" />
                 {formatNumber(currentTab.total)}
@@ -907,7 +1012,7 @@ const formatNumber = (number) => {
 
 // tab ends
 
-
+console.log(payable_vendor_wise)
 
     return (
         <AuthenticatedLayout
@@ -942,242 +1047,272 @@ const formatNumber = (number) => {
                         </div>
 
                         {/* Date Section */}
-                         <div className="flex flex-col sm:flex-row items-center space-x-0 sm:space-x-4 relative w-full">
-              <div className="w-full sm:w-1/2 mb-2 sm:mb-0 relative" ref={fromRef}>
-                <label className="text-[#6F6C90] text-xs sm:text-sm font-medium block mb-1">From</label>
-                <input
-                  type="text"
-                  value={data.from}
-                  onClick={() => {
-                    setActivePicker("from");
-                    setCalendarDate(from || new Date());
-                    setSelectedYear((from || new Date()).getFullYear());
-                    setSelectedMonth((from || new Date()).getMonth());
-                  }}
-                  readOnly
-                  placeholder="Select date"
-                  className="w-full border border-gray-300 text-gray-700 bg-white rounded-lg px-3 py-2 text-sm leading-tight focus:outline-none cursor-pointer"
-                />
-                {activePicker === "from" && (
-                  <div className="absolute w-[400px] z-50 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg p-6">
-                    <div className="flex justify-between items-center mb-4">
-                      <button onClick={prevMonth} className="text-gray-600 hover:text-gray-800 text-2xl">
-                        ←
-                      </button>
-                      <div className="flex space-x-2">
-                        <div className="relative w-1/2" ref={monthDropdownRef}>
-                          <div
-                            onClick={() => setIsMonthDropdownOpen(!isMonthDropdownOpen)}
-                            className="w-full border border-gray-300 rounded-md p-2 text-sm text-gray-700 bg-white cursor-pointer flex justify-between items-center"
-                          >
-                            <span>{monthNames[selectedMonth]}</span>
-                            <span className="text-gray-500">
-                              <RiArrowDropDownLine />
-                            </span>
-                          </div>
-                          {isMonthDropdownOpen && (
-                            <div className="absolute w-[300px] grid grid-cols-3 z-50 max-h-50 overflow-y-auto bg-white border border-gray-300 rounded-md shadow-lg mt-1 p-4">
-                              {monthNames.map((month, index) => (
-                                <div
-                                  key={month}
-                                  onClick={() => {
-                                    setSelectedMonth(index);
-                                    setIsMonthDropdownOpen(false);
-                                  }}
-                                  className={`p-2 text-sm cursor-pointer text-center hover:bg-[#DDD9FF] ${
-                                    index === selectedMonth ? "bg-[#DDD9FF] text-gray-700" : "text-gray-700"
-                                  }`}
-                                >
-                                  {month}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                        <div className="relative w-1/2" ref={yearDropdownRef}>
-                          <div
-                            onClick={() => setIsYearDropdownOpen(!isYearDropdownOpen)}
-                            className="w-full border border-gray-300 rounded-md p-2 text-sm text-gray-700 bg-white cursor-pointer flex justify-between items-center"
-                          >
-                            <span>{selectedYear}</span>
-                            <span className="text-gray-500">
-                              <RiArrowDropDownLine />
-                            </span>
-                          </div>
-                          {isYearDropdownOpen && (
-                            <div className="absolute z-50 w-[300px] max-h-50 overflow-y-auto bg-white border border-gray-300 rounded-md shadow-lg mt-1 grid grid-cols-4 text-center p-4">
-                              {years.map((year) => (
-                                <div
-                                  key={year}
-                                  onClick={() => {
-                                    setSelectedYear(year);
-                                    setIsYearDropdownOpen(false);
-                                  }}
-                                  className={`p-2 text-sm cursor-pointer hover:bg-[#DDD9FF] ${
-                                    year === selectedYear ? "bg-[#DDD9FF] text-[#425166]" : "text-gray-700"
-                                  }`}
-                                >
-                                  {year}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <button onClick={nextMonth} className="text-gray-600 hover:text-gray-800 text-2xl">
-                        →
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-7 gap-2 bg-gray-50 p-2 rounded-md">
-                      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-                        <div key={day} className="text-gray-700 font-semibold text-center py-1">
-                          {day}
-                        </div>
-                      ))}
-                      {days.map((day, index) => (
-                        <button
-                          key={index}
-                          onClick={() => day && handleDateSelect(day)}
-                          className={`w-8 h-8 flex items-center justify-center rounded-full text-sm ${
-                            day
-                              ? from && day.toDateString() === from.toDateString()
-                                ? "bg-green-600 text-white font-bold"
-                                : day.toDateString() === new Date().toDateString()
-                                ? "bg-blue-200 text-gray-800 font-semibold"
-                                : "hover:bg-gray-100 text-gray-800"
-                              : "text-gray-300"
-                          }`}
-                          disabled={!day}
-                        >
-                          {day ? day.getDate() : ""}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="w-full sm:w-1/2 mb-2 sm:mb-0 relative" ref={toRef}>
-                <label className="text-gray-600 text-xs sm:text-sm font-medium block mb-1">To</label>
-                <input
-                  type="text"
-                  value={data.to}
-                  onClick={() => {
-                    setActivePicker("to");
-                    setCalendarDate(to || new Date());
-                    setSelectedYear((to || new Date()).getFullYear());
-                    setSelectedMonth((to || new Date()).getMonth());
-                  }}
-                  readOnly
-                  placeholder="Select date"
-                  className="w-full border border-gray-300 text-gray-700 bg-white rounded-lg px-3 py-2 text-sm leading-tight focus:outline-none cursor-pointer"
-                />
-                {activePicker === "to" && (
-                  <div className="absolute w-[400px] z-50 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg p-6">
-                    <div className="flex justify-between items-center mb-4">
-                      <button onClick={prevMonth} className="text-gray-600 hover:text-gray-800 text-2xl">
-                        ←
-                      </button>
-                      <div className="flex space-x-2">
-                        <div className="relative w-1/2" ref={monthDropdownRef}>
-                          <div
-                            onClick={() => setIsMonthDropdownOpen(!isMonthDropdownOpen)}
-                            className="w-full border border-gray-300 rounded-md p-2 text-sm text-gray-700 bg-white cursor-pointer flex justify-between items-center"
-                          >
-                            <span>{monthNames[selectedMonth]}</span>
-                            <span className="text-gray-500">
-                              <RiArrowDropDownLine />
-                            </span>
-                          </div>
-                          {isMonthDropdownOpen && (
-                            <div className="absolute w-[300px] grid grid-cols-3 z-50 max-h-50 overflow-y-auto bg-white border border-gray-300 rounded-md shadow-lg mt-1 p-4">
-                              {monthNames.map((month, index) => (
-                                <div
-                                  key={index}
-                                  onClick={() => {
-                                    setSelectedMonth(index);
-                                    setIsMonthDropdownOpen(false);
-                                  }}
-                                  className={`p-2 text-sm cursor-pointer text-center hover:bg-[#DDD9FF] ${
-                                    index === selectedMonth ? "bg-[#DDD9FF] text-gray-700" : "text-gray-700"
-                                  }`}
-                                >
-                                  {month}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                        <div className="relative w-1/2" ref={yearDropdownRef}>
-                          <div
-                            onClick={() => setIsYearDropdownOpen(!isYearDropdownOpen)}
-                            className="w-full border border-gray-300 rounded-md p-2 text-sm text-gray-700 bg-white cursor-pointer flex justify-between items-center"
-                          >
-                            <span>{selectedYear}</span>
-                            <span className="text-gray-500">
-                              <RiArrowDropDownLine />
-                            </span>
-                          </div>
-                          {isYearDropdownOpen && (
-                            <div className="absolute z-50 w-[300px] max-h-50 overflow-y-auto bg-white border border-gray-300 rounded-md shadow-lg mt-1 grid grid-cols-4 text-center p-4">
-                              {years.map((year) => (
-                                <div
-                                  key={year}
-                                  onClick={() => {
-                                    setSelectedYear(year);
-                                    setIsYearDropdownOpen(false);
-                                  }}
-                                  className={`p-2 text-sm cursor-pointer hover:bg-[#DDD9FF] ${
-                                    year === selectedYear ? "bg-[#DDD9FF] text-[#425166]" : "text-gray-700"
-                                  }`}
-                                >
-                                  {year}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <button onClick={nextMonth} className="text-gray-600 hover:text-gray-800 text-2xl">
-                        →
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-7 gap-2 bg-gray-50 p-2 rounded-md">
-                      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-                        <div key={day} className="text-gray-700 font-semibold text-center py-1">
-                          {day}
-                        </div>
-                      ))}
-                      {days.map((day, index) => (
-                        <button
-                          key={index}
-                          onClick={() => day && handleDateSelect(day)}
-                          className={`w-8 h-8 flex items-center justify-center rounded-full text-sm ${
-                            day
-                              ? to && day.toDateString() === to.toDateString()
-                                ? "bg-green-600 text-white font-bold"
-                                : day.toDateString() === new Date().toDateString()
-                                ? "bg-blue-200 text-gray-800 font-semibold"
-                                : "hover:bg-gray-100 text-gray-800"
-                              : "text-gray-300"
-                          }`}
-                          disabled={!day}
-                        >
-                          {day ? day.getDate() : ""}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
+                      <div className="flex flex-col sm:flex-row items-center space-x-0 sm:space-x-4 relative w-full">
+      <div className="w-full sm:w-1/2 mb-2 sm:mb-0 relative" ref={fromRef}>
+        <label className="text-[#6F6C90] text-xs sm:text-sm font-medium block mb-1">
+          From
+        </label>
+        <input
+          type="text"
+          value={data.from}
+          onClick={() => {
+            setActivePicker("from");
+            setCalendarDate(from || new Date());
+            setSelectedYear((from || new Date()).getFullYear());
+            setSelectedMonth((from || new Date()).getMonth());
+          }}
+          readOnly
+          placeholder="Select date"
+          className="w-full border border-gray-300 text-gray-700 bg-white rounded-lg px-3 py-2 text-sm leading-tight focus:outline-none cursor-pointer"
+        />
+        {activePicker === "from" && (
+          <div className="absolute w-[400px] z-50 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg p-6">
+            <div className="flex justify-between items-center mb-4">
               <button
-                onClick={handleApply}
-                className="bg-green-600 text-white px-3 sm:px-4 py-2 sm:py-2 rounded-lg mt-2 sm:mt-5 w-full sm:w-auto hover:bg-green-700 transition duration-200"
+                onClick={prevMonth}
+                className="text-gray-600 hover:text-gray-800 text-2xl"
               >
-                Apply
+                ←
               </button>
+              <div className="flex space-x-2">
+                <div className="relative w-1/2" ref={monthDropdownRef}>
+                  <div
+                    onClick={() => setIsMonthDropdownOpen(!isMonthDropdownOpen)}
+                    className="w-full border border-gray-300 rounded-md p-2 text-sm text-gray-700 bg-white cursor-pointer flex justify-between items-center"
+                  >
+                    <span>{monthNames[selectedMonth]}</span>
+                    <span className="text-gray-500">
+                      <RiArrowDropDownLine />
+                    </span>
+                  </div>
+                  {isMonthDropdownOpen && (
+                    <div className="absolute z-50 w-[300px] max-h-64 overflow-y-auto bg-white border border-gray-300 rounded-md shadow-lg mt-1 p-4 grid grid-cols-3">
+                      {monthNames.map((month, index) => (
+                        <div
+                          key={month}
+                          onClick={() => {
+                            setSelectedMonth(index);
+                            setIsMonthDropdownOpen(false);
+                          }}
+                          className={`p-2 text-sm cursor-pointer text-center hover:bg-[#DDD9FF] ${
+                            index === selectedMonth
+                              ? "bg-[#DDD9FF] text-gray-700"
+                              : "text-gray-700"
+                          }`}
+                        >
+                          {month}
                         </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="relative w-1/2" ref={yearDropdownRef}>
+                  <div
+                    onClick={() => setIsYearDropdownOpen(!isYearDropdownOpen)}
+                    className="w-full border border-gray-300 rounded-md p-2 text-sm text-gray-700 bg-white cursor-pointer flex justify-between items-center"
+                  >
+                    <span>{selectedYear}</span>
+                    <span className="text-gray-500">
+                      <RiArrowDropDownLine />
+                    </span>
+                  </div>
+                  {isYearDropdownOpen && (
+                    <div className="absolute z-50 w-[300px] max-h-64 overflow-y-auto bg-white border border-gray-300 rounded-md shadow-lg mt-1 grid grid-cols-4 text-center p-4">
+                      {years.map((year) => (
+                        <div
+                          key={year}
+                          onClick={() => {
+                            setSelectedYear(year);
+                            setIsYearDropdownOpen(false);
+                          }}
+                          className={`p-2 text-sm cursor-pointer hover:bg-[#DDD9FF] ${
+                            year === selectedYear
+                              ? "bg-[#DDD9FF] text-[#425166]"
+                              : "text-gray-700"
+                          }`}
+                        >
+                          {year}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={nextMonth}
+                className="text-gray-600 hover:text-gray-800 text-2xl"
+              >
+                →
+              </button>
+            </div>
+            <div className="grid grid-cols-7 gap-2 bg-gray-50 p-2 rounded-md">
+              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+                <div
+                  key={day}
+                  className="text-gray-700 font-semibold text-center py-1"
+                >
+                  {day}
+                </div>
+              ))}
+              {days.map((day, index) => (
+                <button
+                  key={index}
+                  onClick={() => day && handleDateSelect(day)}
+                  className={`w-8 h-8 flex items-center justify-center rounded-full text-sm ${
+                    day
+                      ? from && day.toDateString() === from.toDateString()
+                        ? "bg-green-600 text-white font-bold"
+                        : day.toDateString() === today.toDateString()
+                        ? "bg-blue-200 text-gray-800 font-semibold"
+                        : "hover:bg-gray-100 text-gray-800"
+                      : "text-gray-300"
+                  }`}
+                  disabled={!day}
+                >
+                  {day ? day.getDate() : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="w-full sm:w-1/2 mb-2 sm:mb-0 relative" ref={toRef}>
+        <label className="text-gray-600 text-xs sm:text-sm font-medium block mb-1">
+          To
+        </label>
+        <input
+          type="text"
+          value={data.to}
+          onClick={() => {
+            setActivePicker("to");
+            setCalendarDate(to || new Date());
+            setSelectedYear((to || new Date()).getFullYear());
+            setSelectedMonth((to || new Date()).getMonth());
+          }}
+          readOnly
+          placeholder="Select date"
+          className="w-full border border-gray-300 text-gray-700 bg-white rounded-lg px-3 py-2 text-sm leading-tight focus:outline-none cursor-pointer"
+        />
+        {activePicker === "to" && (
+          <div className="absolute w-[400px] z-50 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg p-6">
+            <div className="flex justify-between items-center mb-4">
+              <button
+                onClick={prevMonth}
+                className="text-gray-600 hover:text-gray-800 text-2xl"
+              >
+                ←
+              </button>
+              <div className="flex space-x-2">
+                <div className="relative w-1/2" ref={monthDropdownRef}>
+                  <div
+                    onClick={() => setIsMonthDropdownOpen(!isMonthDropdownOpen)}
+                    className="w-full border border-gray-300 rounded-md p-2 text-sm text-gray-700 bg-white cursor-pointer flex justify-between items-center"
+                  >
+                    <span>{monthNames[selectedMonth]}</span>
+                    <span className="text-gray-500">
+                      <RiArrowDropDownLine />
+                    </span>
+                  </div>
+                  {isMonthDropdownOpen && (
+                    <div className="absolute z-50 w-[300px] max-h-64 overflow-y-auto bg-white border border-gray-300 rounded-md shadow-lg mt-1 p-4 grid grid-cols-3">
+                      {monthNames.map((month, index) => (
+                        <div
+                          key={month}
+                          onClick={() => {
+                            setSelectedMonth(index);
+                            setIsMonthDropdownOpen(false);
+                          }}
+                          className={`p-2 text-sm cursor-pointer text-center hover:bg-[#DDD9FF] ${
+                            index === selectedMonth
+                              ? "bg-[#DDD9FF] text-gray-700"
+                              : "text-gray-700"
+                          }`}
+                        >
+                          {month}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="relative w-1/2" ref={yearDropdownRef}>
+                  <div
+                    onClick={() => setIsYearDropdownOpen(!isYearDropdownOpen)}
+                    className="w-full border border-gray-300 rounded-md p-2 text-sm text-gray-700 bg-white cursor-pointer flex justify-between items-center"
+                  >
+                    <span>{selectedYear}</span>
+                    <span className="text-gray-500">
+                      <RiArrowDropDownLine />
+                    </span>
+                  </div>
+                  {isYearDropdownOpen && (
+                    <div className="absolute z-50 w-[300px] max-h-64 overflow-y-auto bg-white border border-gray-300 rounded-md shadow-lg mt-1 grid grid-cols-4 text-center p-4">
+                      {years.map((year) => (
+                        <div
+                          key={year}
+                          onClick={() => {
+                            setSelectedYear(year);
+                            setIsYearDropdownOpen(false);
+                          }}
+                          className={`p-2 text-sm cursor-pointer hover:bg-[#DDD9FF] ${
+                            year === selectedYear
+                              ? "bg-[#DDD9FF] text-[#425166]"
+                              : "text-gray-700"
+                          }`}
+                        >
+                          {year}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={nextMonth}
+                className="text-gray-600 hover:text-gray-800 text-2xl"
+              >
+                →
+              </button>
+            </div>
+            <div className="grid grid-cols-7 gap-2 bg-gray-50 p-2 rounded-md">
+              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+                <div
+                  key={day}
+                  className="text-gray-700 font-semibold text-center py-1"
+                >
+                  {day}
+                </div>
+              ))}
+              {days.map((day, index) => (
+                <button
+                  key={index}
+                  onClick={() => day && handleDateSelect(day)}
+                  className={`w-8 h-8 flex items-center justify-center rounded-full text-sm ${
+                    day
+                      ? to && day.toDateString() === to.toDateString()
+                        ? "bg-green-600 text-white font-bold"
+                        : day.toDateString() === today.toDateString()
+                        ? "bg-blue-200 text-gray-800 font-semibold"
+                        : "hover:bg-gray-100 text-gray-800"
+                      : "text-gray-300"
+                  }`}
+                  disabled={!day}
+                >
+                  {day ? day.getDate() : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <button
+        onClick={handleApply}
+        className="bg-green-600 text-white px-3 sm:px-4 py-2 sm:py-2 rounded-lg mt-2 sm:mt-5 w-full sm:w-auto hover:bg-green-700 transition duration-200"
+      >
+        Apply
+      </button>
+      </div>
 
                         {/* Shape */}
                         <div className="lg:flex absolute hidden top-full right-0 justify-end mt-4">
@@ -1307,5 +1442,4 @@ const formatNumber = (number) => {
                 </div>
             </div>
     </AuthenticatedLayout>
-    );
-}
+    )};
