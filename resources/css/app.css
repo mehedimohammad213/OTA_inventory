@@ -2,7 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-
+body {
+    background-color: #f3f4f6; /* Matches bg-gray-100 */
+}
 @layer components {
     .input_width_custom {
     width: 117px!important ;
