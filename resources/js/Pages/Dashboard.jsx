@@ -38,6 +38,7 @@ export default function Dashboard({
     receivable_client_wise,
     expenses,
     total_submitted_service,
+    clientDurations
 }) {
   // Extract query parameters from URL
 const queryParams = new URLSearchParams(window.location.search);
@@ -435,9 +436,9 @@ const formatNumber = (number) => {
   });
 };
   const [activeTab, setActiveTab] = useState("Expense");
-  const [collectionFilter, setCollectionFilter] = useState("Visa");
-  const [payableFilter, setPayableFilter] = useState("Visa");
-  const [duesFilter, setDuesFilter] = useState("Visa");
+  const [collectionFilter, setCollectionFilter] = useState("All");
+  const [payableFilter, setPayableFilter] = useState("All");
+  const [duesFilter, setDuesFilter] = useState("All");
   // Calculate collections based on filter
   const calculateCollections = () => {
     const b2bVisaCollections = services
@@ -647,7 +648,7 @@ const formatNumber = (number) => {
       totalB2C = b2cVisaDues;
       totalIndividual = individualVisaDues;
     } else if (duesFilter === "Flight") {
-      totalB2B = b2bFlightCollections;
+      totalB2B = b2bFlightDues;
       totalB2C = b2cFlightDues;
       totalIndividual = individualFlightDues;
     } else {
@@ -673,11 +674,15 @@ const formatNumber = (number) => {
       return acc;
     }, {});
 
-    const tableData = Object.entries(groupedByClient).map(([clientName, data]) => ({
-      name: clientName,
-      count: data.count,
-      amount: formatNumber(data.amount),
-    }));
+    const tableData = Object.entries(groupedByClient).map(([clientName, data]) => {
+      const clientDuration = clientDurations.find(client => client.client_name === clientName);
+      return {
+        name: clientName,
+        count: data.count,
+        amount: formatNumber(data.amount),
+        duration: clientDuration ? clientDuration.duration_in_days : '-'
+      };
+    });
 
     return {
       totalB2B: parseFloat(totalB2B),
@@ -764,6 +769,7 @@ const formatNumber = (number) => {
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Duration (In days)</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Count</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
               </tr>
@@ -771,7 +777,7 @@ const formatNumber = (number) => {
             <tbody>
               {(!currentTab.items || currentTab.items.length === 0) ? (
                 <tr>
-                  <td colSpan="3" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                  <td colSpan="4" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
                     No data available
                   </td>
                 </tr>
@@ -779,6 +785,12 @@ const formatNumber = (number) => {
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
+                    <td className={`px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-xs sm:text-sm ${
+                      item.duration === '-' ? 'text-[#444A6D]' :
+                      item.duration <= 5 ? 'text-green-500' :
+                      item.duration <= 30 ? 'text-yellow-500' :
+                      'text-red-500'
+                    }`}>{item.duration}</td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                   </tr>
@@ -1022,7 +1034,8 @@ const formatNumber = (number) => {
 
 // tab ends
 
-console.log(payable_vendor_wise)
+console.log(payable_vendor_wise);
+console.log('client durations',clientDurations);
 
     return (
         <AuthenticatedLayout
@@ -1322,7 +1335,7 @@ console.log(payable_vendor_wise)
       >
         Apply
       </button>
-      </div>
+                       </div>
 
                         {/* Shape */}
                         <div className="lg:flex absolute hidden top-full right-0 justify-end mt-4">
