@@ -18,8 +18,9 @@ class DashboardController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        \Log::info('Dashboard index called with query:', $request->all());
         if(Auth::user()->role=='USER' || Auth::user()->role=='AGENT'){
             $totalClientCount = Client::count();
             $total_submitted_service=0;
@@ -334,7 +335,32 @@ class DashboardController extends Controller
     });
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
 
-        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount,  'services' => $services, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses, 'total_submitted_service'=>$total_submitted_service]);
+    // BEGIN: Calculate client due durations within the date range
+        $clientDurations = Service::select('client')
+            ->selectRaw('MIN(issueDate) as oldest_issue_date')
+            ->whereNotNull('issueDate')
+            ->whereBetween('issueDate', [$startDate, $endDate]) // Respect the dashboard date range
+            ->groupBy('client')
+            ->get()
+            ->map(function ($service) {
+                $oldestDate = Carbon::parse($service->oldest_issue_date, 'Asia/Dhaka');
+                $currentDate = Carbon::now('Asia/Dhaka'); // 2025-06-29 11:29:00 +06
+                $duration = $oldestDate->diffInDays($currentDate);
+
+                $clientName = Client::find($service->client) ? Client::find($service->client)->name : 'Unknown';
+
+                return [
+                    'client_id' => $service->client,
+                    'client_name' => $clientName,
+                    'oldest_issue_date' => $service->oldest_issue_date,
+                    'duration_in_days' => $duration,
+                ];
+            });
+        // END: Calculate client due durations within the date range    
+
+        return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount,  'services' => $services, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses, 'total_submitted_service'=>$total_submitted_service,
+        'clientDurations' => $clientDurations, // Added to dashboard data
+            ]);
     }
 
     /**
