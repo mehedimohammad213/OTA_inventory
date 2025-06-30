@@ -736,7 +736,7 @@ const formatNumber = (number) => {
     if (activeTab === "Collection") {
       return (
         <div className="overflow-x-auto overflow-y-auto h-37vh">
-          <table className="w-full bg-white text-left border-collapse">
+          <table className="w-full bg-white text-center border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
@@ -765,7 +765,7 @@ const formatNumber = (number) => {
     } else if (activeTab === "Dues") {
       return (
         <div className="overflow-x-auto overflow-y-auto h-37vh">
-          <table className="w-full bg-white text-left border-collapse">
+          <table className="w-full bg-white text-center border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
@@ -803,7 +803,7 @@ const formatNumber = (number) => {
     } else {
       return (
         <div className="overflow-x-auto overflow-y-auto h-37vh">
-          <table className="w-full bg-white text-left border-collapse">
+          <table className="w-full bg-white text-center border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Purpose</th>
@@ -844,7 +844,7 @@ const formatNumber = (number) => {
                 <select
                   value={collectionFilter}
                   onChange={(e) => setCollectionFilter(e.target.value)}
-                  className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg"
+                  className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
                 >
                   <option value="Flight">Flight</option>
                   <option value="Visa">Visa</option>
@@ -911,7 +911,7 @@ const formatNumber = (number) => {
                 <select
                   value={duesFilter}
                   onChange={(e) => setDuesFilter(e.target.value)}
-                  className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg"
+                  className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
                 >
                   <option value="Flight">Flight</option>
                   <option value="Visa">Visa</option>
@@ -977,7 +977,7 @@ const formatNumber = (number) => {
               <select
                 value={payableFilter}
                 onChange={(e) => setPayableFilter(e.target.value)}
-                className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg"
+                className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
               >
                 <option value="Flight">Flight</option>
                 <option value="Visa">Visa</option>
