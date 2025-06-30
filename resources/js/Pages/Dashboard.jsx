@@ -1111,7 +1111,7 @@ console.log(services)
                     {/* Balance Card */}
                     <div className="w-full md:w-3/5 p-4 sm:p-6 bg-gray-50 rounded-[20px] shadow-sm">
                         <h2 className="text-black font-bold text-lg sm:text-md">Capital / Current Balance</h2>
-                        <p className="text-gray-400 text-xs sm:text-sm">This is the tot.....</p>
+                        <p className="text-gray-400 text-xs sm:text-sm">This is the total balance</p>
                         <h1 className="text-[30px] flex items-center sm:text-[60px] font-bold text-[#322659] mt-2 sm:mt-4">
                             <img src={taka} className="h-[45px]" alt="taka" /> {(Math.abs(current_balance).toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</h1>
                         {/* <p className="text-gray-400 text-xs sm:text-sm">This is the total Balance</p> */}
