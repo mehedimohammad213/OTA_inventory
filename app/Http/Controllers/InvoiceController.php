@@ -18,39 +18,21 @@ class InvoiceController extends Controller
      */
     public function index(Request $request)
     {
-        // $invoices = Invoice::with('transactions')->get();
+        $query = Invoice::query();
 
-        // // Calculate totals for each invoice
-        // $invoicesData = $invoices->map(function ($invoice) {
-        //     $totalDebit = $invoice->transactions->sum('debitAmount');
-        //     $totalCredit = $invoice->transactions->sum('creditAmount');
-        //     $balance = $totalDebit - $totalCredit;
-
-        //     return [
-        //         'id' => $invoice->id,
-        //         'name' => $invoice->name,
-        //         'debit' => $totalDebit,
-        //         'credit' => $totalCredit,
-        //         'balance' => $invoice->balance+$balance,
-        //     ];
-        // });
-
-        $query  = Client::select('clients.id', 'clients.name as name')
-            ->leftJoin('transactions as t', 'clients.id', '=', 't.client')
-            ->groupBy('clients.id', 'clients.name')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
-            ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
-            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance');
-
+        // Apply search filter
         if ($request->has('searchKeyword') && $request->searchKeyword) {
-            $query->where('clients.name', 'like', '%' . $request->searchKeyword . '%');
+            $query->where('name', 'like', '%' . $request->searchKeyword . '%');
         }
 
-        $clientsData = $query->paginate(50);
-
+        $invoicesData = $query
+            ->select('id', 'invoice_no', 'name', 'service_type', 'total')
+            ->orderBy('id', 'desc')
+            ->paginate(50)
+            ->withQueryString();
 
         return Inertia::render('Invoice/Index', [
-            'invoices' => $clientsData,
+            'invoices' => $invoicesData,
             'searchKeyword' => $request->searchKeyword,
         ]);
     }
@@ -63,32 +45,30 @@ class InvoiceController extends Controller
         return Inertia::render('Invoice/Add');
     }
 
+
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        try {
-            $request->validate([
-                'name' => 'required',
-                'balance' => 'required',
+{
+    $validated = $request->validate([
+        'invoice_no'   => 'required|string|max:255|unique:invoices,invoice_no',
+        'name'         => 'required|string|max:255',
+        'service_type' => 'required|string|max:100',
+        'total'        => 'required|numeric|min:0',
+    ]);
 
-            ]);
+    try {
+        Invoice::create($validated);
 
-            $invoice = new Invoice();
-            $invoice->name = $request->input('name');
-            $invoice->balance = $request->input('balance');
-            $invoice->contactPerson = json_encode($request->input('contactPerson'));
-            $invoice->address = $request->input('address');
-            $invoice->addedBy = Auth::id();
-            $invoice->save();
-
-            return redirect()->route('invoice.index')->with('success', 'Invoice created successfully');
-        } catch (ValidationException $e) {
-            $errors = $e->errors();
-            return redirect()->route('invoice.store')->with('errors', $errors);
-        }
+        return redirect()->route('invoice.index')
+            ->with('success', 'Invoice created successfully.');
+    } catch (\Exception $e) {
+        return redirect()->back()
+            ->withErrors(['error' => 'Failed to create invoice.'])
+            ->withInput();
     }
+}
 
     /**
      * Display the specified resource.
@@ -101,48 +81,36 @@ class InvoiceController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit($id)
     {
-        $invoice = Invoice::find($id);
-        if (!$invoice) {
-            abort(404, 'Invoice not found');
-        }
-
-        return Inertia::Render('Invoice/Edit', ['invoice' => $invoice]);
+        $invoice = Invoice::findOrFail($id);
+        return Inertia::render('Invoice/Edit', [
+            'invoice' => $invoice,
+        ]);
     }
+
+
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, $id)
     {
-        try {
-            $request->validate([
-                'name' => 'required',
-                'balance' => 'required',
+        $invoice = Invoice::findOrFail($id);
 
-            ]);
+        $request->validate([
+            'invoice_no'         => 'required|string|max:255',
+            'name'         => 'required|string|max:255',
+            'service_type' => 'required|string|max:255',
+            'total'        => 'required|numeric',
+        ]);
 
-            $invoice = Invoice::find($id);
+        $invoice->update($request->only('invoice_no', 'name', 'service_type', 'total'));
 
-            if (!$invoice) {
-                return response()->json(['error' => 'Invoice not found'], 404);
-            }
-
-            $invoice->name = $request->input('name');
-            $invoice->balance = $request->input('balance');
-            $invoice->balance = $request->input('balance');
-            $invoice->contactPerson = json_encode($request->input('contactPerson'));
-            $invoice->address = $request->input('address');
-
-            $invoice->save();
-
-            return redirect()->route('invoice.index')->with('success', 'Invoice updated successfully');
-        } catch (ValidationException $e) {
-            $errors = $e->errors();
-            return redirect()->route('invoice.edit', ['id' => $id])->with('errors', $errors);
-        }
+        return redirect()->route('invoice.index')
+            ->with('success', 'Invoice updated successfully!');
     }
+
 
     /**
      * Remove the specified resource from storage.
@@ -154,21 +122,11 @@ class InvoiceController extends Controller
 
             $invoice = Invoice::findOrFail($id);
 
-            $invoice->delete();
+            $invoice->forceDelete();
 
             return redirect()->route('invoice.index')->with('success', 'Invoice deleted successfully');
         } catch (\Exception $e) {
             return redirect()->route('invoice.index')->with('error', 'Failed to delete invoice');
         }
-    }
-
-    public function statement(string $id)
-    {
-        $transactions = Transaction::where('invoice', $id)->with('service', 'service')->paginate(50);
-        if (!$transactions) {
-            abort(404, 'Transactions not found');
-        }
-
-        return Inertia::Render('Invoice/Statement', ['statements' => $transactions, 'invoiceId' => $id,]);
     }
 }

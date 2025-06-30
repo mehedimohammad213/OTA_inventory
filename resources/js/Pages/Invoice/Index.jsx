@@ -12,50 +12,57 @@ import "jspdf-autotable";
 
 import autoTable, { applyPlugin } from "jspdf-autotable"; // Import applyPlugin
 export default function Index({ auth, invoices ,searchKeyword: initialKeyword}) {
-    const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
+const [showDeleteModal, setShowDeleteModal] = useState(false);
+const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
+
     const [searchKeyword, setSearchKeyword] = useState(initialKeyword || '');
-const filteredInvoices = [
-  {
-    id: 1,
-    name: "ABC Corporation",
-    debit: 55555.0,
-    credit: 223234.0,
-    balance: 278789.0,
-  },
-  {
-    id: 2,
-    name: "XYZ Ltd",
-    debit: 150000.0,
-    credit: 75000.0,
-    balance: 75000.0,
-  },
-  {
-    id: 3,
-    name: "Global Tech",
-    debit: 100000.0,
-    credit: 30000.0,
-    balance: 70000.0,
-  },
-];
-    const confirmUserDeletion = (id) => {
-        setConfirmingUserDeletion(true);
-        setData("clientId", id);
-    };
+const handlePageChange = (page) => {
+    router.get(route('invoice.index'), { searchKeyword, page }, {
+        preserveState: true,
+        replace: true,
+    });
+};
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            router.get(route('invoice.index'), { searchKeyword }, {
+                preserveState: true,
+                replace: true,
+            });
+        }, 200); // Wait 400ms after typing
+    
+        return () => clearTimeout(timeout); // Clear timeout on new keystroke
+    }, [searchKeyword]);
 
-    const closeModal = () => {
-        setConfirmingUserDeletion(false);
-        reset();
-    };
 
-    const deleteInvoice= (e) => {
-        e.preventDefault();
 
-        destroy(route("invoice.destroy"), {
-            preserveScroll: true,
-            onSuccess: () => closeModal(),
-            onFinish: () => reset(),
-        });
-    };
+const deleteInvoice = () => {
+    router.delete(route("invoice.destroy"), {
+    data: { invoiceId: selectedInvoiceId },
+    preserveScroll: true,
+    onSuccess: () => {
+        setShowDeleteModal(false);
+    },
+    onError: (errors) => {
+        console.error("Delete error:", errors);
+    },
+    onFinish: () => {
+        console.log("Delete complete");
+    },
+});
+
+    // router.delete(route("invoice.destroy"), {
+    //     data: { invoiceId: selectedInvoiceId },
+    //     preserveScroll: true,
+    //     onSuccess: () => {
+    //         setShowDeleteModal(false);
+    //         setSelectedInvoiceId(null);
+    //     },
+    //     onError: () => {
+    //         // Handle errors if needed
+    //     }
+    // });
+};
+
     const service = {
   issueDate: "2025-06-20T10:30:00Z",
   travel_date: "2025-07-01",
@@ -459,11 +466,11 @@ doc.setFillColor(255, 255, 255);
                                 id="searchKeyword"
                                 type="text"
                                 name="searchKeyword"
-                                // value={searchKeyword}
+                                value={searchKeyword}
                                 className="h-9 block w-full"
                                 autoComplete="searchKeyword"
                                 placeholder="Search"
-                                // onChange={(e) => setSearchKeyword(e.target.value)}
+                                onChange={(e) => setSearchKeyword(e.target.value)}
                                 required
                             />
                         </div>
@@ -471,124 +478,99 @@ doc.setFillColor(255, 255, 255);
                             href={route("invoice.create")}
                             className="bg-blue-500 ml-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
                         >
-                            ADD
+                            Create
                         </Link>
                     </div>
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            {filteredInvoices.length > 0 ? (
+                                               {invoices.data.length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
                                     <table className="w-full bg-white border border-gray-300">
                                         <thead className="bg-white sticky top-[-1px] ">
                                             <tr>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    ID
+                                                    Id
+                                                </th>
+                                                   <th className="py-2 px-4 border-b text-center">
+                                                    Invoice No
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Client / Company Name
+                                                   Name 
                                                 </th>
-                                                {/* {auth.user.role !== "USER" && (
-                                                    <> */}
+                                               
                                                         <th className="py-2 px-4 border-b text-center">
-                                                            Debit (BDT)
+                                                         Service Type
                                                         </th>
                                                         <th className="py-2 px-4 border-b text-center">
-                                                            Credit (BDT)
+                                                         Total
                                                         </th>
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Balance (BDT)
-                                                        </th>
-                                                    {/* </>
-                                                )} */}
+                                                       
+                                                    
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Actions
                                                 </th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {filteredInvoices.map((client) => (
-                                                <tr key={client.id}>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {client.id}
+                                            {invoices.data.map((invoice,index) => (
+                                                <tr key={invoice.id}>
+                                                     <td className="py-2 px-4 border-b text-center">
+                                                        {invoice.id}
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
-                                                        {client.name}
+                                                        {invoice.invoice_no}
+                                                    </td>
+                                                    <td className="py-2 px-4 border-b text-center">
+                                                        {invoice.name}
                                                     </td>
                                                     {/* {auth.user.role !==
                                                         "USER" && (
                                                         <> */}
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {client.debit
-                                                                    .toString()
-                                                                    .replace(
-                                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                                        ","
-                                                                    )}
+                                                                {invoice.service_type}
                                                             </td>
                                                             <td className="py-2 px-4 border-b text-center">
-                                                                {client.credit
-                                                                    .toString()
-                                                                    .replace(
-                                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                                        ","
-                                                                    )}
+                                                                {invoice.total}
                                                             </td>
-                                                            <td className="py-2 px-4 border-b text-center">
-                                                                {client.balance
-                                                                    .toString()
-                                                                    .replace(
-                                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                                        ","
-                                                                    )}
-                                                            </td>
+                                                            
                                                         {/* </>
                                                     )} */}
                                                     <td className="py-2 px-4 border-b text-center flex gap-2 items-center justify-center">
                                                     
-                                                        {client.id !== 30 && (
+                                                      
                                                             <Link
-                                                                href={route(
-                                                                    "invoice.edit",
-                                                                    {
-                                                                        id: client.id,
-                                                                    }
-                                                                )}
+                                                                href={route('invoice.edit', invoice.id)}
                                                                 className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
                                                             >
                                                                 Edit
                                                             </Link>
-                                                        )}
-                                                        {auth.user.role !==
-                                                            "USER" &&
-                                                            client.id !==
-                                                                30 && (
+                                                     
+                                                      
                                                                 <DangerButton
-                                                                    onClick={() =>
-                                                                        confirmUserDeletion(
-                                                                            invoices.id
-                                                                        )
-                                                                    }
+                                                                 onClick={() => {
+                                                                        setSelectedInvoiceId(invoice.id);
+                                                                        setShowDeleteModal(true);
+                                                                    }}
                                                                     className="text-xs font-bold uppercase px-2 h-9 w-24 flex items-center justify-center"
                                                                 >
                                                                     Delete
                                                                 </DangerButton>
-                                                            )}
-                                                                {auth.user.role !==
-                                                            "USER" && (
+                                                           
+                                                           
                                                             <Link
                                                              as="button" // IMPORTANT: prevent navigation
                                                                             onClick={() => generateInvoicePDF(service)}
                                                                 // href={route(
                                                                 //     "invoice.statement",
                                                                 //     {
-                                                                //         id: client.id,
+                                                                //         id: invoice.id,
                                                                 //     }
                                                                 // )}
                                                                 className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
                                                             >
                                                                 Invoice
                                                             </Link>
-                                                        )}
+                                                      
                                                     </td>
                                                 </tr>
                                             ))}
@@ -672,16 +654,17 @@ doc.setFillColor(255, 255, 255);
                     </div>
                 </div>
             </div>
-            <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteInvoice} className="p-6">
+           <Modal show={showDeleteModal} onClose={() => setShowDeleteModal(false)}>
+    <form onSubmit={(e) => { e.preventDefault(); deleteInvoice(); }} className="p-6">
+               
                     <h2 className="text-lg font-medium text-gray-900">
-                        Are you sure you want to delete the client?
+                        Are you sure you want to delete the Invoice?
                     </h2>
 
                     <p className="mt-1 text-sm text-gray-600">
-                        Once the client is deleted, all of its resources and
+                        Once the invoice is deleted, all of its resources and
                         data will be permanently deleted. Please confirm you
-                        would like to permanently delete the client.
+                        would like to permanently delete the Invoice.
                     </p>
 
                     <div className="mt-6">
@@ -697,7 +680,7 @@ doc.setFillColor(255, 255, 255);
                     </div>
 
                     <div className="mt-6 flex justify-end">
-                        <SecondaryButton onClick={closeModal}>
+                        <SecondaryButton onClick={() => setShowDeleteModal(false)}>
                             Cancel
                         </SecondaryButton>
                         <DangerButton className="ms-3" >
