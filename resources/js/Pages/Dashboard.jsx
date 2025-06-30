@@ -435,6 +435,39 @@ const formatNumber = (number) => {
     maximumFractionDigits: 2,
   });
 };
+
+// Helper function to format duration
+const formatDuration = (duration) => {
+  if (duration === '-' || isNaN(duration)) return '-';
+  const days = parseInt(duration, 10);
+  if (days < 30) {
+    return `${days}D`;
+  }
+  if (days === 30) return '1M';
+  if (days >= 360) {
+    const years = Math.floor(days / 360);
+    const remainingDaysAfterYears = days % 360;
+    const months = Math.floor(remainingDaysAfterYears / 30);
+    const remainingDays = remainingDaysAfterYears % 30;
+    const parts = [];
+    if (years > 0) {
+      parts.push(`${years}Y`);
+    }
+    if (months > 0) {
+      parts.push(`${months}M`);
+    }
+    if (remainingDays > 0) {
+      parts.push(`${remainingDays}D`);
+    }
+    return parts.join(' ');
+  }
+  const months = Math.floor(days / 30);
+  const remainingDays = days % 30;
+  if (remainingDays === 0) return `${months}M`;
+  return `${months}M ${remainingDays}D`;
+};
+
+
   const [activeTab, setActiveTab] = useState("Expense");
   const [collectionFilter, setCollectionFilter] = useState("All");
   const [payableFilter, setPayableFilter] = useState("All");
@@ -680,15 +713,18 @@ const formatNumber = (number) => {
         name: clientName,
         count: data.count,
         amount: formatNumber(data.amount),
-        duration: clientDuration ? clientDuration.duration_in_days : '-'
+        duration: formatDuration(clientDuration ? clientDuration.duration_in_days : '-'),
+        durationRaw: clientDuration ? clientDuration.duration_in_days : '-'
       };
     });
+let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
 
     return {
       totalB2B: parseFloat(totalB2B),
       totalB2C: parseFloat(totalB2C),
       totalIndividual: parseFloat(totalIndividual),
       items: tableData,
+      totalCombinedDues:totalCombinedDues
     };
   };
 
@@ -754,7 +790,8 @@ const formatNumber = (number) => {
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{parseFloat(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </td>
                   </tr>
                 ))
               )}
@@ -769,7 +806,7 @@ const formatNumber = (number) => {
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Duration (In days)</th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Duration</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Count</th>
                 <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
               </tr>
@@ -785,12 +822,22 @@ const formatNumber = (number) => {
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                    <td className={`px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-xs sm:text-sm ${
-                      item.duration === '-' ? 'text-[#444A6D]' :
-                      item.duration <= 5 ? 'text-green-500' :
-                      item.duration <= 30 ? 'text-yellow-500' :
-                      'text-red-500'
-                    }`}>{item.duration}</td>
+                   <td className={`px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-xs sm:text-sm ${
+                            item.durationRaw === '-' ? 'text-[#444A6D]' :
+                            item.durationRaw <= 5 ? 'text-green-500' :
+                            item.durationRaw <= 30 ? 'text-yellow-500' :
+                            'text-red-500'
+                          }`}>
+                            {item.duration === '-' ? item.duration : (
+                              <span className={`px-2 py-1 rounded border ${
+                                item.durationRaw <= 5 ? 'border-green-500 bg-green-50' :
+                                item.durationRaw <= 30 ? 'border-yellow-500 bg-yellow-50' :
+                                'border-red-500 bg-red-50'
+                              }`}>
+                                {item.duration}
+                              </span>
+                            )}
+                          </td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                   </tr>
@@ -833,14 +880,13 @@ const formatNumber = (number) => {
       );
     }
   };
-
   const renderCards = () => {
     if (activeTab === "Collection") {
       return (
         <div className="flex flex-col gap-2 sm:gap-3">
           <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
             <div className="w-full lg:w-2/3">
-              <div className="h-16 sm:h-16 lg:h-12 p-2 sm:p-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
+              <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
                 <select
                   value={collectionFilter}
                   onChange={(e) => setCollectionFilter(e.target.value)}
@@ -861,7 +907,11 @@ const formatNumber = (number) => {
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2B</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalB2B}
+                    
+                    {Number(currentTab.totalB2B).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
                   </p>
                 </div>
               </div>
@@ -880,7 +930,10 @@ const formatNumber = (number) => {
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2C</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalB2C}
+                    {Number(currentTab.totalB2C).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
                   </p>
                 </div>
               </div>
@@ -894,7 +947,11 @@ const formatNumber = (number) => {
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total Individual</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalIndividual}
+                    
+                    {Number(currentTab.totalIndividual).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
                   </p>
                 </div>
               </div>
@@ -907,7 +964,7 @@ const formatNumber = (number) => {
         <div className="flex flex-col gap-2 sm:gap-3">
           <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
             <div className="w-full lg:w-2/3">
-              <div className="h-16 sm:h-16 lg:h-12 p-2 sm:p-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
+              <div className="h-16 sm:h-16 lg:h-12  sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
                 <select
                   value={duesFilter}
                   onChange={(e) => setDuesFilter(e.target.value)}
@@ -973,7 +1030,7 @@ const formatNumber = (number) => {
       return (
         <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
           <div className="w-full lg:w-2/3">
-            <div className="h-16 sm:h-16 lg:h-12 p-2 sm:p-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
+            <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
               <select
                 value={payableFilter}
                 onChange={(e) => setPayableFilter(e.target.value)}
@@ -1036,7 +1093,7 @@ const formatNumber = (number) => {
 
 console.log(payable_vendor_wise);
 console.log('client durations',clientDurations);
-
+console.log(services)
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -1054,19 +1111,19 @@ console.log('client durations',clientDurations);
                     {/* Balance Card */}
                     <div className="w-full md:w-3/5 p-4 sm:p-6 bg-gray-50 rounded-[20px] shadow-sm">
                         <h2 className="text-black font-bold text-lg sm:text-md">Capital / Current Balance</h2>
-                        <p className="text-gray-400 text-xs sm:text-sm">Earning report</p>
+                        <p className="text-gray-400 text-xs sm:text-sm">This is the tot.....</p>
                         <h1 className="text-[30px] flex items-center sm:text-[60px] font-bold text-[#322659] mt-2 sm:mt-4">
                             <img src={taka} className="h-[45px]" alt="taka" /> {(Math.abs(current_balance).toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</h1>
-                        <p className="text-gray-400 text-xs sm:text-sm">This is the total Balance</p>
+                        {/* <p className="text-gray-400 text-xs sm:text-sm">This is the total Balance</p> */}
                     </div>
                     {/* Filter and Report Card */}
                     <div className="w-full md:w-2/5 p-4 relative sm:p-6 bg-gray-50 rounded-[20px] shadow-sm mb-16">
                         <div className="flex flex-col sm:flex-row justify-between items-center mb-2 sm:mb-4">
                             <h2 className="text-gray-500 text-xs sm:text-sm">Filter by Date</h2>
-                            <button className="text-[#0F3659] text-xs border p-3 rounded-lg border-[#C3D3E2] sm:text-sm flex items-center mt-2 sm:mt-0">
+                            {/* <button className="text-[#0F3659] text-xs border p-3 rounded-lg border-[#C3D3E2] sm:text-sm flex items-center mt-2 sm:mt-0">
                                 <img src={download} alt="Download" className="w-4 h-4 mr-1" />
                                 Generate Report
-                            </button>
+                            </button> */}
                         </div>
 
                         {/* Date Section */}
@@ -1358,12 +1415,14 @@ console.log('client durations',clientDurations);
                             <h3 className="text-[#425166] text-xs sm:text-base">Total Expenses</h3>
                             <p className="text-xl flex items-center gap-1 sm:text-2xl font-bold text-[#151D48]">
                                 <img className="h-[18px]" src={takaSm} alt="taka-sm" />
-                                  {Math.floor(
-                                 expenses.reduce((sum, purpose) => {
-                                  const total = parseFloat(purpose.total);
-                                   return isNaN(total) ? sum : sum + total;
-                                   }, 0)
-                                  ).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                  {
+                                    expenses
+                                      .reduce((sum, purpose) => {
+                                        const total = parseFloat(purpose.total);
+                                        return isNaN(total) ? sum : sum + total;
+                                      }, 0)
+                                      .toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                                  }
 
                                 </p>
                         </div>
@@ -1396,8 +1455,11 @@ console.log('client durations',clientDurations);
                               <h3 className="text-[#425166] text-xs sm:text-base">Total Dues</h3>
                             <p className="text-xl flex items-center gap-1 sm:text-2xl font-bold text-[#151D48]">
                                 <img className="h-[18px]" src={takaSm} alt="taka" />
-                                {(Math.abs(total_receivable_amount).toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
-                              </p>
+                                {calculateDues().totalCombinedDues?.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                  }) || '0.00'}
+                               </p>
 
                           </div>
 
