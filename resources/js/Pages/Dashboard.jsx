@@ -38,7 +38,9 @@ export default function Dashboard({
     receivable_client_wise,
     expenses,
     total_submitted_service,
-    clientDurations
+    clientDurations,
+    vendorsData,
+    transactions
 }) {
   // Extract query parameters from URL
 const queryParams = new URLSearchParams(window.location.search);
@@ -472,6 +474,7 @@ const formatDuration = (duration) => {
   const [collectionFilter, setCollectionFilter] = useState("All");
   const [payableFilter, setPayableFilter] = useState("All");
   const [duesFilter, setDuesFilter] = useState("All");
+  const [payoutFilter, setPayoutFilter] = useState("All");
   // Calculate collections based on filter
   const calculateCollections = () => {
     const b2bVisaCollections = services
@@ -762,14 +765,136 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
     Expense: calculateExpenses(),
   };
 
+    const calculatePayouts = () => {
+    const b2bVisaPayouts = services
+      .filter(service => 
+        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
+        service.service === 'Visa' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Payout'
+      )
+      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+
+    const individualVisaPayouts = services
+      .filter(service => 
+        service.client?.name === 'INDIVIDUAL' && 
+        service.service === 'Visa' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Payout'
+      )
+      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+
+    const b2cVisaPayouts = services
+      .filter(service => 
+        service.client?.name === 'B2C' && 
+        service.service === 'Visa' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Payout'
+      )
+      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+
+    const b2bFlightPayouts = services
+      .filter(service => 
+        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
+        service.service === 'Flight' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Payout'
+      )
+      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+
+    const individualFlightPayouts = services
+      .filter(service => 
+        service.client?.name === 'INDIVIDUAL' && 
+        service.service === 'Flight' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Payout'
+      )
+      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+
+    const b2cFlightPayouts = services
+      .filter(service => 
+        service.client?.name === 'B2C' && 
+        service.service === 'Flight' && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Payout'
+      )
+      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+
+    const b2bCombinedPayouts = services
+      .filter(service => 
+        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
+        ['Visa', 'Flight'].includes(service.service) && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Payout'
+      )
+      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+
+    const individualCombinedPayouts = services
+      .filter(service => 
+        service.client?.name === 'INDIVIDUAL' && 
+        ['Visa', 'Flight'].includes(service.service) && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Payout'
+      )
+      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+
+    const b2cCombinedPayouts = services
+      .filter(service => 
+        service.client?.name === 'B2C' && 
+        ['Visa', 'Flight'].includes(service.service) && 
+        service.status?.toUpperCase() === 'APPROVED' && 
+        service.payment_status === 'Payout'
+      )
+      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+
+    let totalB2B, totalB2C, totalIndividual;
+
+    if (payoutFilter === "Visa") {
+      totalB2B = b2bVisaPayouts;
+      totalB2C = b2cVisaPayouts;
+      totalIndividual = individualVisaPayouts;
+    } else if (payoutFilter === "Flight") {
+      totalB2B = b2bFlightPayouts;
+      totalB2C = b2cFlightPayouts;
+      totalIndividual = individualFlightPayouts;
+    } else {
+      totalB2B = b2bCombinedPayouts;
+      totalB2C = b2cCombinedPayouts;
+      totalIndividual = individualCombinedPayouts;
+    }
+
+    const serviceTypes = payoutFilter === "All" ? ["Visa", "Flight"] : [payoutFilter];
+    const filteredServices = services.filter(service =>
+      serviceTypes.includes(service.service) &&
+      service.status?.toUpperCase() === 'APPROVED' &&
+      service.payment_status === 'Payout'
+    );
+
+    const tableData = filteredServices.map((service) => ({
+      name: service.client?.name === 'INDIVIDUAL' ? 'INDIVIDUAL' :
+            service.client?.name === 'B2C' ? 'B2C' : service.client?.name || 'Unknown',
+      amount: formatNumber(parseFloat(service.sale) || 0),
+    }));
+
+    return {
+      totalB2B: formatNumber(totalB2B),
+      totalB2C: formatNumber(totalB2C),
+      totalIndividual: formatNumber(totalIndividual),
+      items: tableData,
+    };
+  };
+
+
+
   const currentTab = 
     activeTab === "Collection" ? calculateCollections() :
     activeTab === "Dues" ? calculateDues() :
     activeTab === "Payable" ? calculatePayables() :
+    activeTab === "Payout" ? calculatePayouts() :
     tabs[activeTab];
 
   const renderTable = () => {
-    if (activeTab === "Collection") {
+    if (activeTab === "Collection" || activeTab === "Payout") {
       return (
         <div className="overflow-x-auto overflow-y-auto h-37vh">
           <table className="w-full bg-white text-center border-collapse">
@@ -790,8 +915,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{parseFloat(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                   </tr>
                 ))
               )}
@@ -822,22 +946,22 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                   <td className={`px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-xs sm:text-sm ${
-                            item.durationRaw === '-' ? 'text-[#444A6D]' :
-                            item.durationRaw <= 5 ? 'text-green-500' :
-                            item.durationRaw <= 30 ? 'text-yellow-500' :
-                            'text-red-500'
-                          }`}>
-                            {item.duration === '-' ? item.duration : (
-                              <span className={`px-2 py-1 rounded border ${
-                                item.durationRaw <= 5 ? 'border-green-500 bg-green-50' :
-                                item.durationRaw <= 30 ? 'border-yellow-500 bg-yellow-50' :
-                                'border-red-500 bg-red-50'
-                              }`}>
-                                {item.duration}
-                              </span>
-                            )}
-                          </td>
+                    <td className={`px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-xs sm:text-sm ${
+                      item.durationRaw === '-' ? 'text-[#444A6D]' :
+                      item.durationRaw <= 5 ? 'text-green-500' :
+                      item.durationRaw <= 30 ? 'text-yellow-500' :
+                      'text-red-500'
+                    }`}>
+                      {item.duration === '-' ? item.duration : (
+                        <span className={`px-2 py-1 rounded border ${
+                          item.durationRaw <= 5 ? 'border-green-500 bg-green-50' :
+                          item.durationRaw <= 30 ? 'border-yellow-500 bg-yellow-50' :
+                          'border-red-500 bg-red-50'
+                        }`}>
+                          {item.duration}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                   </tr>
@@ -868,9 +992,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.purpose}</td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
-                      {formatNumber(parseFloat(item.amount))}
-                    </td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                   </tr>
                 ))
               )}
@@ -880,16 +1002,19 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
       );
     }
   };
+
   const renderCards = () => {
-    if (activeTab === "Collection") {
+    if (activeTab === "Collection" || activeTab === "Payout") {
+      const filterValue = activeTab === "Collection" ? collectionFilter : payoutFilter;
+      const setFilter = activeTab === "Collection" ? setCollectionFilter : setPayoutFilter;
       return (
         <div className="flex flex-col gap-2 sm:gap-3">
           <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
             <div className="w-full lg:w-2/3">
               <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
                 <select
-                  value={collectionFilter}
-                  onChange={(e) => setCollectionFilter(e.target.value)}
+                  value={filterValue}
+                  onChange={(e) => setFilter(e.target.value)}
                   className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
                 >
                   <option value="Flight">Flight</option>
@@ -900,18 +1025,14 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-collection" />
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2b" />
                   </div>
                 </div>
                 <div className="text-left">
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2B</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    
-                    {Number(currentTab.totalB2B).toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })}
+                    {currentTab.totalB2B}
                   </p>
                 </div>
               </div>
@@ -920,7 +1041,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
               </div>
             </div>
             <div className="flex flex-col gap-2 lg:mt-[60px] sm:gap-3 w-full lg:w-1/3">
-              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
                     <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
@@ -930,10 +1051,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2C</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {Number(currentTab.totalB2C).toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })}
+                    {currentTab.totalB2C}
                   </p>
                 </div>
               </div>
@@ -947,11 +1065,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total Individual</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    
-                    {Number(currentTab.totalIndividual).toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })}
+                    {currentTab.totalIndividual}
                   </p>
                 </div>
               </div>
@@ -964,7 +1078,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
         <div className="flex flex-col gap-2 sm:gap-3">
           <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
             <div className="w-full lg:w-2/3">
-              <div className="h-16 sm:h-16 lg:h-12  sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
+              <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
                 <select
                   value={duesFilter}
                   onChange={(e) => setDuesFilter(e.target.value)}
@@ -985,7 +1099,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2B</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {formatNumber(currentTab.totalB2B)}
+                    {currentTab.totalB2B}
                   </p>
                 </div>
               </div>
@@ -994,7 +1108,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
               </div>
             </div>
             <div className="flex flex-col gap-2 lg:mt-[60px] sm:gap-3 w-full lg:w-1/3">
-              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
                     <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
@@ -1004,7 +1118,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2C</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {formatNumber(currentTab.totalB2C)}
+                    {currentTab.totalB2C}
                   </p>
                 </div>
               </div>
@@ -1018,7 +1132,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total Individual</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {formatNumber(currentTab.totalIndividual)}
+                    {currentTab.totalIndividual}
                   </p>
                 </div>
               </div>
@@ -1055,7 +1169,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
               <p className="text-[#858CA2] text-xs sm:text-sm">Total Payable</p>
               <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                 <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                {formatNumber(currentTab.total)}
+                {currentTab.total}
               </p>
             </div>
           </div>
@@ -1077,7 +1191,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
               <p className="text-[#858CA2] text-xs sm:text-sm">Total Expense</p>
               <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                 <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                {formatNumber(currentTab.total)}
+                {currentTab.total}
               </p>
             </div>
           </div>
@@ -1091,9 +1205,11 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
 
 // tab ends
 
-console.log(payable_vendor_wise);
-console.log('client durations',clientDurations);
-console.log(services)
+console.log("payable vendor wise",payable_vendor_wise);
+
+console.log("services",services);
+console.log("transactions",transactions);
+
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -1483,48 +1599,53 @@ console.log(services)
                       </div>
 
                 {/* Tab Section */}
-                  <div className="px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10 rounded-[20px] shadow-sm my-4 sm:my-6 lg:my-8 border bg-gray-50">
-                  <h2 className="text-[#151D48] font-semibold text-sm sm:text-base lg:text-lg mb-2 sm:mb-4 text-center">Reports</h2>
+                 <div className="px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10 rounded-[20px] shadow-sm my-4 sm:my-6 lg:my-8 border bg-gray-50">
+      <h2 className="text-[#151D48] font-semibold text-sm sm:text-base lg:text-lg mb-2 sm:mb-4 text-center">Reports</h2>
 
-                  {/* Tab Buttons */}
-                  <div className="bg-white max-w-[250px] sm:max-w-[450px] md:max-w-[600px] lg:max-w-[650px] xl:max-w-[630px] mx-auto rounded-[20px] flex items-center justify-center h-14 sm:h-16 lg:h-20 mb-4 sm:mb-6 lg:mb-8 shadow-md shadow-gray-100">
-                    <div className="flex flex-wrap justify-center p-2 sm:p-3 lg:p-4 gap-1 sm:gap-2 lg:gap-4">
-                      <button
-                        className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Expense" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
-                        onClick={() => setActiveTab("Expense")}
-                      >
-                        <img className="w-4 sm:w-5 lg:w-6" src={expance} alt="expance" />
-                        <span>Expense</span>
-                      </button>
-                      <button
-                        className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Collection" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
-                        onClick={() => setActiveTab("Collection")}
-                      >
-                        <img className="w-4 sm:w-5 lg:w-6" src={collection} alt="" />
-                        <span>Collection</span>
-                      </button>
-                      <button
-                        className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Dues" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
-                        onClick={() => setActiveTab("Dues")}
-                      >
-                        <img src={dues} alt="dues" className="w-4 sm:w-5 lg:w-6" />
-                        <span>Dues</span>
-                      </button>
-                      <button
-                        className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 shadow-md ${activeTab === "Payable" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
-                        onClick={() => setActiveTab("Payable")}
-                      >
-                        <div className="flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 bg-[#4A3AFF]/10 rounded-md">
-                          <img src={payable} alt="payable" className="w-2 sm:w-3 lg:w-3.5" />
-                        </div>
-                        <span>Payable</span>
-                      </button>
-                    </div>
-                  </div>
+      <div className="bg-white max-w-[250px] sm:max-w-[450px] md:max-w-[600px] lg:max-w-[750px] xl:max-w-[750px] mx-auto rounded-[20px] flex items-center justify-center h-14 sm:h-16 lg:h-20 mb-4 sm:mb-6 lg:mb-8 shadow-md shadow-gray-100">
+        <div className="flex flex-wrap justify-center p-2 sm:p-3 lg:p-4 gap-1 sm:gap-2 lg:gap-4">
+          <button
+            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Expense" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+            onClick={() => setActiveTab("Expense")}
+          >
+            <img className="w-4 sm:w-5 lg:w-6" src={expance} alt="expance" />
+            <span>Expense</span>
+          </button>
+          <button
+            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Collection" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+            onClick={() => setActiveTab("Collection")}
+          >
+            <img className="w-4 sm:w-5 lg:w-6" src={collection} alt="collection" />
+            <span>Collection</span>
+          </button>
+          <button
+            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Dues" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+            onClick={() => setActiveTab("Dues")}
+          >
+            <img src={dues} alt="dues" className="w-4 sm:w-5 lg:w-6" />
+            <span>Dues</span>
+          </button>
+          <button
+            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Payable" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+            onClick={() => setActiveTab("Payable")}
+          >
+            <div className="flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 bg-[#4A3AFF]/10 rounded-md">
+              <img src={payable} alt="payable" className="w-2 sm:w-3 lg:w-3.5" />
+            </div>
+            <span>Payable</span>
+          </button>
+          <button
+            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Payout" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+            onClick={() => setActiveTab("Payout")}
+          >
+            <img className="w-2 sm:w-3 lg:w-3.5" src={payable} alt="payout" />
+            <span>Pay out</span>
+          </button>
+        </div>
+      </div>
 
-                  {/* Tab Content */}
-                  {renderCards()}
-                </div>
+      {renderCards()}
+    </div>
             </div>
     </AuthenticatedLayout>
     )};
