@@ -10,23 +10,44 @@ use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use App\Models\Service;
 
 class InvoiceController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+
+
+    // public function index(Request $request)
+    // {
+    //     $query = Invoice::query();
+
+    //     // Apply search filter
+    //     if ($request->has('searchKeyword') && $request->searchKeyword) {
+    //         $query->where('name', 'like', '%' . $request->searchKeyword . '%');
+    //     }
+
+    //     $invoicesData = $query
+    //         ->select('id', 'invoice_no', 'name', 'service_type', 'total')
+    //         ->orderBy('id', 'desc')
+    //         ->paginate(50)
+    //         ->withQueryString();
+
+    //     return Inertia::render('Invoice/Index', [
+    //         'invoices' => $invoicesData,
+    //         'searchKeyword' => $request->searchKeyword,
+    //     ]);
+    // }
     public function index(Request $request)
     {
-        $query = Invoice::query();
+        $query = Invoice::with(['services.client', 'services.vendor']); // eager load related data
 
-        // Apply search filter
         if ($request->has('searchKeyword') && $request->searchKeyword) {
             $query->where('name', 'like', '%' . $request->searchKeyword . '%');
         }
 
         $invoicesData = $query
-            ->select('id', 'invoice_no', 'name', 'service_type', 'total')
             ->orderBy('id', 'desc')
             ->paginate(50)
             ->withQueryString();
@@ -37,38 +58,64 @@ class InvoiceController extends Controller
         ]);
     }
 
+
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    // public function create()
+    // {
+    //     return Inertia::render('Invoice/Add');
+    // }
+    public function create(Request $request)
     {
-        return Inertia::render('Invoice/Add');
+        $user = Auth::user();
+
+        $servicesQuery = Service::query()
+            ->with('client', 'vendor') // Load related models
+            ->whereNull('invoice_id') // Optional: only show untagged services
+            ->orderBy('id', 'desc');
+
+        // Optional: filter by user role
+        if (in_array($user->role, ['USER', 'AGENT'])) {
+            $servicesQuery->where(function ($q) use ($user) {
+                $q->where('addedBy', $user->id)
+                    ->orWhere('assigned_to', $user->id);
+            });
+        }
+
+        // Add pagination
+        $services = $servicesQuery->paginate(50)->withQueryString(); // you can change 10 to any page size
+
+        return Inertia::render('Invoice/Add', [
+            'services' => $services,
+        ]);
     }
+
 
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-{
-    $validated = $request->validate([
-        'invoice_no'   => 'required|string|max:255|unique:invoices,invoice_no',
-        'name'         => 'required|string|max:255',
-        'service_type' => 'required|string|max:100',
-        'total'        => 'required|numeric|min:0',
-    ]);
+    {
+        $validated = $request->validate([
+            'invoice_no'   => 'required|string|max:255|unique:invoices,invoice_no',
+            'name'         => 'required|string|max:255',
+            'service_type' => 'required|string|max:100',
+            'total'        => 'required|numeric|min:0',
+        ]);
 
-    try {
-        Invoice::create($validated);
+        try {
+            Invoice::create($validated);
 
-        return redirect()->route('invoice.index')
-            ->with('success', 'Invoice created successfully.');
-    } catch (\Exception $e) {
-        return redirect()->back()
-            ->withErrors(['error' => 'Failed to create invoice.'])
-            ->withInput();
+            return redirect()->route('invoice.index')
+                ->with('success', 'Invoice created successfully.');
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->withErrors(['error' => 'Failed to create invoice.'])
+                ->withInput();
+        }
     }
-}
 
     /**
      * Display the specified resource.
