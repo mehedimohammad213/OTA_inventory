@@ -16,7 +16,6 @@ const [showDeleteModal, setShowDeleteModal] = useState(false);
 const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
 const [isModalOpen, setIsModalOpen] = useState(false);
 const [modalServices, setModalServices] = useState([]);
-const [filteredService, setFilteredService] = useState("All");
 const handleOpenModal = (services) => {
     setModalServices(services);
     setIsModalOpen(true);
@@ -47,7 +46,7 @@ const handlePageChange = (page) => {
         return () => clearTimeout(timeout); // Clear timeout on new keystroke
     }, [searchKeyword]);
 
-
+console.log("modalServices",modalServices)
 
 const deleteInvoice = () => {
     router.delete(route("invoice.destroy"), {
@@ -66,19 +65,9 @@ const deleteInvoice = () => {
 
 };
 
-    const service = {
-  issueDate: "2025-06-20T10:30:00Z",
-  travel_date: "2025-07-01",
-  sector: "DAC-JFK",
-  customerName: "John Doe",
-  ticket_no: "TK1234567890",
-  airlines: "Emirates",
-  cabin: "Economy",
-  grossFare: 128500,
-  sale: 130000,
-  serviceType: "Flight"
-};
-  const generateInvoicePDF = (service) => {
+
+  const generateInvoicePDF = (invoice) => {
+    
     const doc = new jsPDF("p", "pt", "a4");
     //   doc.text(`Service ID: ${service?.id || "N/A"}`, 20, 20);
    const logoBase644 = "data:image/png;base64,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"
@@ -97,10 +86,11 @@ doc.setFontSize(11);
 
 // INVOICE NUMBER
 doc.setFont("helvetica", "bold");
-doc.text("INVOICE NUMBER:", 40, topPadding + 30);
+doc.text(  "INVOICE NUMBER:", 40, topPadding + 30);
+
 
 doc.setFont("helvetica", "normal");
-doc.text(" NTN-24-3015", doc.getTextWidth("INVOICE NUMBER:") + 40, topPadding + 30);
+doc.text( `${  invoice.invoice_no}`, doc.getTextWidth("INVOICE NUMBER:  ") + 40, topPadding + 30);
 
 // BILL TO
 doc.setFont("helvetica", "bold");
@@ -137,6 +127,33 @@ ys += 15;
 doc.text("E-TIN: 650817299922", startx + 38, ys);
 ys += 15;
 doc.text("VAT Registration No. (BIN): 001928005-0208", startx + 38, ys);
+
+const numberToWords = (num) => {
+  if (num === null || num === undefined || isNaN(num)) return "Zero";
+
+  const a = [
+    "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+    "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen",
+    "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+  ];
+  const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+  if ((num = num.toString()).length > 9) return "Overflow";
+
+  let n = ("000000000" + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+  if (!n) return;
+
+  let str = "";
+  str += n[1] != 0 ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + " Crore " : "";
+  str += n[2] != 0 ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + " Lakh " : "";
+  str += n[3] != 0 ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + " Thousand " : "";
+  str += n[4] != 0 ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + " Hundred " : "";
+  str += n[5] != 0
+    ? ((str != "") ? "and " : "") + (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) + " "
+    : "";
+
+  return str.trim();
+};
 
 
 const formatDate = (rawDate) => {
@@ -180,9 +197,34 @@ function formatBDTAmount(amount) {
 }
 
 
-// Use in your table
-const tableBody = [
-  [
+// // Use in your table
+// const tableBody = invoice.services.map((service) => [
+//   formatDate(service.issueDate) + " " + formatTime(service.issueDate),
+//   formatDate(service.travel_date),
+//   service.sector || "N/A",
+//   service.customerName || "N/A",
+//   service.ticket_no || "N/A",
+//   service.airlines || "N/A",
+//   service.cabin || "N/A",
+//   formatBDTAmount(service.serviceType === "Flight" ? service.grossFare : service.sale) || "N/A",
+// ]);
+
+
+// // Calculate total
+// const totalAmount = formatBDTAmount(
+//   invoice.serviceType === "Flight" ? invoice.grossFare : invoice.sale
+// ) || "N/A";
+let totalRawAmount = 0;
+
+const tableBody = invoice.services.map((service) => {
+  const rawAmount =
+    service.serviceType === "Flight"
+      ? Number(service.grossFare) || 0
+      : Number(service.sale) || 0;
+
+  totalRawAmount += rawAmount;
+
+  return [
     formatDate(service.issueDate) + " " + formatTime(service.issueDate),
     formatDate(service.travel_date),
     service.sector || "N/A",
@@ -190,19 +232,10 @@ const tableBody = [
     service.ticket_no || "N/A",
     service.airlines || "N/A",
     service.cabin || "N/A",
-formatBDTAmount(
-  service.serviceType === "Flight" ? service.grossFare : service.sale
-) || "N/A",
-
-
-  ],
-];
-
-// Calculate total
-const totalAmount = formatBDTAmount(
-  service.serviceType === "Flight" ? service.grossFare : service.sale
-) || "N/A";
-
+    formatBDTAmount(rawAmount),
+  ];
+});
+const totalAmount = formatBDTAmount(totalRawAmount);
   autoTable(doc, {
     startY: 245,
     head: [
@@ -280,13 +313,19 @@ const totalAmount = formatBDTAmount(
 
  
 
+// doc.setFont("helvetica", "bold");
+// doc.setFontSize(10);
+// doc.text(
+//   "IN WORDS: FIVE LAKH TWENTY-FOUR THOUSAND ONE HUNDRED AND TWENTY TAKA ONLY.",
+//   40,
+//   doc.lastAutoTable.finalY + 40
+// );
+
+const amountInWords = numberToWords(totalRawAmount).toUpperCase() + " TAKA ONLY.";
+
 doc.setFont("helvetica", "bold");
 doc.setFontSize(10);
-doc.text(
-  "IN WORDS: FIVE LAKH TWENTY-FOUR THOUSAND ONE HUNDRED AND TWENTY TAKA ONLY.",
-  40,
-  doc.lastAutoTable.finalY + 40
-);
+doc.text("IN WORDS: " + amountInWords, 40, doc.lastAutoTable.finalY + 40);
 
 
     // Notes
@@ -562,13 +601,8 @@ doc.setFillColor(255, 255, 255);
                                                            
                                                             <Link
                                                              as="button" // IMPORTANT: prevent navigation
-                                                                            onClick={() => generateInvoicePDF(service)}
-                                                                // href={route(
-                                                                //     "invoice.statement",
-                                                                //     {
-                                                                //         id: invoice.id,
-                                                                //     }
-                                                                // )}
+                                                            onClick={() => generateInvoicePDF(invoice)}
+                                                                
                                                                 className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
                                                             >
                                                                 Invoice
@@ -607,8 +641,8 @@ doc.setFillColor(255, 255, 255);
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Issue Date
                                                 </th>
-                                                {filteredService ===
-                                                    "Flight" && (
+                                                {modalServices[0]?.service === "Flight" && (
+                                                    
                                                     <>
                                                         <th className="py-2 px-4 border-b text-center">
                                                             Travel Date
@@ -627,9 +661,7 @@ doc.setFillColor(255, 255, 255);
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Pax Name
                                                 </th>
-                                                {(filteredService === "Visa" ||
-                                                    filteredService ===
-                                                        "All") && (
+                                                {modalServices[0]?.service === "Visa"  && (
                                                     <>
                                                         <th className="py-2 px-4 border-b text-center">
                                                             Passport No
@@ -701,7 +733,7 @@ doc.setFillColor(255, 255, 255);
                                                       
                                                     </>
                                                 )}
-                                                {filteredService ===
+                                                {modalServices[0]?.service ===
                                                     "Flight" && (
                                                     <>
                                                         <th className="py-2 px-4 border-b text-center">
@@ -756,7 +788,7 @@ doc.setFillColor(255, 255, 255);
                                                                                                "N/A"
                                                                                        )}
                                                                                    </td>
-                                                                                   {filteredService ===
+                                                                                   {service.service ===
                                                                                        "Flight" && (
                                                                                        <>
                                                                                            <td className="py-2 px-4 border-b text-center">
@@ -783,9 +815,9 @@ doc.setFillColor(255, 255, 255);
                                                                                        {service.customerName ||
                                                                                            "N/A"}
                                                                                    </td>
-                                                                                   {(filteredService ===
+                                                                                   {(service.service ===
                                                                                        "Visa" ||
-                                                                                       filteredService ===
+                                                                                       service.service ===
                                                                                            "All") && (
                                                                                        <>
                                                                                            <td className="py-2 px-4 border-b text-center">
@@ -979,7 +1011,7 @@ doc.setFillColor(255, 255, 255);
                                                                                           
                                                                                        </>
                                                                                    )}
-                                                                                   {filteredService ===
+                                                                                   {service.service ===
                                                                                        "Flight" && (
                                                                                        <>
                                                                                            <td className="py-2 px-4 border-b text-center">

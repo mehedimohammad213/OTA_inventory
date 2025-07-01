@@ -66,30 +66,52 @@ class InvoiceController extends Controller
     // {
     //     return Inertia::render('Invoice/Add');
     // }
-    public function create(Request $request)
-    {
-        $user = Auth::user();
+ public function create(Request $request)
+{
+    $user = Auth::user();
 
-        $servicesQuery = Service::query()
-            ->with('client', 'vendor') // Load related models
-            ->whereNull('invoice_id') // Optional: only show untagged services
-            ->orderBy('id', 'desc');
+    $servicesQuery = Service::query()
+        ->with(['client', 'vendor']) // eager load relations
+        ->whereNull('invoice_id') // only untagged
+        ->orderBy('id', 'desc');
 
-        // Optional: filter by user role
-        if (in_array($user->role, ['USER', 'AGENT'])) {
-            $servicesQuery->where(function ($q) use ($user) {
-                $q->where('addedBy', $user->id)
-                    ->orWhere('assigned_to', $user->id);
-            });
-        }
-
-        // Add pagination
-        $services = $servicesQuery->paginate(50)->withQueryString(); // you can change 10 to any page size
-
-        return Inertia::render('Invoice/Add', [
-            'services' => $services,
-        ]);
+    // Filter by user role
+    if (in_array($user->role, ['USER', 'AGENT'])) {
+        $servicesQuery->where(function ($q) use ($user) {
+            $q->where('addedBy', $user->id)
+              ->orWhere('assigned_to', $user->id);
+        });
     }
+
+    // 🔍 Apply search filter
+    if ($request->filled('searchKeyword')) {
+        $kw = $request->searchKeyword;
+        $servicesQuery->where(function ($query) use ($kw) {
+            $query->where('id', 'like', "%{$kw}%")
+                  ->orWhereHas('client', fn($q) => $q->where('name', 'like', "%{$kw}%"))
+                  ->orWhereHas('vendor', fn($q) => $q->where('name', 'like', "%{$kw}%"))
+                  ->orWhere('customerName', 'like', "%{$kw}%")
+                  ->orWhere('passportNo', 'like', "%{$kw}%")
+                  ->orWhere('mobileNo', 'like', "%{$kw}%");
+        });
+    }
+
+    // 🧩 Apply dropdown filter (service type)
+    if ($request->filled('filteredService') && $request->filteredService !== 'All') {
+        $servicesQuery->where('service', $request->filteredService);
+    }
+
+    // 📦 Paginate after filters
+    $services = $servicesQuery
+        ->paginate(50)
+        ->withQueryString(); // preserves query on page change
+
+    return Inertia::render('Invoice/Add', [
+        'services' => $services,
+        'searchKeyword' => $request->searchKeyword,
+        'filteredService' => $request->filteredService ?? 'All',
+    ]);
+}
 
 
 
