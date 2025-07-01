@@ -9,12 +9,26 @@ import PrimaryButton from "@/Components/PrimaryButton";
 import { router } from '@inertiajs/react';
 import jsPDF from "jspdf";
 import "jspdf-autotable";
-
+import Dropdown from "@/Components/Dropdown";
 import autoTable, { applyPlugin } from "jspdf-autotable"; // Import applyPlugin
 export default function Index({ auth, invoices ,searchKeyword: initialKeyword}) {
 const [showDeleteModal, setShowDeleteModal] = useState(false);
 const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
-
+const [isModalOpen, setIsModalOpen] = useState(false);
+const [modalServices, setModalServices] = useState([]);
+const [filteredService, setFilteredService] = useState("All");
+const handleOpenModal = (services) => {
+    setModalServices(services);
+    setIsModalOpen(true);
+};
+    function prettifyDate(dateStr) {
+        if (!dateStr) return "N/A";
+        const date = new Date(dateStr);
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-indexed
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+    }
     const [searchKeyword, setSearchKeyword] = useState(initialKeyword || '');
 const handlePageChange = (page) => {
     router.get(route('invoice.index'), { searchKeyword, page }, {
@@ -50,17 +64,6 @@ const deleteInvoice = () => {
     },
 });
 
-    // router.delete(route("invoice.destroy"), {
-    //     data: { invoiceId: selectedInvoiceId },
-    //     preserveScroll: true,
-    //     onSuccess: () => {
-    //         setShowDeleteModal(false);
-    //         setSelectedInvoiceId(null);
-    //     },
-    //     onError: () => {
-    //         // Handle errors if needed
-    //     }
-    // });
 };
 
     const service = {
@@ -570,16 +573,514 @@ doc.setFillColor(255, 255, 255);
                                                             >
                                                                 Invoice
                                                             </Link>
-                                                      
+                                                      <PrimaryButton
+                                                       as="button"
+                                                      type="button" 
+                                                                onClick={() => handleOpenModal(invoice.services)}
+                                                                className="bg-blue-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
+                                                            >
+                                                            Services
+                                                            </PrimaryButton>
                                                     </td>
+
                                                 </tr>
                                             ))}
                                         </tbody>
                                     </table>
+{isModalOpen && (
+                          <div 
+                                        className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+                                        onClick={() => {
+                                            setIsModalOpen(false);
+                                        }}
+                                    >
+          <div className="bg-white w-3/5 h-4/5 p-8 overflow-auto rounded-lg shadow-xl relative"
+                                            onClick={(e) => e.stopPropagation()}>
+          
+           {modalServices.length > 0 ? (
+                <table className="table-auto w-full border-collapse text-center">
+                    <thead >
+                         <tr className="bg-gray-100">
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    ID
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Issue Date
+                                                </th>
+                                                {filteredService ===
+                                                    "Flight" && (
+                                                    <>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Travel Date
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Travel Sector
+                                                        </th>
+                                                    </>
+                                                )}
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Client / Company Name
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Vendor / Company Name
+                                                </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Pax Name
+                                                </th>
+                                                {(filteredService === "Visa" ||
+                                                    filteredService ===
+                                                        "All") && (
+                                                    <>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Passport No
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Mobile No
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Service Type
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Cost
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Sale
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Profit
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Client Payment
+                                                            Amount
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Client Payment
+                                                            Status
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Vendor Payment
+                                                            Amount
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Vendor Payment
+                                                            Status
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Pax Type
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Family/Group Name
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Note
+                                                        </th>
+                                                        {auth.user.role ===
+                                                            "ACCOUNTANT" && (
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Added By
+                                                            </th>
+                                                        )}
+                                                        {auth.user.role ===
+                                                            "USER" && (
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Reviewed By
+                                                            </th>
+                                                        )}
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Ledger Status
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Visa Status
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Customer Paid
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Customer Due
+                                                        </th>
+                                                      
+                                                    </>
+                                                )}
+                                                {filteredService ===
+                                                    "Flight" && (
+                                                    <>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Ticket No
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            PNR
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Airlines
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Cabin
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Base Fare
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Gross Fare
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Sell Price
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Taxes & Sub Charges
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Discount
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Commission
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Total Amount
+                                                        </th>
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Invoice/Bill Status
+                                                        </th>
+                                                    </>
+                                                )}
+                                            </tr>
+                    </thead>
+                    <tbody>
+                        {modalServices.map((service,index) => (
+                            <tr key={index}>
+                                                                                   <td className="py-2 px-4 border-b text-center">
+                                                                                       {service.id}
+                                                                                   </td>
+                                                                                   <td className="py-2 px-4 border-b text-center">
+                                                                                       {prettifyDate(
+                                                                                           service.issueDate ||
+                                                                                               "N/A"
+                                                                                       )}
+                                                                                   </td>
+                                                                                   {filteredService ===
+                                                                                       "Flight" && (
+                                                                                       <>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {prettifyDate(
+                                                                                                   service.travel_date ||
+                                                                                                       "N/A"
+                                                                                               )}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.sector ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                       </>
+                                                                                   )}
+                                                                                   <td className="py-2 px-4 border-b text-center">
+                                                                                       {service.client
+                                                                                           ?.name || "N/A"}
+                                                                                   </td>
+                                                                                   <td className="py-2 px-4 border-b text-center">
+                                                                                       {service.vendor
+                                                                                           ?.name || "N/A"}
+                                                                                   </td>
+                                                                                   <td className="py-2 px-4 border-b text-center">
+                                                                                       {service.customerName ||
+                                                                                           "N/A"}
+                                                                                   </td>
+                                                                                   {(filteredService ===
+                                                                                       "Visa" ||
+                                                                                       filteredService ===
+                                                                                           "All") && (
+                                                                                       <>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.passportNo ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.mobileNo ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {
+                                                                                                   service.service
+                                                                                               }
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.cost ?? 0)
+                                                                                                   .toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   )}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.sale ?? 0)
+                                                                                                   .toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   )}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.profit?? 0)
+                                                                                                   .toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   )}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.payment_amount?? 0)
+                                                                                                   .toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   )}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               <div
+                                                                                                   className={`inline-block ${
+                                                                                                       service.payment_status ===
+                                                                                                       "Paid"
+                                                                                                           ? "bg-green-500"
+                                                                                                           : service.payment_status ===
+                                                                                                             "Not Paid"
+                                                                                                           ? "bg-red-500"
+                                                                                                           : "bg-yellow-500"
+                                                                                                   } text-sm text-white rounded-full px-4`}
+                                                                                                   style={{
+                                                                                                       whiteSpace:
+                                                                                                           "nowrap",
+                                                                                                   }}
+                                                                                               >
+                                                                                                   {
+                                                                                                       service.payment_status
+                                                                                                   }
+                                                                                               </div>
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.payment_amount_vendor ?? 0)
+                                                                                                   .toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   )}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               <div
+                                                                                                   className={`inline-block ${
+                                                                                                       service.payment_status_vendor ===
+                                                                                                       "Paid"
+                                                                                                           ? "bg-green-500"
+                                                                                                           : service.payment_status_vendor ===
+                                                                                                             "Not Paid"
+                                                                                                           ? "bg-red-500"
+                                                                                                           : "bg-yellow-500"
+                                                                                                   } text-sm text-white rounded-full px-4`}
+                                                                                                   style={{
+                                                                                                       whiteSpace:
+                                                                                                           "nowrap",
+                                                                                                   }}
+                                                                                               >
+                                                                                                   {
+                                                                                                       service.payment_status_vendor
+                                                                                                   }
+                                                                                               </div>
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.paxType ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.paxTypeName ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.remarks ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           {auth.user
+                                                                                               .role ===
+                                                                                               "ACCOUNTANT" && (
+                                                                                               <td className="py-2 px-4 border-b text-center">
+                                                                                                   {
+                                                                                                       service
+                                                                                                           .added_by
+                                                                                                           ?.name
+                                                                                                   }
+                                                                                               </td>
+                                                                                           )}
+                                                                                           {auth.user
+                                                                                               .role ===
+                                                                                               "USER" && (
+                                                                                               <td className="py-2 px-4 border-b text-center">
+                                                                                                   {service.reviewer
+                                                                                                       ? service
+                                                                                                             .reviewer
+                                                                                                             .name
+                                                                                                       : "N/A"}
+                                                                                               </td>
+                                                                                           )}
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               <div
+                                                                                                   className={`inline-block ${
+                                                                                                       service.status ===
+                                                                                                       "APPROVED"
+                                                                                                           ? "bg-green-500"
+                                                                                                           : service.status ===
+                                                                                                             "REJECTED"
+                                                                                                           ? "bg-red-500"
+                                                                                                           : "bg-yellow-500"
+                                                                                                   } text-sm text-white rounded-full px-4`}
+                                                                                               >
+                                                                                                   {
+                                                                                                       service.status
+                                                                                                   }
+                                                                                               </div>
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               <div
+                                                                                                   className={`inline-block ${
+                                                                                                       service.visa_status ===
+                                                                                                       "APPROVED"
+                                                                                                           ? "bg-green-500 text-white"
+                                                                                                           : service.visa_status ===
+                                                                                                             "REJECTED"
+                                                                                                           ? "bg-red-500 text-white"
+                                                                                                           : service.visa_status ===
+                                                                                                                 "PENDING" ||
+                                                                                                             "SUBMITTED"
+                                                                                                           ? "bg-yellow-500 text-white"
+                                                                                                           : "text-black"
+                                                                                                   } text-sm rounded-full px-4`}
+                                                                                               >
+                                                                                                   {service.visa_status
+                                                                                                       ? service.visa_status ||
+                                                                                                         "N/A"
+                                                                                                       : "N/A"}
+                                                                                               </div>
+                                                                                               {/* {service.visa_status
+                                                                                                   ? service.visa_status ||
+                                                                                                     "N/A"
+                                                                                                   : "N/A"} */}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.invoice
+                                                                                                   ? service
+                                                                                                         .invoice
+                                                                                                         .paid ||
+                                                                                                     "N/A"
+                                                                                                   : "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.invoice
+                                                                                                   ? service
+                                                                                                         .invoice
+                                                                                                         .due ||
+                                                                                                     "N/A"
+                                                                                                   : "N/A"}
+                                                                                           </td>
+                                                                                          
+                                                                                       </>
+                                                                                   )}
+                                                                                   {filteredService ===
+                                                                                       "Flight" && (
+                                                                                       <>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.ticket_no ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.pnr ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.airlines ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.cabin ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.baseFare ?? 0)
+                                                                                                   ?.toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   ) ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.grossFare?? 0)
+                                                                                                   ?.toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   ) ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.sale ?? 0)
+                                                                                                   .toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   )}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.penalty ?? 0)
+                                                                                                   ?.toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   ) ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.gross_profit ?? 0)
+                                                                                                   .toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   )}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.com ?? 0)
+                                                                                                   ?.toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   ) ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {(service.final_cost ?? 0)
+                                                                                                   .toString()
+                                                                                                   .replace(
+                                                                                                       /\B(?=(\d{3})+(?!\d))/g,
+                                                                                                       ","
+                                                                                                   )}
+                                                                                           </td>
+                                                                                           <td className="py-2 px-4 border-b text-center">
+                                                                                               {service.billStatus ||
+                                                                                                   "N/A"}
+                                                                                           </td>
+                                                                                       </>
+                                                                                   )}
+                                                                               </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No services linked to this invoice.</p>
+            )}
+
+
+        </div></div>
+
+)}
                                 </div>
                             ) : (
                                 <h3 className="text-center">No data</h3>
                             )}
+                            
                                 {invoices.total > 50 && (
                                <div className="flex justify-between items-center mt-4">
                               
