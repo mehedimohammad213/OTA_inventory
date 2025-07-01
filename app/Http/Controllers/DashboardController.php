@@ -302,10 +302,35 @@ class DashboardController extends Controller
 
     // Filter transactions by date range (assuming you have a `created_at` or `transaction_date` field for transactions)
     $transactions = DB::table('transactions')
-        ->select('creditAmount', 'tagged_services', 'client', 'created_at', 'issueDate')  // Assuming there's a created_at field
+        ->select('creditAmount', 'tagged_services', 'client', 'created_at', 'issueDate','service')  // Assuming there's a created_at field
         ->whereBetween('issueDate', [$startDate, $endDate])  // Filter by date range
         ->orderBy('id', 'desc')
         ->get();
+// ADDED: Post-process transactions to fetch client names for tagged_services
+        $transactions = $transactions->map(function ($transaction) {
+            // ADDED: Error handling for JSON decoding of tagged_services
+            $taggedServices = json_decode($transaction->tagged_services, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $taggedServices = [];
+            }
+            $clientNames = [];
+
+            // ADDED: Fetch client names for all service IDs in tagged_services
+            if (!empty($taggedServices)) {
+                $clientNames = DB::table('services')
+                    ->select('clients.name')
+                    ->join('clients', 'services.client', '=', 'clients.id')
+                    ->whereIn('services.id', $taggedServices)
+                    ->distinct()
+                    ->pluck('name')
+                    ->toArray();
+            }
+
+            // ADDED: Attach client_names to the transaction
+            $transaction->client_names = $clientNames;
+            return $transaction;
+        });
+        
 
     // Map transactions to services
     $services = $services->map(function ($service) use ($transactions) {
@@ -360,6 +385,7 @@ class DashboardController extends Controller
 
         return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount,  'services' => $services, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses, 'total_submitted_service'=>$total_submitted_service,
         'clientDurations' => $clientDurations, // Added to dashboard data
+        "transactions"=>$transactions,
             ]);
     }
 
