@@ -765,126 +765,44 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
     Expense: calculateExpenses(),
   };
 
-    const calculatePayouts = () => {
-    const b2bVisaPayouts = services
-      .filter(service => 
-        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
-        service.service === 'Visa' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Payout'
-      )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-    const individualVisaPayouts = services
-      .filter(service => 
-        service.client?.name === 'INDIVIDUAL' && 
-        service.service === 'Visa' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Payout'
-      )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-    const b2cVisaPayouts = services
-      .filter(service => 
-        service.client?.name === 'B2C' && 
-        service.service === 'Visa' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Payout'
-      )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-    const b2bFlightPayouts = services
-      .filter(service => 
-        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
-        service.service === 'Flight' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Payout'
-      )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-    const individualFlightPayouts = services
-      .filter(service => 
-        service.client?.name === 'INDIVIDUAL' && 
-        service.service === 'Flight' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Payout'
-      )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-    const b2cFlightPayouts = services
-      .filter(service => 
-        service.client?.name === 'B2C' && 
-        service.service === 'Flight' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Payout'
-      )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-    const b2bCombinedPayouts = services
-      .filter(service => 
-        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
-        ['Visa', 'Flight'].includes(service.service) && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Payout'
-      )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-    const individualCombinedPayouts = services
-      .filter(service => 
-        service.client?.name === 'INDIVIDUAL' && 
-        ['Visa', 'Flight'].includes(service.service) && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Payout'
-      )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-    const b2cCombinedPayouts = services
-      .filter(service => 
-        service.client?.name === 'B2C' && 
-        ['Visa', 'Flight'].includes(service.service) && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Payout'
-      )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-    let totalB2B, totalB2C, totalIndividual;
-
-    if (payoutFilter === "Visa") {
-      totalB2B = b2bVisaPayouts;
-      totalB2C = b2cVisaPayouts;
-      totalIndividual = individualVisaPayouts;
-    } else if (payoutFilter === "Flight") {
-      totalB2B = b2bFlightPayouts;
-      totalB2C = b2cFlightPayouts;
-      totalIndividual = individualFlightPayouts;
-    } else {
-      totalB2B = b2bCombinedPayouts;
-      totalB2C = b2cCombinedPayouts;
-      totalIndividual = individualCombinedPayouts;
-    }
-
+  const calculatePayouts = () => {
     const serviceTypes = payoutFilter === "All" ? ["Visa", "Flight"] : [payoutFilter];
-    const filteredServices = services.filter(service =>
-      serviceTypes.includes(service.service) &&
-      service.status?.toUpperCase() === 'APPROVED' &&
-      service.payment_status === 'Payout'
+    const filteredTransactions = transactions.filter(transaction =>
+      transaction.tagged_services !== null &&
+      transaction.creditAmount !== "0.00" &&
+      transaction.service_names.some(service => serviceTypes.includes(service))
     );
 
-    const tableData = filteredServices.map((service) => ({
-      name: service.client?.name === 'INDIVIDUAL' ? 'INDIVIDUAL' :
-            service.client?.name === 'B2C' ? 'B2C' : service.client?.name || 'Unknown',
-      amount: formatNumber(parseFloat(service.sale) || 0),
+    const b2bPayouts = filteredTransactions
+      .filter(transaction => 
+        !transaction.client_names.includes('INDIVIDUAL') && 
+        !transaction.client_names.includes('B2C')
+      )
+      .reduce((sum, transaction) => sum + (parseFloat(transaction.creditAmount) || 0), 0);
+
+    const b2cPayouts = filteredTransactions
+      .filter(transaction => transaction.client_names.includes('B2C'))
+      .reduce((sum, transaction) => sum + (parseFloat(transaction.creditAmount) || 0), 0);
+
+    const individualPayouts = filteredTransactions
+      .filter(transaction => transaction.client_names.includes('INDIVIDUAL'))
+      .reduce((sum, transaction) => sum + (parseFloat(transaction.creditAmount) || 0), 0);
+
+    const tableData = filteredTransactions.map((transaction) => ({
+      name: transaction.client_names.join(", ") || 'Unknown',
+      amount: formatNumber(parseFloat(transaction.creditAmount) || 0),
     }));
 
     return {
-      totalB2B: formatNumber(totalB2B),
-      totalB2C: formatNumber(totalB2C),
-      totalIndividual: formatNumber(totalIndividual),
+      totalB2B: formatNumber(b2bPayouts),
+      totalB2C: formatNumber(b2cPayouts),
+      totalIndividual: formatNumber(individualPayouts),
+      totalCombinedPayout:formatNumber(b2bPayouts+b2cPayouts+individualPayouts),
       items: tableData,
     };
   };
 
-
+console.log(calculatePayouts().totalCombinedPayout)
 
   const currentTab = 
     activeTab === "Collection" ? calculateCollections() :
@@ -896,7 +814,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
   const renderTable = () => {
     if (activeTab === "Collection" || activeTab === "Payout") {
       return (
-        <div className="overflow-x-auto overflow-y-auto h-37vh">
+        <div className="overflow-x-auto overflow-y-auto h-[500px]">
           <table className="w-full bg-white text-center border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
@@ -925,7 +843,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
       );
     } else if (activeTab === "Dues") {
       return (
-        <div className="overflow-x-auto overflow-y-auto h-37vh">
+        <div className="overflow-x-auto overflow-y-auto h-[500px]">
           <table className="w-full bg-white text-center border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
@@ -973,7 +891,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
       );
     } else {
       return (
-        <div className="overflow-x-auto overflow-y-auto h-37vh">
+        <div className="overflow-x-auto overflow-y-auto h-[500px]">
           <table className="w-full bg-white text-center border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
@@ -1595,11 +1513,28 @@ console.log("transactions",transactions);
                                     })}
                                     </p>
                               </div>
+                        {/* Total Payouts */}
+                          <div className="p-2 sm:p-4 bg-green-100 rounded-[20px] shadow-md text-left">
+                              <div className="mb-1 sm:mb-2">
+                                  <span className="inline-flex items-center justify-center w-5 sm:w-6 h-5 sm:h-6 bg-green-200 rounded-full">
+                                      <img src={pen} alt="" className="w-3 sm:w-6" />
+                                  </span>
+                              </div>
+                              <h3 className="text-[#425166] text-xs sm:text-base">Total Dues</h3>
+                            <p className="text-xl flex items-center gap-1 sm:text-2xl font-bold text-[#151D48]">
+                                <img className="h-[18px]" src={takaSm} alt="taka" />
+                                {calculatePayouts().totalCombinedPayout?.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                  }) || '0.00'}
+                               </p>
+
+                          </div>
                           </div>
                       </div>
 
                 {/* Tab Section */}
-                 <div className="px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10 rounded-[20px] shadow-sm my-4 sm:my-6 lg:my-8 border bg-gray-50">
+                    <div className="px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10 rounded-[20px] shadow-sm my-4 sm:my-6 lg:my-8 border bg-gray-50">
       <h2 className="text-[#151D48] font-semibold text-sm sm:text-base lg:text-lg mb-2 sm:mb-4 text-center">Reports</h2>
 
       <div className="bg-white max-w-[250px] sm:max-w-[450px] md:max-w-[600px] lg:max-w-[750px] xl:max-w-[750px] mx-auto rounded-[20px] flex items-center justify-center h-14 sm:h-16 lg:h-20 mb-4 sm:mb-6 lg:mb-8 shadow-md shadow-gray-100">
@@ -1638,14 +1573,16 @@ console.log("transactions",transactions);
             className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Payout" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
             onClick={() => setActiveTab("Payout")}
           >
-            <img className="w-2 sm:w-3 lg:w-3.5" src={payable} alt="payout" />
+             <div className="flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 bg-[#4A3AFF]/10 rounded-md">
+              <img src={payable} alt="payable" className="w-2 sm:w-3 lg:w-3.5" />
+            </div>
             <span>Pay out</span>
           </button>
         </div>
       </div>
 
       {renderCards()}
-    </div>
+                    </div>
             </div>
     </AuthenticatedLayout>
     )};
