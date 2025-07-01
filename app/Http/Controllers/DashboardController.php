@@ -302,32 +302,36 @@ class DashboardController extends Controller
 
     // Filter transactions by date range (assuming you have a `created_at` or `transaction_date` field for transactions)
     $transactions = DB::table('transactions')
-        ->select('creditAmount', 'tagged_services', 'client', 'created_at', 'issueDate','service')  // Assuming there's a created_at field
+        ->select('creditAmount', 'tagged_services', 'client', 'created_at', 'issueDate')  // Assuming there's a created_at field
         ->whereBetween('issueDate', [$startDate, $endDate])  // Filter by date range
         ->orderBy('id', 'desc')
         ->get();
 // ADDED: Post-process transactions to fetch client names for tagged_services
         $transactions = $transactions->map(function ($transaction) {
-            // ADDED: Error handling for JSON decoding of tagged_services
             $taggedServices = json_decode($transaction->tagged_services, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
                 $taggedServices = [];
             }
             $clientNames = [];
-
-            // ADDED: Fetch client names for all service IDs in tagged_services
+            // Added: Initialize serviceNames array to store service names from the services table
+            $serviceNames = [];
             if (!empty($taggedServices)) {
-                $clientNames = DB::table('services')
-                    ->select('clients.name')
+                // Modified: Updated query to select both client name and service name for tagged services
+                $serviceData = DB::table('services')
+                    ->select('clients.name as client_name', 'services.service as service_name')
                     ->join('clients', 'services.client', '=', 'clients.id')
                     ->whereIn('services.id', $taggedServices)
                     ->distinct()
-                    ->pluck('name')
-                    ->toArray();
+                    ->get();
+                
+                // Modified: Extract unique client names from serviceData
+                $clientNames = $serviceData->pluck('client_name')->unique()->toArray();
+                // Added: Extract unique service names from serviceData
+                $serviceNames = $serviceData->pluck('service_name')->unique()->toArray();
             }
-
-            // ADDED: Attach client_names to the transaction
             $transaction->client_names = $clientNames;
+            // Added: Attach service_names to the transaction object
+            $transaction->service_names = $serviceNames;
             return $transaction;
         });
         
