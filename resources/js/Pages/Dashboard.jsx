@@ -584,13 +584,13 @@ const formatDuration = (duration) => {
     const tableData = filteredServices.map((service) => ({
       name: service.client?.name === 'INDIVIDUAL' ? 'INDIVIDUAL' :
             service.client?.name === 'B2C' ? 'B2C' : service.client?.name || 'Unknown',
-      amount: (parseFloat(service.sale) || 0).toFixed(2),
+      amount: formatNumber(parseFloat(service.sale) || 0),
     }));
 
     return {
-      totalB2B: totalB2B.toFixed(2),
-      totalB2C: b2cCombinedCollections.toFixed(2),
-      totalIndividual: totalIndividual.toFixed(2),
+      totalB2B: totalB2B,
+      totalB2C: b2cCombinedCollections,
+      totalIndividual: totalIndividual,
       items: tableData,
     };
   };
@@ -752,7 +752,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
     const total = filteredVendors.reduce((sum, vendor) => sum + (parseFloat(vendor.balance) || 0), 0);
     const items = filteredVendors.map((vendor) => ({
       purpose: vendor.name || 'Unknown',
-      amount: parseFloat(vendor.balance) || 0,
+      amount: parseFloat(vendor.balance) ,
     }));
 
     return {
@@ -760,7 +760,7 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
       items,
     };
   };
-
+  
   const tabs = {
     Expense: calculateExpenses(),
   };
@@ -833,7 +833,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{formatNumber(item.amount)}</td>
                   </tr>
                 ))
               )}
@@ -910,7 +910,13 @@ console.log(calculatePayouts().totalCombinedPayout)
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.purpose}</td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
+                      {Number(item.amount || 0).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
+
+                    </td>
                   </tr>
                 ))
               )}
@@ -950,7 +956,12 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2B</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalB2B}
+
+                    {currentTab.totalB2B.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
+
                   </p>
                 </div>
               </div>
@@ -969,7 +980,11 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2C</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalB2C}
+                    
+                     {Number(currentTab.totalB2C).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
                   </p>
                 </div>
               </div>
@@ -983,7 +998,11 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total Individual</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalIndividual}
+                    
+                    {Number(currentTab.totalIndividual).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
                   </p>
                 </div>
               </div>
@@ -1017,7 +1036,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2B</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalB2B}
+                    {formatNumber(currentTab.totalB2B)}
                   </p>
                 </div>
               </div>
@@ -1036,7 +1055,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2C</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalB2C}
+                    {formatNumber(currentTab.totalB2C)}
                   </p>
                 </div>
               </div>
@@ -1050,7 +1069,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total Individual</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalIndividual}
+                    {formatNumber(currentTab.totalIndividual)}
                   </p>
                 </div>
               </div>
@@ -1086,8 +1105,8 @@ console.log(calculatePayouts().totalCombinedPayout)
             <div className="text-left">
               <p className="text-[#858CA2] text-xs sm:text-sm">Total Payable</p>
               <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
-                <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                {currentTab.total}
+                <img className="h-3 sm:h-4" src={takaSm} alt="takasm" />
+                {formatNumber(currentTab.total)}
               </p>
             </div>
           </div>
@@ -1109,7 +1128,8 @@ console.log(calculatePayouts().totalCombinedPayout)
               <p className="text-[#858CA2] text-xs sm:text-sm">Total Expense</p>
               <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                 <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                {currentTab.total}
+               
+                {formatNumber(currentTab.total)}
               </p>
             </div>
           </div>
@@ -1436,102 +1456,100 @@ console.log("transactions",transactions);
                 </div>
 
                 {/* Summaries Section */}
-                <div className="p-4 sm:p-10 bg-gray-50 mt-4 sm:mt-10 rounded-[20px] shadow-sm">
-                    <h2 className="text-[#151D48] font-semibold text-sm sm:text-lg mb-2 sm:mb-4">Summaries</h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
-                        {/* Total Expenses */}
-                        <div className="p-2 sm:p-4 bg-[#FFE2E5] rounded-[20px] shadow-md text-left">
-                            <div className="mb-1 sm:mb-2">
-                                <span className="inline-flex items-center justify-center w-5 sm:w-6 h-6 sm:h-6 bg-red-200 rounded-full">
-                                    <img src={graph} alt="" className="w-3 sm:w-6" />
-                                </span>
-                            </div>
-                            <h3 className="text-[#425166] text-xs sm:text-base">Total Expenses</h3>
-                            <p className="text-xl flex items-center gap-1 sm:text-2xl font-bold text-[#151D48]">
-                                <img className="h-[18px]" src={takaSm} alt="taka-sm" />
-                                  {
-                                    expenses
-                                      .reduce((sum, purpose) => {
-                                        const total = parseFloat(purpose.total);
-                                        return isNaN(total) ? sum : sum + total;
-                                      }, 0)
-                                      .toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-                                  }
+                <div className="p-3 sm:p-6 md:p-8 lg:p-10 bg-gray-50 mt-3 sm:mt-6 md:mt-8 lg:mt-10 rounded-[20px] shadow-sm">
+    <h2 className="text-[#151D48] font-semibold text-sm sm:text-base md:text-lg mb-3 sm:mb-4 md:mb-6">Summaries</h2>
+    
+    {/* First Grid: Expenses and Dues (2 columns on tablet+, 1 on mobile) */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 md:gap-4 mb-3 sm:mb-4 md:mb-6">
+        {/* Total Expenses */}
+        <div className="p-2 sm:p-3 md:p-4 bg-[#FFE2E5] rounded-[20px] shadow-md text-left">
+            <div className="mb-1 sm:mb-2">
+                <span className="inline-flex items-center justify-center w-5 sm:w-6 md:w-7 h-5 sm:h-6 md:h-7 bg-red-200 bg-opacity-80 rounded-full">
+                    <img src={graph} alt="Graph icon" className="w-3 sm:w-4 md:w-5" />
+                </span>
+            </div>
+            <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">Total Expenses</h3>
+            <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
+                <img className="h-4 sm:h-[18px]" src={takaSm} alt="Taka currency" />
+                {(Array.isArray(expenses) ? expenses.reduce((sum, purpose) => {
+                    const total = parseFloat(purpose.total);
+                    return isNaN(total) ? sum : sum + total;
+                }, 0) : 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+        </div>
 
-                                </p>
-                        </div>
+        {/* Total Dues */}
+        <div className="p-2 sm:p-3 md:p-4 bg-green-100 rounded-[20px] shadow-md text-left">
+            <div className="mb-1 sm:mb-2">
+                <span className="inline-flex items-center justify-center w-5 sm:w-6 md:w-7 h-5 sm:h-6 md:h-7 bg-green-200 bg-opacity-80 rounded-full">
+                    <img src={pen} alt="Pen icon" className="w-3 sm:w-4 md:w-5" />
+                </span>
+            </div>
+            <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">Total Dues</h3>
+            <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
+                <img className="h-4 sm:h-[18px]" src={takaSm} alt="Taka currency" />
+                {(calculateDues()?.totalCombinedDues ?? 0).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                })}
+            </p>
+        </div>
+    </div>
+    
+    {/* Second Grid: Collection, Payable, Payouts (3 columns on desktop, 2 on tablet, 1 on mobile) */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
+        {/* Total Collection */}
+        <div className="p-2 sm:p-3 md:p-4 bg-yellow-100 rounded-[20px] shadow-md text-left">
+            <div className="mb-1 sm:mb-2">
+                <span className="inline-flex items-center justify-center w-5 sm:w-6 md:w-7 h-5 sm:h-6 md:h-7 bg-yellow-200 bg-opacity-80 rounded-full">
+                    <img src={page} alt="Page icon" className="w-3 sm:w-4 md:w-5" />
+                </span>
+            </div>
+            <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">Total Collection</h3>
+            <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
+                <img className="h-4 sm:h-[18px]" src={takaSm} alt="Taka currency" />
+                {(typeof totalCombinedCollections === 'number' ? totalCombinedCollections : 0).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                })}
+            </p>
+        </div>
 
-                        {/* Total Collection */}
-                        <div className="p-2 sm:p-4 bg-yellow-100 rounded-[20px] shadow-md text-left">
-                            <div className="mb-1 sm:mb-2">
-                                <span className="inline-flex items-center justify-center w-5 sm:w-6 h-5 sm:h-6 bg-yellow-200 rounded-full">
-                                    <img src={page} alt="" className="w-3 sm:w-6" />
-                                </span>
-                            </div>
-                            <h3 className="text-[#425166] text-xs sm:text-base">Total Collection</h3>
-                            <p className="text-xl flex items-center gap-1 sm:text-2xl font-bold text-[#151D48]">
-                              <img className="h-[18px]" src={takaSm} alt="taka" />
-                              {totalCombinedCollections.toLocaleString(undefined, {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                              })}
-                          </p>
+        {/* Total Payable */}
+        <div className="p-2 sm:p-3 md:p-4 bg-purple-100 rounded-[20px] shadow-md text-left">
+            <div className="mb-1 sm:mb-2">
+                <span className="inline-flex items-center justify-center w-5 sm:w-6 md:w-7 h-5 sm:h-6 md:h-7 bg-purple-200 bg-opacity-80 rounded-full">
+                    <img src={user} alt="User icon" className="w-3 sm:w-4 md:w-5" />
+                </span>
+            </div>
+            <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">Total Payable</h3>
+            <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
+                <img className="h-4 sm:h-[18px]" src={takaSm} alt="Taka currency" />
+                {(typeof total_payable_amount === 'number' ? total_payable_amount : 0).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                })}
+            </p>
+        </div>
 
-                        </div>
-
-                        {/* Total Dues */}
-                          <div className="p-2 sm:p-4 bg-green-100 rounded-[20px] shadow-md text-left">
-                              <div className="mb-1 sm:mb-2">
-                                  <span className="inline-flex items-center justify-center w-5 sm:w-6 h-5 sm:h-6 bg-green-200 rounded-full">
-                                      <img src={pen} alt="" className="w-3 sm:w-6" />
-                                  </span>
-                              </div>
-                              <h3 className="text-[#425166] text-xs sm:text-base">Total Dues</h3>
-                            <p className="text-xl flex items-center gap-1 sm:text-2xl font-bold text-[#151D48]">
-                                <img className="h-[18px]" src={takaSm} alt="taka" />
-                                {calculateDues().totalCombinedDues?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }) || '0.00'}
-                               </p>
-
-                          </div>
-
-                        {/* Total Payable */}
-                              <div className="p-2 sm:p-4 bg-purple-100 rounded-[20px] shadow-md text-left">
-                                  <div className="mb-1 sm:mb-2">
-                                      <span className="inline-flex items-center justify-center w-5 sm:w-6 h-5 sm:h-6 bg-purple-200 rounded-full">
-                                          <img src={user} alt="" className="w-3 sm:w-6" />
-                                      </span>
-                                  </div>
-                                  <h3 className="text-[#425166] text-xs sm:text-base">Total Payable</h3>
-                                  <p className="text-xl flex items-center gap-1 sm:text-2xl font-bold text-[#151D48]">
-                                      <img className="h-[18px]" src={takaSm} alt="taka" />
-                                      {total_payable_amount.toLocaleString('en-US', {
-                                      minimumFractionDigits: 2,
-                                      maximumFractionDigits: 2,
-                                    })}
-                                    </p>
-                              </div>
-                        {/* Total Payouts */}
-                          <div className="p-2 sm:p-4 bg-green-100 rounded-[20px] shadow-md text-left">
-                              <div className="mb-1 sm:mb-2">
-                                  <span className="inline-flex items-center justify-center w-5 sm:w-6 h-5 sm:h-6 bg-green-200 rounded-full">
-                                      <img src={pen} alt="" className="w-3 sm:w-6" />
-                                  </span>
-                              </div>
-                              <h3 className="text-[#425166] text-xs sm:text-base">Total Dues</h3>
-                            <p className="text-xl flex items-center gap-1 sm:text-2xl font-bold text-[#151D48]">
-                                <img className="h-[18px]" src={takaSm} alt="taka" />
-                                {calculatePayouts().totalCombinedPayout?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }) || '0.00'}
-                               </p>
-
-                          </div>
-                          </div>
-                      </div>
+        {/* Total Payouts */}
+        <div className="p-2 sm:p-3 md:p-4 bg-blue-100 rounded-[20px] shadow-md text-left">
+            <div className="mb-1 sm:mb-2">
+                <span className="inline-flex items-center justify-center w-5 sm:w-6 md:w-7 h-5 sm:h-6 md:h-7 bg-blue-200 bg-opacity-80 rounded-full">
+                    <img src={page} alt="Payout icon" className="w-3 sm:w-4 md:w-5" />
+                </span>
+            </div>
+            <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">Total Payouts</h3>
+            <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
+                <img className="h-4 sm:h-[18px]" src={takaSm} alt="Taka currency" />
+                {(calculatePayouts()?.totalCombinedPayout ?? 0).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                })}
+            </p>
+        </div>
+    </div>
+</div>
 
                 {/* Tab Section */}
                     <div className="px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10 rounded-[20px] shadow-sm my-4 sm:my-6 lg:my-8 border bg-gray-50">
