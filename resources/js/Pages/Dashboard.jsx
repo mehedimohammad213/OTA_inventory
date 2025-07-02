@@ -15,7 +15,7 @@ import taka from "../../../public/assets/taka.png";
 import takaSm from "../../../public/assets/taka-sm.png";
 import download from "../../../public/assets/download.png";
 import { RiArrowDropDownLine } from "react-icons/ri";
-
+import payOut from "../../../public/assets/payout.svg";
 import takaBlue from "../../../public/assets/taka-blue.png"
 
 
@@ -475,11 +475,13 @@ const formatDuration = (duration) => {
   const [payableFilter, setPayableFilter] = useState("All");
   const [duesFilter, setDuesFilter] = useState("All");
   const [payoutFilter, setPayoutFilter] = useState("All");
-  // Calculate collections based on filter
-  const calculateCollections = () => {
+
+  const b2cClientNames = ['B2C', 'B2C - BRAC GATEWAY', 'B2C, Online & Individual Clients'];
+ const calculateCollections = () => {
     const b2bVisaCollections = services
       .filter(service => 
-        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
+        !b2cClientNames.includes(service.client?.name) && 
+        service.client?.name !== 'INDIVIDUAL' && 
         service.service === 'Visa' && 
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
@@ -497,7 +499,7 @@ const formatDuration = (duration) => {
 
     const b2cVisaCollections = services
       .filter(service => 
-        service.client?.name === 'B2C' && 
+        b2cClientNames.includes(service.client?.name) && 
         service.service === 'Visa' && 
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
@@ -506,7 +508,8 @@ const formatDuration = (duration) => {
 
     const b2bFlightCollections = services
       .filter(service => 
-        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
+        !b2cClientNames.includes(service.client?.name) && 
+        service.client?.name !== 'INDIVIDUAL' && 
         service.service === 'Flight' && 
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
@@ -524,7 +527,7 @@ const formatDuration = (duration) => {
 
     const b2cFlightCollections = services
       .filter(service => 
-        service.client?.name === 'B2C' && 
+        b2cClientNames.includes(service.client?.name) && 
         service.service === 'Flight' && 
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
@@ -533,7 +536,8 @@ const formatDuration = (duration) => {
 
     const b2bCombinedCollections = services
       .filter(service => 
-        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
+        !b2cClientNames.includes(service.client?.name) && 
+        service.client?.name !== 'INDIVIDUAL' && 
         ['Visa', 'Flight'].includes(service.service) && 
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
@@ -551,7 +555,7 @@ const formatDuration = (duration) => {
 
     const b2cCombinedCollections = services
       .filter(service => 
-        service.client?.name === 'B2C' && 
+        b2cClientNames.includes(service.client?.name) && 
         ['Visa', 'Flight'].includes(service.service) && 
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
@@ -581,24 +585,37 @@ const formatDuration = (duration) => {
       (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
     );
 
-    const tableData = filteredServices.map((service) => ({
-      name: service.client?.name === 'INDIVIDUAL' ? 'INDIVIDUAL' :
-            service.client?.name === 'B2C' ? 'B2C' : service.client?.name || 'Unknown',
-      amount: formatNumber(parseFloat(service.sale) || 0),
+    const groupedByClient = filteredServices.reduce((acc, service) => {
+      const clientName = service.client?.name === 'INDIVIDUAL' ? 'INDIVIDUAL' :
+                         b2cClientNames.includes(service.client?.name) ? 'B2C' : 
+                         service.client?.name || 'Unknown';
+      if (!acc[clientName]) {
+        acc[clientName] = { amount: 0 };
+      }
+      acc[clientName].amount += parseFloat(service.sale) || 0;
+      return acc;
+    }, {});
+
+    const tableData = Object.entries(groupedByClient).map(([clientName, data]) => ({
+      name: clientName,
+      amount: formatNumber(data.amount),
     }));
 
     return {
-      totalB2B: totalB2B,
-      totalB2C: b2cCombinedCollections,
-      totalIndividual: totalIndividual,
+      totalB2B: formatNumber(totalB2B),
+      totalB2C: formatNumber(totalB2C),
+      totalIndividual: formatNumber(totalIndividual),
       items: tableData,
     };
   };
 
+
+
   const calculateDues = () => {
     const b2bVisaDues = services
       .filter(service => 
-        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
+        !b2cClientNames.includes(service.client?.name) && 
+        service.client?.name !== 'INDIVIDUAL' && 
         service.service === 'Visa' && 
         service.status?.toUpperCase() === 'APPROVED' && 
         service.payment_status === 'Not Paid'
@@ -616,7 +633,7 @@ const formatDuration = (duration) => {
 
     const b2cVisaDues = services
       .filter(service => 
-        service.client?.name === 'B2C' && 
+        b2cClientNames.includes(service.client?.name) && 
         service.service === 'Visa' && 
         service.status?.toUpperCase() === 'APPROVED' && 
         service.payment_status === 'Not Paid'
@@ -625,7 +642,8 @@ const formatDuration = (duration) => {
 
     const b2bFlightDues = services
       .filter(service => 
-        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
+        !b2cClientNames.includes(service.client?.name) && 
+        service.client?.name !== 'INDIVIDUAL' && 
         service.service === 'Flight' && 
         service.status?.toUpperCase() === 'APPROVED' && 
         service.payment_status === 'Not Paid'
@@ -643,7 +661,7 @@ const formatDuration = (duration) => {
 
     const b2cFlightDues = services
       .filter(service => 
-        service.client?.name === 'B2C' && 
+        b2cClientNames.includes(service.client?.name) && 
         service.service === 'Flight' && 
         service.status?.toUpperCase() === 'APPROVED' && 
         service.payment_status === 'Not Paid'
@@ -652,7 +670,8 @@ const formatDuration = (duration) => {
 
     const b2bCombinedDues = services
       .filter(service => 
-        (service.client?.name !== 'INDIVIDUAL' && service.client?.name !== 'B2C') && 
+        !b2cClientNames.includes(service.client?.name) && 
+        service.client?.name !== 'INDIVIDUAL' && 
         ['Visa', 'Flight'].includes(service.service) && 
         service.status?.toUpperCase() === 'APPROVED' && 
         service.payment_status === 'Not Paid'
@@ -670,7 +689,7 @@ const formatDuration = (duration) => {
 
     const b2cCombinedDues = services
       .filter(service => 
-        service.client?.name === 'B2C' && 
+        b2cClientNames.includes(service.client?.name) && 
         ['Visa', 'Flight'].includes(service.service) && 
         service.status?.toUpperCase() === 'APPROVED' && 
         service.payment_status === 'Not Paid'
@@ -720,14 +739,15 @@ const formatDuration = (duration) => {
         durationRaw: clientDuration ? clientDuration.duration_in_days : '-'
       };
     });
-let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
+
+    let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
 
     return {
-      totalB2B: parseFloat(totalB2B),
-      totalB2C: parseFloat(totalB2C),
-      totalIndividual: parseFloat(totalIndividual),
+      totalB2B: formatNumber(totalB2B),
+      totalB2C: formatNumber(totalB2C),
+      totalIndividual: formatNumber(totalIndividual),
+      totalCombinedDues: formatNumber(totalCombinedDues),
       items: tableData,
-      totalCombinedDues:totalCombinedDues
     };
   };
 
@@ -735,11 +755,11 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
     const total = expenses.reduce((sum, expense) => sum + (parseFloat(expense.total) || 0), 0);
     const items = expenses.map((expense) => ({
       purpose: expense.purpose,
-      amount: (parseFloat(expense.total) || 0).toFixed(2),
+      amount: formatNumber(parseFloat(expense.total) || 0),
     }));
 
     return {
-      total,
+      total: formatNumber(total),
       items,
     };
   };
@@ -747,41 +767,39 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
   const calculatePayables = () => {
     const categories = payableFilter === "All" ? ["Visa", "Flight"] : [payableFilter];
     const filteredVendors = payable_vendor_wise.filter(vendor =>
-      categories.includes(vendor.category)
+      categories.includes(vendor.category || 'Unknown')
     );
     const total = filteredVendors.reduce((sum, vendor) => sum + (parseFloat(vendor.balance) || 0), 0);
     const items = filteredVendors.map((vendor) => ({
       purpose: vendor.name || 'Unknown',
-      amount: parseFloat(vendor.balance) ,
+      amount: formatNumber(parseFloat(vendor.balance) || 0),
     }));
 
     return {
-      total,
+      total: formatNumber(total),
       items,
     };
-  };
-  
-  const tabs = {
-    Expense: calculateExpenses(),
   };
 
   const calculatePayouts = () => {
     const serviceTypes = payoutFilter === "All" ? ["Visa", "Flight"] : [payoutFilter];
     const filteredTransactions = transactions.filter(transaction =>
-      transaction.tagged_services !== null &&
-      transaction.creditAmount !== "0.00" &&
+      transaction.tagged_services?.length > 0 &&
+      transaction.creditAmount && parseFloat(transaction.creditAmount) !== 0 &&
       transaction.service_names.some(service => serviceTypes.includes(service))
     );
 
     const b2bPayouts = filteredTransactions
       .filter(transaction => 
-        !transaction.client_names.includes('INDIVIDUAL') && 
-        !transaction.client_names.includes('B2C')
+        !b2cClientNames.some(b2cName => transaction.client_names.includes(b2cName)) && 
+        !transaction.client_names.includes('INDIVIDUAL')
       )
       .reduce((sum, transaction) => sum + (parseFloat(transaction.creditAmount) || 0), 0);
 
     const b2cPayouts = filteredTransactions
-      .filter(transaction => transaction.client_names.includes('B2C'))
+      .filter(transaction => 
+        b2cClientNames.some(b2cName => transaction.client_names.includes(b2cName))
+      )
       .reduce((sum, transaction) => sum + (parseFloat(transaction.creditAmount) || 0), 0);
 
     const individualPayouts = filteredTransactions
@@ -797,12 +815,14 @@ let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
       totalB2B: formatNumber(b2bPayouts),
       totalB2C: formatNumber(b2cPayouts),
       totalIndividual: formatNumber(individualPayouts),
-      totalCombinedPayout:formatNumber(b2bPayouts+b2cPayouts+individualPayouts),
+      totalCombinedPayout: formatNumber(b2bPayouts + b2cPayouts + individualPayouts),
       items: tableData,
     };
   };
 
-console.log(calculatePayouts().totalCombinedPayout)
+  const tabs = {
+    Expense: calculateExpenses(),
+  };
 
   const currentTab = 
     activeTab === "Collection" ? calculateCollections() :
@@ -833,7 +853,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{formatNumber(item.amount)}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                   </tr>
                 ))
               )}
@@ -864,7 +884,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                    <td className={`px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-xs sm:text-sm ${
+                    <td className={`px-2 py-1 sm:px-4 sm:py-2 lg:px-8 lg:py-4 text-xs sm:text-sm ${
                       item.durationRaw === '-' ? 'text-[#444A6D]' :
                       item.durationRaw <= 5 ? 'text-green-500' :
                       item.durationRaw <= 30 ? 'text-yellow-500' :
@@ -910,13 +930,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                 currentTab.items.map((item, index) => (
                   <tr key={index} className="border-b lg:py-5">
                     <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.purpose}</td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
-                      {Number(item.amount || 0).toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })}
-
-                    </td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                   </tr>
                 ))
               )}
@@ -956,12 +970,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2B</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-
-                    {currentTab.totalB2B.toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })}
-
+                    {currentTab.totalB2B}
                   </p>
                 </div>
               </div>
@@ -980,15 +989,11 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2C</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    
-                     {Number(currentTab.totalB2C).toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })}
+                    {currentTab.totalB2C}
                   </p>
                 </div>
               </div>
-              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
                     <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
@@ -998,11 +1003,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total Individual</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    
-                    {Number(currentTab.totalIndividual).toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })}
+                    {currentTab.totalIndividual}
                   </p>
                 </div>
               </div>
@@ -1036,7 +1037,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2B</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {formatNumber(currentTab.totalB2B)}
+                    {currentTab.totalB2B}
                   </p>
                 </div>
               </div>
@@ -1055,11 +1056,11 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total B2C</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {formatNumber(currentTab.totalB2C)}
+                    {currentTab.totalB2C}
                   </p>
                 </div>
               </div>
-              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3 mb-2 sm:mb-3">
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
                 <div className="flex items-center">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
                     <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
@@ -1069,7 +1070,7 @@ console.log(calculatePayouts().totalCombinedPayout)
                   <p className="text-[#858CA2] text-xs sm:text-sm">Total Individual</p>
                   <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                     <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {formatNumber(currentTab.totalIndividual)}
+                    {currentTab.totalIndividual}
                   </p>
                 </div>
               </div>
@@ -1105,8 +1106,8 @@ console.log(calculatePayouts().totalCombinedPayout)
             <div className="text-left">
               <p className="text-[#858CA2] text-xs sm:text-sm">Total Payable</p>
               <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
-                <img className="h-3 sm:h-4" src={takaSm} alt="takasm" />
-                {formatNumber(currentTab.total)}
+                <img className="h-3 sm:h-4" src={takaSm} alt="" />
+                {currentTab.total}
               </p>
             </div>
           </div>
@@ -1128,8 +1129,7 @@ console.log(calculatePayouts().totalCombinedPayout)
               <p className="text-[#858CA2] text-xs sm:text-sm">Total Expense</p>
               <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
                 <img className="h-3 sm:h-4" src={takaSm} alt="" />
-               
-                {formatNumber(currentTab.total)}
+                {currentTab.total}
               </p>
             </div>
           </div>
@@ -1457,17 +1457,17 @@ console.log("transactions",transactions);
 
                 {/* Summaries Section */}
                 <div className="p-3 sm:p-6 md:p-8 lg:p-10 bg-gray-50 mt-3 sm:mt-6 md:mt-8 lg:mt-10 rounded-[20px] shadow-sm">
-    <h2 className="text-[#151D48] font-semibold text-sm sm:text-base md:text-lg mb-3 sm:mb-4 md:mb-6">Summaries</h2>
-    
-    {/* First Grid: Expenses and Dues (2 columns on tablet+, 1 on mobile) */}
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 md:gap-4 mb-3 sm:mb-4 md:mb-6">
-        {/* Total Expenses */}
-        <div className="p-2 sm:p-3 md:p-4 bg-[#FFE2E5] rounded-[20px] shadow-md text-left">
-            <div className="mb-1 sm:mb-2">
+                <h2 className="text-[#151D48] font-semibold text-sm sm:text-base md:text-lg mb-3 sm:mb-4 md:mb-6">Summaries</h2>
+                
+                {/* First Grid: Expenses and Dues (2 columns on tablet+, 1 on mobile) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 md:gap-4 mb-3 sm:mb-4 md:mb-6">
+                    {/* Total Expenses */}
+                <div className="p-2 sm:p-3 md:p-4 bg-[#FFE2E5] rounded-[20px] shadow-md text-left">
+                 <div className="mb-1 sm:mb-2">
                 <span className="inline-flex items-center justify-center w-5 sm:w-6 md:w-7 h-5 sm:h-6 md:h-7 bg-red-200 bg-opacity-80 rounded-full">
                     <img src={graph} alt="Graph icon" className="w-3 sm:w-4 md:w-5" />
                 </span>
-            </div>
+             </div>
             <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">Total Expenses</h3>
             <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
                 <img className="h-4 sm:h-[18px]" src={takaSm} alt="Taka currency" />
@@ -1536,7 +1536,7 @@ console.log("transactions",transactions);
         <div className="p-2 sm:p-3 md:p-4 bg-blue-100 rounded-[20px] shadow-md text-left">
             <div className="mb-1 sm:mb-2">
                 <span className="inline-flex items-center justify-center w-5 sm:w-6 md:w-7 h-5 sm:h-6 md:h-7 bg-blue-200 bg-opacity-80 rounded-full">
-                    <img src={page} alt="Payout icon" className="w-3 sm:w-4 md:w-5" />
+                    <img src={payOut} alt="Payout icon" className="w-3 sm:w-4 md:w-5" />
                 </span>
             </div>
             <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">Total Payouts</h3>
@@ -1549,55 +1549,55 @@ console.log("transactions",transactions);
             </p>
         </div>
     </div>
-</div>
+                </div>
 
                 {/* Tab Section */}
                     <div className="px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10 rounded-[20px] shadow-sm my-4 sm:my-6 lg:my-8 border bg-gray-50">
-      <h2 className="text-[#151D48] font-semibold text-sm sm:text-base lg:text-lg mb-2 sm:mb-4 text-center">Reports</h2>
+            <h2 className="text-[#151D48] font-semibold text-sm sm:text-base lg:text-lg mb-2 sm:mb-4 text-center">Reports</h2>
 
-      <div className="bg-white max-w-[250px] sm:max-w-[450px] md:max-w-[600px] lg:max-w-[750px] xl:max-w-[750px] mx-auto rounded-[20px] flex items-center justify-center h-14 sm:h-16 lg:h-20 mb-4 sm:mb-6 lg:mb-8 shadow-md shadow-gray-100">
-        <div className="flex flex-wrap justify-center p-2 sm:p-3 lg:p-4 gap-1 sm:gap-2 lg:gap-4">
-          <button
-            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Expense" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
-            onClick={() => setActiveTab("Expense")}
-          >
-            <img className="w-4 sm:w-5 lg:w-6" src={expance} alt="expance" />
-            <span>Expense</span>
-          </button>
-          <button
-            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Collection" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
-            onClick={() => setActiveTab("Collection")}
-          >
-            <img className="w-4 sm:w-5 lg:w-6" src={collection} alt="collection" />
-            <span>Collection</span>
-          </button>
-          <button
-            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Dues" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
-            onClick={() => setActiveTab("Dues")}
-          >
-            <img src={dues} alt="dues" className="w-4 sm:w-5 lg:w-6" />
-            <span>Dues</span>
-          </button>
-          <button
-            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Payable" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
-            onClick={() => setActiveTab("Payable")}
-          >
-            <div className="flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 bg-[#4A3AFF]/10 rounded-md">
-              <img src={payable} alt="payable" className="w-2 sm:w-3 lg:w-3.5" />
-            </div>
-            <span>Payable</span>
-          </button>
-          <button
-            className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Payout" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
-            onClick={() => setActiveTab("Payout")}
-          >
-             <div className="flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 bg-[#4A3AFF]/10 rounded-md">
-              <img src={payable} alt="payable" className="w-2 sm:w-3 lg:w-3.5" />
-            </div>
-            <span>Pay out</span>
-          </button>
-        </div>
-      </div>
+            <div className="bg-white max-w-[400px] sm:max-w-[550px] md:max-w-[600px] lg:max-w-[750px] xl:max-w-[750px] mx-auto rounded-[20px] flex items-center justify-center h-24 sm:h-16 lg:h-20 mb-4 sm:mb-6 lg:mb-8 shadow-md shadow-gray-100">
+              <div className="flex flex-wrap justify-center p-2 sm:p-3 lg:p-4 gap-1 sm:gap-2 lg:gap-4">
+                <button
+                  className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Expense" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+                  onClick={() => setActiveTab("Expense")}
+                >
+                  <img className="w-4 sm:w-5 lg:w-6" src={expance} alt="expance" />
+                  <span>Expense</span>
+                </button>
+                <button
+                  className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Collection" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+                  onClick={() => setActiveTab("Collection")}
+                >
+                  <img className="w-4 sm:w-5 lg:w-6" src={collection} alt="collection" />
+                  <span>Collection</span>
+                </button>
+                <button
+                  className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Dues" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+                  onClick={() => setActiveTab("Dues")}
+                >
+                    <img src={dues} alt="dues" className="w-4 sm:w-5 lg:w-6" />
+                    <span>Dues</span>
+                  </button>
+                  <button
+                    className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Payable" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+                    onClick={() => setActiveTab("Payable")}
+                  >
+                    <div className="flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 bg-[#4A3AFF]/10 rounded-md">
+                      <img src={payable} alt="payable" className="w-2 sm:w-3 lg:w-3.5" />
+                    </div>
+                    <span>Payable</span>
+                  </button>
+                  <button
+                    className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Payout" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
+                    onClick={() => setActiveTab("Payout")}
+                  >
+                    <div className="flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 bg-[#4A3AFF]/10 rounded-md">
+                      <img src={payOut} alt="payable" className="w-2 sm:w-3 lg:w-3.5" />
+                    </div>
+                    <span>Pay out</span>
+                  </button>
+                </div>
+              </div>
 
       {renderCards()}
                     </div>
