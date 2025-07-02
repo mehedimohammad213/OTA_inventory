@@ -104,7 +104,7 @@ class InvoiceController extends Controller
                 $service->payment_status = $credit >= $service->sale
                     ? 'Paid'
                     : ($credit > 0 ? 'Partial Paid' : 'Not Paid');
-
+                $service->payment_amount = $credit;
                 // 💰 Vendor-side payment status
                 $vendorTx = $transactions->first(function ($tx) use ($service) {
                     if ($tx->tagged_services) {
@@ -121,7 +121,7 @@ class InvoiceController extends Controller
                 $service->payment_status_vendor = $debit >= $service->sale
                     ? 'Paid'
                     : ($debit > 0 ? 'Partial Paid' : 'Not Paid');
-
+                $service->payment_amount_vendor = $debit; // ✅ Add this
                 return $service;
             });
 
@@ -252,7 +252,7 @@ class InvoiceController extends Controller
             $service->payment_status = $credit >= $service->sale
                 ? 'Paid'
                 : ($credit > 0 ? 'Partial Paid' : 'Not Paid');
-
+            $service->payment_amount = $credit; // ✅ Add this
             // 💵 Vendor-side payment
             $vendorTx = $transactions->first(function ($tx) use ($service) {
                 if ($tx->tagged_services) {
@@ -269,7 +269,7 @@ class InvoiceController extends Controller
             $service->payment_status_vendor = $debit >= $service->sale
                 ? 'Paid'
                 : ($debit > 0 ? 'Partial Paid' : 'Not Paid');
-
+            $service->payment_amount_vendor = $debit; // ✅ Add this
             return $service;
         });
 
@@ -433,7 +433,7 @@ class InvoiceController extends Controller
             $service->payment_status = $credit >= $service->sale
                 ? 'Paid'
                 : ($credit > 0 ? 'Partial Paid' : 'Not Paid');
-
+            $service->payment_amount = $credit; // ✅ Add this
             // Vendor-side
             $vendorTx = $transactions->first(function ($tx) use ($service) {
                 $tagged = json_decode($tx->tagged_services ?? '[]', true);
@@ -444,7 +444,7 @@ class InvoiceController extends Controller
             $service->payment_status_vendor = $debit >= $service->sale
                 ? 'Paid'
                 : ($debit > 0 ? 'Partial Paid' : 'Not Paid');
-
+            $service->payment_amount_vendor = $debit; // ✅ Add this
             return $service;
         });
 
