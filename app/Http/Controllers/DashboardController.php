@@ -307,33 +307,40 @@ class DashboardController extends Controller
         ->orderBy('id', 'desc')
         ->get();
 // ADDED: Post-process transactions to fetch client names for tagged_services
-        $transactions = $transactions->map(function ($transaction) {
-            $taggedServices = json_decode($transaction->tagged_services, true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                $taggedServices = [];
-            }
-            $clientNames = [];
-            // Added: Initialize serviceNames array to store service names from the services table
-            $serviceNames = [];
-            if (!empty($taggedServices)) {
-                // Modified: Updated query to select both client name and service name for tagged services
-                $serviceData = DB::table('services')
-                    ->select('clients.name as client_name', 'services.service as service_name')
-                    ->join('clients', 'services.client', '=', 'clients.id')
-                    ->whereIn('services.id', $taggedServices)
-                    ->distinct()
-                    ->get();
-                
-                // Modified: Extract unique client names from serviceData
-                $clientNames = $serviceData->pluck('client_name')->unique()->toArray();
-                // Added: Extract unique service names from serviceData
-                $serviceNames = $serviceData->pluck('service_name')->unique()->toArray();
-            }
-            $transaction->client_names = $clientNames;
-            // Added: Attach service_names to the transaction object
-            $transaction->service_names = $serviceNames;
-            return $transaction;
-        });
+      $transactions = $transactions->map(function ($transaction) {
+    $taggedServices = json_decode($transaction->tagged_services, true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        $taggedServices = [];
+    }
+
+    $clientNames = [];
+    $serviceNames = [];
+    $vendorNames = [];
+
+    if (!empty($taggedServices)) {
+        $serviceData = DB::table('services')
+            ->select(
+                'clients.name as client_name',
+                'services.service as service_name',
+                'vendors.name as vendor_name'
+            )
+            ->join('clients', 'services.client', '=', 'clients.id')
+            ->join('vendors', 'services.vendor', '=', 'vendors.id') // ✅ Join vendors table
+            ->whereIn('services.id', $taggedServices)
+            ->distinct()
+            ->get();
+
+        $clientNames = $serviceData->pluck('client_name')->unique()->toArray();
+        $serviceNames = $serviceData->pluck('service_name')->unique()->toArray();
+        $vendorNames = $serviceData->pluck('vendor_name')->unique()->toArray(); // ✅ Extract vendor names
+    }
+
+    $transaction->client_names = $clientNames;
+    $transaction->service_names = $serviceNames;
+    $transaction->vendor_names = $vendorNames; // ✅ Attach vendor names
+
+    return $transaction;
+});
         
 
     // Map transactions to services
