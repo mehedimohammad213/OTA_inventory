@@ -1266,15 +1266,12 @@ export default function Index({
                                                                                 By
                                                                             </th>
                                                                         )}
-                                                                        {auth
-                                                                            .user
-                                                                            .role ===
-                                                                            "USER" && (
-                                                                            <th className="py-2 px-4 border-b text-center">
-                                                                                Reviewed
-                                                                                By
-                                                                            </th>
-                                                                        )}
+                                                                       {auth.user.role ===
+                                                        "USER" && (
+                                                        <th className="py-2 px-4 border-b text-center">
+                                                            Reviewed By
+                                                        </th>
+                                                    )}
                                                                         <th className="py-2 px-4 border-b text-center">
                                                                             Ledger
                                                                             Status
@@ -1527,13 +1524,17 @@ export default function Index({
                                                                                         "N/A"}
                                                                                 </td>
 
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {
-                                                                                        service
-                                                                                            .added_by
-                                                                                            ?.name
-                                                                                    }
-                                                                                </td>
+                                                                               {auth.user
+                                                                    .role ===
+                                                                    "ACCOUNTANT" && (
+                                                                    <td className="py-2 px-4 border-b text-center">
+                                                                        {
+                                                                            service
+                                                                                .added_by
+                                                                                ?.name
+                                                                        }
+                                                                    </td>
+                                                                )}
 
                                                                                 {auth
                                                                                     .user
