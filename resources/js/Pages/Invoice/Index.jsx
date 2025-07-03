@@ -42,7 +42,7 @@ export default function Index({
         },
     });
     const [selectedInvoice, setSelectedInvoice] = useState(null);
-
+console.log("invoices",invoices)
     const [modalServices, setModalServices] = useState([]);
     const handleOpenModal = (services) => {
         setModalServices(services);
@@ -841,6 +841,7 @@ export default function Index({
                                                             value={
                                                                 pdfData.billTo
                                                             }
+                                                            required
                                                             onChange={(e) =>
                                                                 setPdfData({
                                                                     ...pdfData,
@@ -861,6 +862,7 @@ export default function Index({
                                                             type="date"
                                                             placeholder="Select invoice date"
                                                             value={pdfData.date}
+                                                            required
                                                             onChange={(e) =>
                                                                 setPdfData({
                                                                     ...pdfData,
@@ -884,6 +886,7 @@ export default function Index({
                                                             <input
                                                                 type="radio"
                                                                 value="online"
+                                                                required
                                                                 checked={
                                                                     pdfData.paymentMethod ===
                                                                     "online"
@@ -904,6 +907,7 @@ export default function Index({
                                                             <input
                                                                 type="radio"
                                                                 value="cash"
+                                                                required
                                                                 checked={
                                                                     pdfData.paymentMethod ===
                                                                     "cash"
@@ -934,6 +938,7 @@ export default function Index({
                                                             <input
                                                                 type="text"
                                                                 placeholder="Enter receiver's name"
+                                                                required
                                                                 value={
                                                                     pdfData.receivedBy
                                                                 }
@@ -1012,6 +1017,7 @@ export default function Index({
                                                                         </label>
                                                                         <input
                                                                             type="text"
+                                                                            required
                                                                             placeholder={
                                                                                 placeholder
                                                                             }
@@ -1089,6 +1095,7 @@ export default function Index({
                                                                     </label>
                                                                     <input
                                                                         type="text"
+                                                                        required
                                                                         placeholder={
                                                                             placeholder
                                                                         }
@@ -1176,10 +1183,7 @@ export default function Index({
                                                                 <th className="py-2 px-4 border-b text-center">
                                                                     Issue Date
                                                                 </th>
-                                                                {modalServices[0]
-                                                                    ?.service ===
-                                                                    "Flight" && (
-                                                                    <>
+                                                               
                                                                         <th className="py-2 px-4 border-b text-center">
                                                                             Travel
                                                                             Date
@@ -1188,8 +1192,7 @@ export default function Index({
                                                                             Travel
                                                                             Sector
                                                                         </th>
-                                                                    </>
-                                                                )}
+                                                                 
                                                                 <th className="py-2 px-4 border-b text-center">
                                                                     Client /
                                                                     Company Name
@@ -1201,10 +1204,7 @@ export default function Index({
                                                                 <th className="py-2 px-4 border-b text-center">
                                                                     Pax Name
                                                                 </th>
-                                                                {modalServices[0]
-                                                                    ?.service ===
-                                                                    "Visa" && (
-                                                                    <>
+                                                               
                                                                         <th className="py-2 px-4 border-b text-center">
                                                                             Passport
                                                                             No
@@ -1288,12 +1288,9 @@ export default function Index({
                                                                             Customer
                                                                             Due
                                                                         </th>
-                                                                    </>
-                                                                )}
-                                                                {modalServices[0]
-                                                                    ?.service ===
-                                                                    "Flight" && (
-                                                                    <>
+                                                                
+                                                               
+                                                          
                                                                         <th className="py-2 px-4 border-b text-center">
                                                                             Ticket
                                                                             No
@@ -1339,8 +1336,7 @@ export default function Index({
                                                                             Invoice/Bill
                                                                             Status
                                                                         </th>
-                                                                    </>
-                                                                )}
+                                                               
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -1365,9 +1361,7 @@ export default function Index({
                                                                                     "N/A"
                                                                             )}
                                                                         </td>
-                                                                        {service.service ===
-                                                                            "Flight" && (
-                                                                            <>
+                                                                      
                                                                                 <td className="py-2 px-4 border-b text-center">
                                                                                     {prettifyDate(
                                                                                         service.travel_date ||
@@ -1378,8 +1372,7 @@ export default function Index({
                                                                                     {service.sector ||
                                                                                         "N/A"}
                                                                                 </td>
-                                                                            </>
-                                                                        )}
+                                                                       
                                                                         <td className="py-2 px-4 border-b text-center">
                                                                             {service
                                                                                 .client
@@ -1396,11 +1389,7 @@ export default function Index({
                                                                             {service.customerName ||
                                                                                 "N/A"}
                                                                         </td>
-                                                                        {(service.service ===
-                                                                            "Visa" ||
-                                                                            service.service ===
-                                                                                "All") && (
-                                                                            <>
+                                                                      
                                                                                 <td className="py-2 px-4 border-b text-center">
                                                                                     {service.passportNo ||
                                                                                         "N/A"}
@@ -1607,11 +1596,8 @@ export default function Index({
                                                                                           "N/A"
                                                                                         : "N/A"}
                                                                                 </td>
-                                                                            </>
-                                                                        )}
-                                                                        {service.service ===
-                                                                            "Flight" && (
-                                                                            <>
+                                                                         
+                                                                        
                                                                                 <td className="py-2 px-4 border-b text-center">
                                                                                     {service.ticket_no ||
                                                                                         "N/A"}
@@ -1713,8 +1699,7 @@ export default function Index({
                                                                                     {service.billStatus ||
                                                                                         "N/A"}
                                                                                 </td>
-                                                                            </>
-                                                                        )}
+                                                                       
                                                                     </tr>
                                                                 )
                                                             )}
