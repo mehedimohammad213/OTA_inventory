@@ -789,7 +789,7 @@ const filteredVendors = payable_vendor_wise.filter(vendor =>
     const filteredTransactions = transactions.filter(transaction =>
       transaction.tagged_services?.length > 0 &&
       transaction.creditAmount && parseFloat(transaction.creditAmount) !== 0 &&
-      transaction.service_names.some(service => serviceTypes.includes(service))
+      (Array.isArray(transaction.service_names) ? transaction.service_names.some(service => serviceTypes.includes(service)) : false)
     );
 
     const b2bPayouts = filteredTransactions
@@ -809,17 +809,20 @@ const filteredVendors = payable_vendor_wise.filter(vendor =>
       .filter(transaction => transaction.client_names.includes('INDIVIDUAL'))
       .reduce((sum, transaction) => sum + (parseFloat(transaction.creditAmount) || 0), 0);
 
-    const groupedByClient = filteredTransactions.reduce((acc, transaction) => {
-      const clientKey = transaction.client_names.join(", ") || 'Unknown';
-      if (!acc[clientKey]) {
-        acc[clientKey] = { amount: 0 };
+    const groupedByVendor = filteredTransactions.reduce((acc, transaction) => {
+      let vendorName = 'Unknown';
+      if (transaction.vendor_names && transaction.vendor_names.length > 0) {
+        vendorName = transaction.vendor_names[0];
       }
-      acc[clientKey].amount += parseFloat(transaction.creditAmount) || 0;
+      if (!acc[vendorName]) {
+        acc[vendorName] = { amount: 0 };
+      }
+      acc[vendorName].amount += parseFloat(transaction.creditAmount) || 0;
       return acc;
     }, {});
 
-    const tableData = Object.entries(groupedByClient).map(([clientKey, data]) => ({
-      name: clientKey,
+    const tableData = Object.entries(groupedByVendor).map(([vendorName, data]) => ({
+      name: vendorName,
       amount: formatNumber(data.amount),
     }));
 
@@ -1100,7 +1103,7 @@ const filteredVendors = payable_vendor_wise.filter(vendor =>
                 onChange={(e) => setPayableFilter(e.target.value)}
                 className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
               >
-                <option value="Flight">Ticket</option>
+                <option value="Flight"></option>
                 <option value="Visa">Visa</option>
                 <option value="All">All</option>
               </select>
