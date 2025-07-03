@@ -62,12 +62,115 @@ class InvoiceController extends Controller
 
 
 
+    // public function index(Request $request)
+    // {
+    //     $query = Invoice::with([
+    //         'services.client',
+    //         'services.vendor',
+    //         'services.addedBy' // ✅ Eager load addedBy (for added_by.name)
+    //     ]);
+
+    //     if ($request->has('searchKeyword') && $request->searchKeyword) {
+    //         $query->where('name', 'like', '%' . $request->searchKeyword . '%');
+    //     }
+
+    //     $invoicesData = $query
+    //         ->orderBy('id', 'desc')
+    //         ->paginate(50)
+    //         ->withQueryString();
+
+    //     // ✅ Fetch all transactions once
+    //     $transactions = DB::table('transactions')
+    //         ->select('creditAmount', 'debitAmount', 'tagged_services', 'client', 'vendor')
+    //         ->orderBy('id', 'desc')
+    //         ->get();
+
+    //     // ✅ Inject payment status into each service
+    //     $invoicesData->getCollection()->transform(function ($invoice) use ($transactions) {
+    //         $invoice->services->transform(function ($service) use ($transactions) {
+    //             // 💵 Client-side payment status
+    //             // $clientTx = $transactions->first(function ($tx) use ($service) {
+    //             //     if ($tx->tagged_services) {
+    //             //         $tagged = json_decode($tx->tagged_services, true);
+    //             //         return is_array($tagged) &&
+    //             //             in_array($service->id, $tagged) &&
+    //             //             $tx->client == $service->client;
+    //             //     }
+    //             //     return false;
+    //             // });
+
+    //             // $credit = $clientTx->creditAmount ?? 0;
+
+    //             // $service->payment_status = $credit >= $service->sale
+    //             //     ? 'Paid'
+    //             //     : ($credit > 0 ? 'Partial Paid' : 'Not Paid');
+    //             // $service->payment_amount = $credit;
+    //             // // 💰 Vendor-side payment status
+    //             // $vendorTx = $transactions->first(function ($tx) use ($service) {
+    //             //     if ($tx->tagged_services) {
+    //             //         $tagged = json_decode($tx->tagged_services, true);
+    //             //         return is_array($tagged) &&
+    //             //             in_array($service->id, $tagged) &&
+    //             //             $tx->vendor == $service->vendor;
+    //             //     }
+    //             //     return false;
+    //             // });
+
+    //             // $debit = $vendorTx->debitAmount ?? 0;
+
+    //             // $service->payment_status_vendor = $debit >= $service->sale
+    //             //     ? 'Paid'
+    //             //     : ($debit > 0 ? 'Partial Paid' : 'Not Paid');
+    //             // $service->payment_amount_vendor = $debit; // ✅ Add this
+    //             $clientTxs = $transactions->filter(function ($tx) use ($service) {
+    //                 if ($tx->tagged_services) {
+    //                     $tagged = json_decode($tx->tagged_services, true);
+    //                     return is_array($tagged) &&
+    //                         in_array($service->id, $tagged) &&
+    //                         $tx->client == $service->client;
+    //                 }
+    //                 return false;
+    //             });
+
+    //             $credit = $clientTxs->sum('creditAmount'); // 🔁 Sum all matching credit amounts
+    //             $service->payment_status = $credit >= $service->sale
+    //                 ? 'Paid'
+    //                 : ($credit > 0 ? 'Partial Paid' : 'Not Paid');
+    //             $service->payment_amount = $credit;
+
+    //             // Vendor side
+    //             $vendorTxs = $transactions->filter(function ($tx) use ($service) {
+    //                 if ($tx->tagged_services) {
+    //                     $tagged = json_decode($tx->tagged_services, true);
+    //                     return is_array($tagged) &&
+    //                         in_array($service->id, $tagged) &&
+    //                         $tx->vendor == $service->vendor;
+    //                 }
+    //                 return false;
+    //             });
+
+    //             $debit = $vendorTxs->sum('debitAmount'); // 🔁 Sum all matching debit amounts
+    //             $service->payment_status_vendor = $debit >= $service->sale
+    //                 ? 'Paid'
+    //                 : ($debit > 0 ? 'Partial Paid' : 'Not Paid');
+    //             $service->payment_amount_vendor = $debit;
+    //             return $service;
+    //         });
+
+    //         return $invoice;
+    //     });
+
+    //     return Inertia::render('Invoice/Index', [
+    //         'invoices' => $invoicesData,
+    //         'searchKeyword' => $request->searchKeyword,
+    //     ]);
+    // }
     public function index(Request $request)
     {
         $query = Invoice::with([
             'services.client',
             'services.vendor',
-            'services.addedBy' // ✅ Eager load addedBy (for added_by.name)
+            'services.addedBy'
         ]);
 
         if ($request->has('searchKeyword') && $request->searchKeyword) {
@@ -79,60 +182,63 @@ class InvoiceController extends Controller
             ->paginate(50)
             ->withQueryString();
 
-        // ✅ Fetch all transactions once
         $transactions = DB::table('transactions')
             ->select('creditAmount', 'debitAmount', 'tagged_services', 'client', 'vendor')
             ->orderBy('id', 'desc')
             ->get();
 
-        // ✅ Inject payment status into each service
         $invoicesData->getCollection()->transform(function ($invoice) use ($transactions) {
             $invoice->services->transform(function ($service) use ($transactions) {
-                // 💵 Client-side payment status
-                $clientTx = $transactions->first(function ($tx) use ($service) {
+                // Client transactions
+                $clientTxs = $transactions->filter(function ($tx) use ($service) {
                     if ($tx->tagged_services) {
                         $tagged = json_decode($tx->tagged_services, true);
-                        return is_array($tagged) &&
-                            in_array($service->id, $tagged) &&
-                            $tx->client == $service->client;
+                        return is_array($tagged)
+                            && in_array($service->id, $tagged)
+                            && $tx->client == $service->client;
                     }
                     return false;
                 });
 
-                $credit = $clientTx->creditAmount ?? 0;
+                $credit = $clientTxs->sum('creditAmount');
 
                 $service->payment_status = $credit >= $service->sale
                     ? 'Paid'
                     : ($credit > 0 ? 'Partial Paid' : 'Not Paid');
                 $service->payment_amount = $credit;
-                // 💰 Vendor-side payment status
-                $vendorTx = $transactions->first(function ($tx) use ($service) {
+
+                // Vendor transactions
+                $vendorTxs = $transactions->filter(function ($tx) use ($service) {
                     if ($tx->tagged_services) {
                         $tagged = json_decode($tx->tagged_services, true);
-                        return is_array($tagged) &&
-                            in_array($service->id, $tagged) &&
-                            $tx->vendor == $service->vendor;
+                        return is_array($tagged)
+                            && in_array($service->id, $tagged)
+                            && $tx->vendor == $service->vendor;
                     }
                     return false;
                 });
 
-                $debit = $vendorTx->debitAmount ?? 0;
+                $debit = $vendorTxs->sum('debitAmount');
 
                 $service->payment_status_vendor = $debit >= $service->sale
                     ? 'Paid'
                     : ($debit > 0 ? 'Partial Paid' : 'Not Paid');
-                $service->payment_amount_vendor = $debit; // ✅ Add this
+                $service->payment_amount_vendor = $debit;
+
                 return $service;
             });
 
             return $invoice;
         });
 
+
         return Inertia::render('Invoice/Index', [
             'invoices' => $invoicesData,
             'searchKeyword' => $request->searchKeyword,
         ]);
     }
+
+
 
     /**
      * Show the form for creating a new resource.
