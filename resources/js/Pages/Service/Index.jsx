@@ -4506,9 +4506,9 @@ export default function Index({ auth, services }) {
                                                 {filteredService ===
                                                     "Flight" && (
                                                         <>
-                                                            {/* <th className="py-2 px-4 border-b text-center">
+                                                            <th className="py-2 px-4 border-b text-center">
                                                                 Country
-                                                            </th> */}
+                                                            </th>
                                                             <th className="py-2 px-4 border-b text-center">
                                                                 Ticket No
                                                             </th>
