@@ -240,12 +240,12 @@ export default function Index({
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center">
                                                         <b>
-                                                            {capital
-                                                                .toString()
-                                                                .replace(
-                                                                    /\B(?=(\d{3})+(?!\d))/g,
-                                                                    ","
-                                                                )}
+                                                            <b>
+                                                                {filteredAccounts
+                                                                    .reduce((sum, account) => sum + parseFloat(account.balance || 0), 0)
+                                                                    .toString()
+                                                                    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                                            </b>
                                                         </b>
                                                     </td>
                                                 </tr>
@@ -297,7 +297,7 @@ export default function Index({
                                 {filteredAccounts.length > 0 ? (
                                     <div className="overflow-x-auto overflow-y-auto h-70vh">
                                         <table className="w-full bg-white border border-gray-300">
-                                        <thead className="bg-white sticky top-[-1px] ">
+                                            <thead className="bg-white sticky top-[-1px] ">
                                                 <tr>
                                                     <th className="py-2 px-4 border-b text-center">
                                                         ID
@@ -340,7 +340,7 @@ export default function Index({
                                                                 <td className="py-2 px-4 border-b text-center">
                                                                     {
                                                                         account
-           .account_number                                                         }
+                                                                            .account_number}
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center">
                                                                     {
@@ -372,27 +372,27 @@ export default function Index({
                                                                         )}
                                                                 </td>
                                                                 <td className="py-2 px-4 border-b text-center flex gap-2">
-    <Link
-        href={route("account.statement", { id: account.id })}
-        className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
-    >
-        Statement
-    </Link>
-    <Link
-        href={route("payment.create")}
-        className="bg-blue-500 w-40 text-xs font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center"
-    >
-        Create Transaction
-    </Link>
-    {account.id === 5 && (
-        <Link
-            href={route("account.edit", { id: account.id })}
-            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
-        >
-            Edit
-        </Link>
-    )}
-</td>
+                                                                    <Link
+                                                                        href={route("account.statement", { id: account.id })}
+                                                                        className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
+                                                                    >
+                                                                        Statement
+                                                                    </Link>
+                                                                    <Link
+                                                                        href={route("payment.create")}
+                                                                        className="bg-blue-500 w-40 text-xs font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center"
+                                                                    >
+                                                                        Create Transaction
+                                                                    </Link>
+                                                                    {account.id === 5 && (
+                                                                        <Link
+                                                                            href={route("account.edit", { id: account.id })}
+                                                                            className="bg-yellow-500 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
+                                                                        >
+                                                                            Edit
+                                                                        </Link>
+                                                                    )}
+                                                                </td>
 
                                                             </tr>
                                                         )
