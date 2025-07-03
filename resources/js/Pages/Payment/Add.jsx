@@ -6,6 +6,7 @@ import InputError from "@/Components/InputError.jsx";
 import PrimaryButton from "@/Components/PrimaryButton.jsx";
 import { useState, useEffect } from "react";
 import Modal from "@/Components/Modal.jsx";
+import { v4 as uuidv4 } from "uuid";
 
 export default function Index({ auth, clients, vendors, accounts, services }) {
     console.log("services", services);
@@ -17,6 +18,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
         mode: "",
         details: [
             {
+                group_id: uuidv4(), // Unique group_id per row
                 issueDate: new Date().toISOString().split("T")[0],
                 transactionDetails: "",
                 debit: 0,
@@ -34,6 +36,8 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
     console.log("details", data.details);
     console.log("tagged_services", data.details[0].tagged_services);
     console.log("Current transactionCategory:", data.details[0]?.transactionCategory);
+    console.log("Row Group IDs:", data.details.map(d => d.group_id));
+    
 
     const [modalType, setModalType] = useState(null);
     const [currentRowIndex, setCurrentRowIndex] = useState(null);
@@ -66,7 +70,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
             .map((detail, index) =>
                 (detail.transactionCategory === "1" || detail.transactionCategory === "2") &&
                 (!detail.tagged_services || detail.tagged_services.length === 0)
-                    ? index + 1 // 1-based index for user display
+                    ? index + 1
                     : null
             )
             .filter((index) => index !== null);
@@ -94,10 +98,8 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
             return;
         }
 
-        // Log form data for debugging
         console.log("Form data being sent:", JSON.stringify(data, null, 2));
 
-        // Proceed with form submission
         post(route("payment.store"), {
             onError: (errors) => {
                 console.error("Server errors:", errors, "Form data:", JSON.stringify(data, null, 2));
@@ -106,6 +108,23 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
             },
             onSuccess: () => {
                 console.log("Transaction created successfully");
+                reset();
+                setData({
+                    mode: "",
+                    details: [{
+                        group_id: uuidv4(), // New group_id for new row
+                        issueDate: new Date().toISOString().split("T")[0],
+                        transactionDetails: "",
+                        debit: 0,
+                        credit: 0,
+                        tagged_services: [],
+                        transactionCategory: "",
+                        transactionSubCategory: "",
+                        subCategories: [],
+                        invoiceNo: "",
+                        note: "",
+                    }],
+                });
             },
         });
     };
@@ -113,6 +132,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
     const tableRowHandler = (purpose, index = "") => {
         if (purpose === "add") {
             const tempObj = {
+                group_id: uuidv4(), // Unique group_id for new row
                 issueDate: new Date().toISOString().split("T")[0],
                 transactionDetails: "",
                 debit: 0,
@@ -154,7 +174,6 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
 
     const generateSubCategory = (index) => {
         const updatedDetails = [...data.details];
-        // TODO: Replace hardcoded account IDs with configurable values
         if (data.details[index].transactionCategory === "1") {
             updatedDetails[index].subCategories = clients;
         } else if (data.details[index].transactionCategory === "2") {
@@ -371,7 +390,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                         </thead>
                                         <tbody>
                                             {data.details.map((item, index) => (
-                                                <tr key={index}>
+                                                <tr key={item.group_id}>
                                                     <td className="py-2 px-2 border-b text-center">
                                                         {index + 1}
                                                     </td>
@@ -633,7 +652,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                                     <td className="py-2 px-2 border-b text-center">
                                                         <TextInput
                                                             id={`invoiceNo_${index}`}
-                                                            type="text"
+                                                            type="number"
                                                             name="invoiceNo"
                                                             value={item.invoiceNo}
                                                             className="mt-1 text-[12px] px-1 block w-[100px]"
@@ -808,7 +827,6 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                                                                       );
                                                                                 setSelectedRows(newSelectedRows);
 
-                                                                                // Autosave to data.details
                                                                                 setData((prevData) => {
                                                                                     const updatedDetails = [
                                                                                         ...prevData.details,
