@@ -327,9 +327,13 @@ export default function Add({ auth, transactions, filters, allSubNames }) {
                                                     <td className="py-2 px-4 border-b text-center w-48 overflow-hidden text-ellipsis">
                                                         {transaction.note || "N/A"}
                                                     </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {transaction.creditAmount.toLocaleString()}
-                                                    </td>
+                                                   <td className="py-2 px-4 border-b text-center">
+                                                        {(transaction.creditAmount !== "0.00" ? Number(transaction.creditAmount) : Number(transaction.debitAmount)).toLocaleString(undefined, {
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2,
+                                                        })}
+                                                        </td>
+
                                                     <td className="py-2 px-4 border-b text-center">
                                                         {transaction.balance.toLocaleString()}
                                                     </td>
@@ -472,7 +476,14 @@ export default function Add({ auth, transactions, filters, allSubNames }) {
                                                     : "N/A"}
                                             </td>
                                             <td className="py-2 px-4 border-b text-center truncate">{transaction.note || "N/A"}</td>
-                                            <td className="py-2 px-4 border-b text-center">{transaction.creditAmount.toLocaleString()}</td>
+
+                                            <td className="py-2 px-4 border-b text-center">
+                                            {(transaction.creditAmount !== "0.00" ? Number(transaction.creditAmount) : Number(transaction.debitAmount)).toLocaleString(undefined, {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2,
+                                            })}
+                                            </td>
+
                                             <td className="py-2 px-4 border-b text-center">{transaction.balance.toLocaleString()}</td>
                                         </tr>
                                     ))}
