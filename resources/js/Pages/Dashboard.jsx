@@ -967,7 +967,7 @@ const filteredVendors = payable_vendor_wise.filter(vendor =>
                   onChange={(e) => setFilter(e.target.value)}
                   className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
                 >
-                  <option value="Flight">Flight</option>
+                  <option value="Flight">Ticket</option>
                   <option value="Visa">Visa</option>
                   <option value="All">All</option>
                 </select>
@@ -1034,7 +1034,7 @@ const filteredVendors = payable_vendor_wise.filter(vendor =>
                   onChange={(e) => setDuesFilter(e.target.value)}
                   className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
                 >
-                  <option value="Flight">Flight</option>
+                  <option value="Flight">Ticket</option>
                   <option value="Visa">Visa</option>
                   <option value="All">All</option>
                 </select>
@@ -1100,7 +1100,7 @@ const filteredVendors = payable_vendor_wise.filter(vendor =>
                 onChange={(e) => setPayableFilter(e.target.value)}
                 className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
               >
-                <option value="Flight">Flight</option>
+                <option value="Flight">Ticket</option>
                 <option value="Visa">Visa</option>
                 <option value="All">All</option>
               </select>
