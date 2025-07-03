@@ -314,9 +314,8 @@ export default function Edit({
                                     )} */}
 
                                 <div
-                                    className={`overflow-x-auto ${
-                                        type === "show" ? "mt-4" : "mt-4"
-                                    }`}
+                                    className={`overflow-x-auto ${type === "show" ? "mt-4" : "mt-4"
+                                        }`}
                                 >
                                     {data.service === "Visa" && (
                                         <table className="w-full bg-white border border-gray-300 table-auto">
@@ -339,10 +338,10 @@ export default function Edit({
                                                             item.paxType !==
                                                             "Regular"
                                                     ) && (
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Family/Group Name
-                                                        </th>
-                                                    )}
+                                                            <th className="py-2 px-4 border-b text-center">
+                                                                Family/Group Name
+                                                            </th>
+                                                        )}
                                                     <th className="py-2 px-4 border-b text-center">
                                                         Pax Name
                                                     </th>
@@ -427,16 +426,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .issueDate
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .issueDate
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -497,16 +496,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .client
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .client
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -554,16 +553,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .paxType
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .paxType
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -571,53 +570,53 @@ export default function Edit({
                                                             </td>
                                                             {item.paxType !==
                                                                 "Regular" && (
-                                                                <td className="py-2 px-4 border-b text-center">
-                                                                    <TextInput
-                                                                        id={`paxTypeName${index}`}
-                                                                        type="text"
-                                                                        name="paxTypeName"
-                                                                        value={
-                                                                            item.paxTypeName
-                                                                        }
-                                                                        className="mt-1 block w-100"
-                                                                        autoComplete={`paxTypeName${index}`}
-                                                                        required
-                                                                        onChange={(
-                                                                            e
-                                                                        ) => {
-                                                                            const updatedDetails =
-                                                                                [
-                                                                                    ...data.details,
-                                                                                ];
-                                                                            updatedDetails[
-                                                                                index
-                                                                            ].paxTypeName =
-                                                                                e.target.value;
-                                                                            setData(
-                                                                                "details",
-                                                                                updatedDetails
-                                                                            );
-                                                                        }}
-                                                                    />
-                                                                    <InputError
-                                                                        message={
-                                                                            errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
-                                                                                index
-                                                                            ]
-                                                                                ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .paxTypeName
-                                                                                : ""
-                                                                        }
-                                                                        className="mt-2"
-                                                                    />
-                                                                </td>
-                                                            )}
+                                                                    <td className="py-2 px-4 border-b text-center">
+                                                                        <TextInput
+                                                                            id={`paxTypeName${index}`}
+                                                                            type="text"
+                                                                            name="paxTypeName"
+                                                                            value={
+                                                                                item.paxTypeName
+                                                                            }
+                                                                            className="mt-1 block w-100"
+                                                                            autoComplete={`paxTypeName${index}`}
+                                                                            required
+                                                                            onChange={(
+                                                                                e
+                                                                            ) => {
+                                                                                const updatedDetails =
+                                                                                    [
+                                                                                        ...data.details,
+                                                                                    ];
+                                                                                updatedDetails[
+                                                                                    index
+                                                                                ].paxTypeName =
+                                                                                    e.target.value;
+                                                                                setData(
+                                                                                    "details",
+                                                                                    updatedDetails
+                                                                                );
+                                                                            }}
+                                                                        />
+                                                                        <InputError
+                                                                            message={
+                                                                                errors &&
+                                                                                    errors.details &&
+                                                                                    errors
+                                                                                        .details[
+                                                                                    index
+                                                                                    ]
+                                                                                    ? errors
+                                                                                        .details[
+                                                                                        index
+                                                                                    ]
+                                                                                        .paxTypeName
+                                                                                    : ""
+                                                                            }
+                                                                            className="mt-2"
+                                                                        />
+                                                                    </td>
+                                                                )}
                                                             <td className="py-2 px-4 border-b text-center">
                                                                 <TextInput
                                                                     id={`customerName_${index}`}
@@ -649,16 +648,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .customerName
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .customerName
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -706,16 +705,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .passportType
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .passportType
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -752,16 +751,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .passportNo
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .passportNo
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -798,16 +797,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .mobileNo
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .mobileNo
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -914,16 +913,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .vendor
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .vendor
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -988,16 +987,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .visaCountry
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .visaCountry
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -1062,16 +1061,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .visaType
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .visaType
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -1093,9 +1092,9 @@ export default function Edit({
                                                                             .user
                                                                             .role ===
                                                                             "USER" ||
-                                                                        auth
-                                                                            .user
-                                                                            .role ===
+                                                                            auth
+                                                                                .user
+                                                                                .role ===
                                                                             "ACCOUNTANT"
                                                                             ? true
                                                                             : false
@@ -1126,13 +1125,12 @@ export default function Edit({
                                                                             index
                                                                         ] = {
                                                                             ...updatedDetails[
-                                                                                index
+                                                                            index
                                                                             ],
                                                                             cost,
                                                                             sale,
                                                                             profit:
-                                                                                cost -
-                                                                                sale,
+                                                                                sale - cost,
                                                                         };
                                                                         setData(
                                                                             "details",
@@ -1143,16 +1141,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .cost
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .cost
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -1174,9 +1172,9 @@ export default function Edit({
                                                                             .user
                                                                             .role ===
                                                                             "USER" ||
-                                                                        auth
-                                                                            .user
-                                                                            .role ===
+                                                                            auth
+                                                                                .user
+                                                                                .role ===
                                                                             "ACCOUNTANT"
                                                                             ? true
                                                                             : false
@@ -1207,13 +1205,12 @@ export default function Edit({
                                                                             index
                                                                         ] = {
                                                                             ...updatedDetails[
-                                                                                index
+                                                                            index
                                                                             ],
                                                                             cost,
                                                                             sale,
                                                                             profit:
-                                                                                cost -
-                                                                                sale,
+                                                                                sale - cost,
                                                                         };
                                                                         setData(
                                                                             "details",
@@ -1224,16 +1221,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .sale
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .sale
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -1255,9 +1252,9 @@ export default function Edit({
                                                                             .user
                                                                             .role ===
                                                                             "USER" ||
-                                                                        auth
-                                                                            .user
-                                                                            .role ===
+                                                                            auth
+                                                                                .user
+                                                                                .role ===
                                                                             "ACCOUNTANT"
                                                                             ? true
                                                                             : false
@@ -1282,16 +1279,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .profit
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .profit
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -1328,16 +1325,16 @@ export default function Edit({
                                                                 <InputError
                                                                     message={
                                                                         errors &&
-                                                                        errors.details &&
-                                                                        errors
-                                                                            .details[
+                                                                            errors.details &&
+                                                                            errors
+                                                                                .details[
                                                                             index
-                                                                        ]
+                                                                            ]
                                                                             ? errors
-                                                                                  .details[
-                                                                                  index
-                                                                              ]
-                                                                                  .remarks
+                                                                                .details[
+                                                                                index
+                                                                            ]
+                                                                                .remarks
                                                                             : ""
                                                                     }
                                                                     className="mt-2"
@@ -1486,16 +1483,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .issueDate
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .issueDate
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -1552,16 +1549,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .client
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .client
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -1603,16 +1600,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .travel_date
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .travel_date
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -1650,16 +1647,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .sector
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .sector
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -1696,16 +1693,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .customerName
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .customerName
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -1742,16 +1739,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .ticket_no
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .ticket_no
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -1813,16 +1810,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .airlines
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .airlines
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -1883,16 +1880,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .vendor
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .vendor
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -1952,16 +1949,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .vendor
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .vendor
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -1984,9 +1981,9 @@ export default function Edit({
                                                                                 .user
                                                                                 .role ===
                                                                                 "USER" ||
-                                                                            auth
-                                                                                .user
-                                                                                .role ===
+                                                                                auth
+                                                                                    .user
+                                                                                    .role ===
                                                                                 "ACCOUNTANT"
                                                                                 ? true
                                                                                 : false
@@ -2016,16 +2013,16 @@ export default function Edit({
                                                                             updatedDetails[
                                                                                 index
                                                                             ] =
-                                                                                {
-                                                                                    ...updatedDetails[
-                                                                                        index
-                                                                                    ],
-                                                                                    cost,
+                                                                            {
+                                                                                ...updatedDetails[
+                                                                                index
+                                                                                ],
+                                                                                cost,
+                                                                                sale,
+                                                                                profit:
+                                                                                    cost -
                                                                                     sale,
-                                                                                    profit:
-                                                                                        cost -
-                                                                                        sale,
-                                                                                };
+                                                                            };
                                                                             setData(
                                                                                 "details",
                                                                                 updatedDetails
@@ -2035,16 +2032,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .cost
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .cost
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -2066,9 +2063,9 @@ export default function Edit({
                                                                                 .user
                                                                                 .role ===
                                                                                 "USER" ||
-                                                                            auth
-                                                                                .user
-                                                                                .role ===
+                                                                                auth
+                                                                                    .user
+                                                                                    .role ===
                                                                                 "ACCOUNTANT"
                                                                                 ? true
                                                                                 : false
@@ -2098,16 +2095,16 @@ export default function Edit({
                                                                             updatedDetails[
                                                                                 index
                                                                             ] =
-                                                                                {
-                                                                                    ...updatedDetails[
-                                                                                        index
-                                                                                    ],
-                                                                                    final_cost,
+                                                                            {
+                                                                                ...updatedDetails[
+                                                                                index
+                                                                                ],
+                                                                                final_cost,
+                                                                                sale,
+                                                                                profit:
+                                                                                    final_cost -
                                                                                     sale,
-                                                                                    profit:
-                                                                                        final_cost -
-                                                                                        sale,
-                                                                                };
+                                                                            };
                                                                             setData(
                                                                                 "details",
                                                                                 updatedDetails
@@ -2117,16 +2114,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .cost
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .cost
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -2148,9 +2145,9 @@ export default function Edit({
                                                                                 .user
                                                                                 .role ===
                                                                                 "USER" ||
-                                                                            auth
-                                                                                .user
-                                                                                .role ===
+                                                                                auth
+                                                                                    .user
+                                                                                    .role ===
                                                                                 "ACCOUNTANT"
                                                                                 ? true
                                                                                 : false
@@ -2175,16 +2172,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .profit
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .profit
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -2206,9 +2203,9 @@ export default function Edit({
                                                                                 .user
                                                                                 .role ===
                                                                                 "USER" ||
-                                                                            auth
-                                                                                .user
-                                                                                .role ===
+                                                                                auth
+                                                                                    .user
+                                                                                    .role ===
                                                                                 "ACCOUNTANT"
                                                                                 ? true
                                                                                 : false
@@ -2233,16 +2230,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .profit
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .profit
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -2264,9 +2261,9 @@ export default function Edit({
                                                                                 .user
                                                                                 .role ===
                                                                                 "USER" ||
-                                                                            auth
-                                                                                .user
-                                                                                .role ===
+                                                                                auth
+                                                                                    .user
+                                                                                    .role ===
                                                                                 "ACCOUNTANT"
                                                                                 ? true
                                                                                 : false
@@ -2296,16 +2293,16 @@ export default function Edit({
                                                                             updatedDetails[
                                                                                 index
                                                                             ] =
-                                                                                {
-                                                                                    ...updatedDetails[
-                                                                                        index
-                                                                                    ],
-                                                                                    cost,
+                                                                            {
+                                                                                ...updatedDetails[
+                                                                                index
+                                                                                ],
+                                                                                cost,
+                                                                                sale,
+                                                                                profit:
+                                                                                    cost -
                                                                                     sale,
-                                                                                    profit:
-                                                                                        cost -
-                                                                                        sale,
-                                                                                };
+                                                                            };
                                                                             setData(
                                                                                 "details",
                                                                                 updatedDetails
@@ -2315,16 +2312,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .sale
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .sale
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -2362,16 +2359,16 @@ export default function Edit({
                                                                     <InputError
                                                                         message={
                                                                             errors &&
-                                                                            errors.details &&
-                                                                            errors
-                                                                                .details[
+                                                                                errors.details &&
+                                                                                errors
+                                                                                    .details[
                                                                                 index
-                                                                            ]
+                                                                                ]
                                                                                 ? errors
-                                                                                      .details[
-                                                                                      index
-                                                                                  ]
-                                                                                      .remarks
+                                                                                    .details[
+                                                                                    index
+                                                                                ]
+                                                                                    .remarks
                                                                                 : ""
                                                                         }
                                                                         className="mt-2"
@@ -2679,48 +2676,48 @@ export default function Edit({
                                                     </select>
                                                     {data.paymentMethod ===
                                                         "Bank Transfer" && (
-                                                        <>
-                                                            <select
-                                                                id="bankName"
-                                                                name="bankName"
-                                                                className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                                                value={
-                                                                    data.bankName ||
-                                                                    ""
-                                                                }
-                                                                onChange={(e) =>
-                                                                    setData(
-                                                                        "bankName",
-                                                                        e.target
-                                                                            .value
-                                                                    )
-                                                                }
-                                                                required
-                                                            >
-                                                                <option value="">
-                                                                    Select Bank
-                                                                </option>
-                                                                <option value="DBBL">
-                                                                    DBBL
-                                                                </option>
-                                                                <option value="City Bank">
-                                                                    City Bank
-                                                                </option>
-                                                                <option value="BRAC Bank">
-                                                                    BRAC Bank
-                                                                </option>
-                                                                <option value="EBL">
-                                                                    EBL
-                                                                </option>
-                                                                <option value="UCB">
-                                                                    UCB
-                                                                </option>
-                                                                <option value="Prime Bank">
-                                                                    Prime Bank
-                                                                </option>
-                                                            </select>
-                                                        </>
-                                                    )}
+                                                            <>
+                                                                <select
+                                                                    id="bankName"
+                                                                    name="bankName"
+                                                                    className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                                                    value={
+                                                                        data.bankName ||
+                                                                        ""
+                                                                    }
+                                                                    onChange={(e) =>
+                                                                        setData(
+                                                                            "bankName",
+                                                                            e.target
+                                                                                .value
+                                                                        )
+                                                                    }
+                                                                    required
+                                                                >
+                                                                    <option value="">
+                                                                        Select Bank
+                                                                    </option>
+                                                                    <option value="DBBL">
+                                                                        DBBL
+                                                                    </option>
+                                                                    <option value="City Bank">
+                                                                        City Bank
+                                                                    </option>
+                                                                    <option value="BRAC Bank">
+                                                                        BRAC Bank
+                                                                    </option>
+                                                                    <option value="EBL">
+                                                                        EBL
+                                                                    </option>
+                                                                    <option value="UCB">
+                                                                        UCB
+                                                                    </option>
+                                                                    <option value="Prime Bank">
+                                                                        Prime Bank
+                                                                    </option>
+                                                                </select>
+                                                            </>
+                                                        )}
                                                     <TextInput
                                                         id="transactionId"
                                                         type="text"
