@@ -651,8 +651,89 @@ console.log("invoices",invoices)
 
         doc.save("invoice.pdf");
     };
-    const [pdfErrors, setPdfErrors] = useState({});
+    
+    const initialPdfData = {
+    billTo: "",
+    date: "",
+    paymentMethod: "online",
+    receivedBy: "",
+    bankDetails: {
+        bank: "",
+        branch: "",
+        accountName: "",
+        accountNumber: "",
+        routingNumber: "",
+        swiftCode: "",
+    },
+    financeContact: {
+        name: "",
+        designation: "",
+        phone: "",
+        email: "",
+    },
+};
 
+
+    const [pdfErrors, setPdfErrors] = useState(initialPdfData);
+
+// const validatePDFData = () => {
+//     const errors = {};
+
+//     // Basic required fields
+//     if (!pdfData.billTo) {
+//         errors.billTo = "Bill To is required.";
+//     }
+
+//     if (!pdfData.date) {
+//         errors.date = "Date is required.";
+//     }
+
+//     if (!pdfData.paymentMethod) {
+//         errors.paymentMethod = "Payment method is required.";
+//     }
+
+//     // Payment specific fields
+//     if (pdfData.paymentMethod === "cash") {
+//         if (!pdfData.receivedBy) {
+//             errors.receivedBy = "Receiver name is required.";
+//         }
+//     } else if (pdfData.paymentMethod === "online") {
+//         const bankFields = {
+//             bank: "Bank name is required.",
+//             branch: "Branch is required.",
+//             accountName: "Account name is required.",
+//             accountNumber: "Account number is required.",
+//             routingNumber: "Routing number is required.",
+//             swiftCode: "Swift code is required.",
+//         };
+
+//         for (let field in bankFields) {
+//             if (!pdfData.bankDetails[field]) {
+//                 errors[`bankDetails.${field}`] = bankFields[field];
+//             }
+//         }
+//     }
+
+//     // Finance contact fields
+//     const contactFields = {
+//         name: "Contact name is required.",
+//         designation: "Designation is required.",
+//         phone: "Phone number is required.",
+//         email: "Email is required.",
+//     };
+
+//     for (let field in contactFields) {
+//         if (!pdfData.financeContact[field]) {
+//             errors[`financeContact.${field}`] = contactFields[field];
+//         }
+//     }
+
+//     // Set all error messages
+//     setPdfErrors(errors);
+
+//     // Return whether the form is valid
+//     return Object.keys(errors).length === 0;
+// };
 const validatePDFData = () => {
     const errors = {};
 
@@ -669,7 +750,7 @@ const validatePDFData = () => {
         errors.paymentMethod = "Payment method is required.";
     }
 
-    // Payment specific fields
+    // Payment-specific fields
     if (pdfData.paymentMethod === "cash") {
         if (!pdfData.receivedBy) {
             errors.receivedBy = "Receiver name is required.";
@@ -705,10 +786,16 @@ const validatePDFData = () => {
         }
     }
 
-    // Set all error messages
+    // Show all error messages
     setPdfErrors(errors);
 
-    // Return whether the form is valid
+    // Automatically clear all error messages after 5 seconds
+    if (Object.keys(errors).length > 0) {
+        setTimeout(() => {
+            setPdfErrors({});
+        }, 5000);
+    }
+
     return Object.keys(errors).length === 0;
 };
 
@@ -1246,11 +1333,15 @@ const validatePDFData = () => {
                                                         //     );
                                                         // }}
                                                         onClick={() => {
-    if (validatePDFData()) {
-        setShowPDFModal(false);
-        generateInvoicePDF(selectedInvoice, pdfData);
-    }
-}}
+                                                                if (validatePDFData()) {
+                                                                    setShowPDFModal(false);
+                                                                    generateInvoicePDF(selectedInvoice, pdfData);
+
+                                                                    // Reset form after download
+                                                                    setPdfData(initialPdfData);
+                                                                    setPdfErrors({});
+                                                                }
+                                                            }}
                                                         className="px-5 py-2 rounded-md bg-green-600 text-white font-semibold hover:bg-green-700 transition"
                                                     >
                                                         Download PDF
