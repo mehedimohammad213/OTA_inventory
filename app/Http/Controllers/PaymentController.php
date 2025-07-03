@@ -15,16 +15,10 @@ use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
-        // Start building the query
         $query = Transaction::query();
 
-        // Search by keyword
-      
         if ($request->has('searchKeyword') && $request->searchKeyword != '') {
             $searchKeyword = $request->searchKeyword;
             $query->where(function ($q) use ($searchKeyword) {
@@ -40,24 +34,18 @@ class PaymentController extends Controller
                       $q->where('name', 'like', "%$searchKeyword%");
                   });
             });
-         
         }
 
-        // Filter by account type (vendorStatus)
         if ($request->has('vendorStatus') && $request->vendorStatus != 'ALL') {
             $query->whereHas('account', function ($q) use ($request) {
                 $q->where('name', $request->vendorStatus);
             });
         }
 
-        // Filter by sub-name (selectedSubName)
         if ($request->has('selectedSubName') && $request->selectedSubName != '') {
             $query->where('subType', $request->selectedSubName);
         }
 
-       
-
-        // Filter by date range
         if ($request->has('startDate') && $request->startDate != '') {
             $query->where('issueDate', '>=', $request->startDate);
         }
@@ -65,63 +53,51 @@ class PaymentController extends Controller
             $query->where('issueDate', '<=', $request->endDate);
         }
 
-       
-
-        // Paginate the results
         $transactions = $query->with(['client', 'vendor', 'account'])->paginate(50);
-        
-        // Get all accounts with their subNames for the dropdown
-    $accountsWithSubNames = Account::whereIn('name', ['Loan', 'Expense', 'Capital'])
-        ->select('id', 'name', 'subNames')
-        ->get()
-        ->map(function ($account) {
-            return [
-                'name' => $account->name,
-                'subNames' => json_decode($account->subNames, true) ?? []
-            ];
-        });
 
-        // Return the data to the Inertia frontend
+        $accountsWithSubNames = Account::whereIn('name', ['Loan', 'Expense', 'Capital'])
+            ->select('id', 'name', 'subNames')
+            ->get()
+            ->map(function ($account) {
+                return [
+                    'name' => $account->name,
+                    'subNames' => json_decode($account->subNames, true) ?? []
+                ];
+            });
+
         return Inertia::render('Payment/Index', [
-        'transactions' => $transactions,
-        'filters' => $request->all(['searchKeyword', 'startDate', 'endDate', 'vendorStatus', 'selectedSubName']),
-        'allSubNames' => $accountsWithSubNames // Add this line
-    ]);
-        
+            'transactions' => $transactions,
+            'filters' => $request->all(['searchKeyword', 'startDate', 'endDate', 'vendorStatus', 'selectedSubName']),
+            'allSubNames' => $accountsWithSubNames
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $clients=Client::all();
-        $vendors=Vendor::all();
+        $clients = Client::all();
+        $vendors = Vendor::all();
         $services = Service::where('status', 'APPROVED')
-                                ->with('client', 'vendor')
-                                ->orderBy('id', 'desc')
-                                ->get();
-        // $accounts=Account::all();
+            ->with('client', 'vendor')
+            ->orderBy('id', 'desc')
+            ->get();
         $accounts = Account::select('accounts.id', 'accounts.name as name', 'accounts.type', 'accounts.subNames')
-        ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
-        ->groupBy('accounts.id', 'accounts.name', 'accounts.type', 'accounts.subNames')
-        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
-        ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
-        ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
-        ->get();
-        return Inertia::render('Payment/Add',['clients'=>$clients, 'vendors'=>$vendors, 'accounts'=> $accounts, 'services'=> $services]);
+            ->leftJoin('transactions as t', 'accounts.id', '=', 't.account')
+            ->groupBy('accounts.id', 'accounts.name', 'accounts.type', 'accounts.subNames')
+            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) AS debit')
+            ->selectRaw('COALESCE(SUM(t.creditAmount), 0) AS credit')
+            ->selectRaw('COALESCE(SUM(t.debitAmount), 0) - COALESCE(SUM(t.creditAmount), 0) AS balance')
+            ->get();
+        return Inertia::render('Payment/Add', ['clients' => $clients, 'vendors' => $vendors, 'accounts' => $accounts, 'services' => $services]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         try {
-            // Validate request
+            // Validate request with per-row group_id
             $validated = $request->validate([
-                'mode' => 'required|string', // Allow 'Unknown Client' or integer ID
+                'mode' => 'required|string',
                 'details' => 'required|array|min:1',
+                'details.*.group_id' => 'required|uuid', // Validate group_id per row
                 'details.*.issueDate' => 'required|date',
                 'details.*.transactionDetails' => 'required|string',
                 'details.*.debit' => 'required|numeric|min:0',
@@ -137,7 +113,7 @@ class PaymentController extends Controller
                 'details.*.note' => 'required|string',
             ]);
 
-            // Ensure at least one of debit or credit is non-zero (optional, remove if zero values are valid)
+            // Ensure at least one of debit or credit is non-zero
             foreach ($validated['details'] as $index => $detail) {
                 if ($detail['debit'] == 0 && $detail['credit'] == 0) {
                     return back()->withErrors([
@@ -150,15 +126,14 @@ class PaymentController extends Controller
 
             $transactions = [];
             foreach ($validated['details'] as $detail) {
-                // Determine account or client for mode
                 if ($validated['mode'] === 'Unknown Client') {
                     $account = Client::findOrFail(config('app.unknown_client_id', 30));
                 } else {
                     $account = Account::findOrFail($validated['mode']);
                 }
 
-                // Base entry details
                 $baseDetails = [
+                    'group_id' => $detail['group_id'], // Use group_id from the row
                     'issueDate' => $detail['issueDate'],
                     'note' => $detail['note'],
                     'type' => 'Payment',
@@ -170,17 +145,15 @@ class PaymentController extends Controller
                     'updated_at' => now(),
                     'tagged_services' => !empty($detail['tagged_services']) ? json_encode($detail['tagged_services']) : null,
                     'refNo' => $detail['invoiceNo'],
-                    'debitAmount' => 0.00, // Default to prevent missing field
-                    'creditAmount' => 0.00, // Default to prevent missing field
+                    'debitAmount' => 0.00,
+                    'creditAmount' => 0.00,
                 ];
 
-                // Initialize transaction entries
                 $entryDetails = $baseDetails;
                 $methodEntryDetails = $baseDetails;
                 $entryDetailsTwo = null;
 
-                // Handle transaction categories
-                if ($detail['transactionCategory'] == '1') { // Receivable (Client)
+                if ($detail['transactionCategory'] == '1') {
                     $client = Client::findOrFail($detail['transactionSubCategory']);
                     $clientBalance = $client->balance + $detail['debit'] - $detail['credit'];
                     $client->balance = $clientBalance;
@@ -206,7 +179,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['account'] = $validated['mode'] !== 'Unknown Client' ? $account->id : null;
                     $methodEntryDetails['vendor'] = null;
                     $methodEntryDetails['subType'] = null;
-                } elseif ($detail['transactionCategory'] == '2') { // Payable (Vendor)
+                } elseif ($detail['transactionCategory'] == '2') {
                     $vendor = Vendor::findOrFail($detail['transactionSubCategory']);
                     $vendorBalance = $vendor->balance + $detail['debit'] - $detail['credit'];
                     $vendor->balance = $vendorBalance;
@@ -232,7 +205,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['client'] = null;
                     $methodEntryDetails['vendor'] = null;
                     $methodEntryDetails['subType'] = null;
-                } elseif ($detail['transactionCategory'] == '3') { // B2B
+                } elseif ($detail['transactionCategory'] == '3') {
                     $accountTo = Account::findOrFail($detail['transactionSubCategory']);
                     $accountToBalance = $accountTo->balance + $detail['debit'] - $detail['credit'];
                     $accountTo->balance = $accountToBalance;
@@ -258,7 +231,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['vendor'] = null;
                     $methodEntryDetails['client'] = null;
                     $methodEntryDetails['subType'] = null;
-                } elseif ($detail['transactionCategory'] == '4') { // Capital
+                } elseif ($detail['transactionCategory'] == '4') {
                     $capital = Account::findOrFail($detail['transactionCategory']);
                     $capitalBalance = $capital->balance + $detail['debit'] - $detail['credit'];
                     $capital->balance = $capitalBalance;
@@ -284,7 +257,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['vendor'] = null;
                     $methodEntryDetails['client'] = null;
                     $methodEntryDetails['subType'] = null;
-                } elseif ($detail['transactionCategory'] == '5') { // Expense
+                } elseif ($detail['transactionCategory'] == '5') {
                     $expense = Account::findOrFail($detail['transactionCategory']);
                     $expenseBalance = $expense->balance + $detail['debit'] - $detail['credit'];
                     $expense->balance = $expenseBalance;
@@ -324,7 +297,7 @@ class PaymentController extends Controller
                     $methodEntryDetails['vendor'] = null;
                     $methodEntryDetails['client'] = null;
                     $methodEntryDetails['subType'] = null;
-                } elseif ($detail['transactionCategory'] == '12') { // Loan
+                } elseif ($detail['transactionCategory'] == '12') {
                     $expense = Account::findOrFail($detail['transactionCategory']);
                     $expenseBalance = $expense->balance + $detail['debit'] - $detail['credit'];
                     $expense->balance = $expenseBalance;
@@ -359,10 +332,8 @@ class PaymentController extends Controller
                 }
             }
 
-            // Log transactions for debugging
             Log::debug('Transactions to insert:', $transactions);
 
-            // Insert transactions in chunks to handle large datasets
             foreach (array_chunk($transactions, 100) as $chunk) {
                 Transaction::insert($chunk);
             }
@@ -378,33 +349,22 @@ class PaymentController extends Controller
             return back()->withErrors(['error' => 'Failed to create transaction: ' . $e->getMessage()])->withInput();
         }
     }
-    /**
-     * Display the specified resource.
-     */
+
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         return Inertia::render('Payment/Edit');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
         //
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
         //
