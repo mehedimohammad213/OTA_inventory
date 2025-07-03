@@ -4420,6 +4420,9 @@ export default function Index({ auth, services }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Pax Name
                                                 </th>
+                                                <th className="py-2 px-4 border-b text-center">
+                                                    Invoice No
+                                                </th>
 
                                                 {(filteredService === "Visa" ||
                                                     filteredService ===
@@ -4591,6 +4594,10 @@ export default function Index({ auth, services }) {
                                                         </td>
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {service.customerName ||
+                                                                "N/A"}
+                                                        </td>
+                                                        <td className="py-2 px-4 border-b text-center">
+                                                            {service.invoice?service.invoice.invoice_no:'N/A' ||
                                                                 "N/A"}
                                                         </td>
                                                         {(filteredService ===
