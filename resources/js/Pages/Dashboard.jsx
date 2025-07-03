@@ -766,17 +766,20 @@ const formatDuration = (duration) => {
 
   const calculatePayables = () => {
     const categories = payableFilter === "All" ? ["Visa", "Flight"] : [payableFilter];
-    const filteredVendors = payable_vendor_wise.filter(vendor =>
-      categories.includes(vendor.category || 'Unknown')
-    );
-    const total = filteredVendors.reduce((sum, vendor) => sum + (parseFloat(vendor.balance) || 0), 0);
+const filteredVendors = payable_vendor_wise.filter(vendor =>
+  categories.includes(vendor.category || 'Unknown') &&
+  parseFloat(vendor.balance) !== 0
+);
+   const total = payable_vendor_wise
+  .filter(vendor => categories.includes(vendor.category || 'Unknown'))
+  .reduce((sum, vendor) => sum + (parseFloat(vendor.balance) || 0), 0);
     const items = filteredVendors.map((vendor) => ({
       purpose: vendor.name || 'Unknown',
-      amount: formatNumber(parseFloat(vendor.balance) || 0),
+      amount: formatNumber(Math.abs(parseFloat(vendor.balance) || 0))
     }));
 
     return {
-      total: formatNumber(total),
+      total: formatNumber(Math.abs(total)),
       items,
     };
   };
@@ -806,9 +809,18 @@ const formatDuration = (duration) => {
       .filter(transaction => transaction.client_names.includes('INDIVIDUAL'))
       .reduce((sum, transaction) => sum + (parseFloat(transaction.creditAmount) || 0), 0);
 
-    const tableData = filteredTransactions.map((transaction) => ({
-      name: transaction.client_names.join(", ") || 'Unknown',
-      amount: formatNumber(parseFloat(transaction.creditAmount) || 0),
+    const groupedByClient = filteredTransactions.reduce((acc, transaction) => {
+      const clientKey = transaction.client_names.join(", ") || 'Unknown';
+      if (!acc[clientKey]) {
+        acc[clientKey] = { amount: 0 };
+      }
+      acc[clientKey].amount += parseFloat(transaction.creditAmount) || 0;
+      return acc;
+    }, {});
+
+    const tableData = Object.entries(groupedByClient).map(([clientKey, data]) => ({
+      name: clientKey,
+      amount: formatNumber(data.amount),
     }));
 
     return {
@@ -1525,7 +1537,7 @@ console.log("transactions",transactions);
             <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">Total Payable</h3>
             <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
                 <img className="h-4 sm:h-[18px]" src={takaSm} alt="Taka currency" />
-                {(typeof total_payable_amount === 'number' ? total_payable_amount : 0).toLocaleString('en-US', {
+                {(typeof total_payable_amount === 'number' ? Math.abs(total_payable_amount) : 0).toLocaleString('en-US', {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                 })}
