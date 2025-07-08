@@ -21,6 +21,7 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         \Log::info('Dashboard index called with query:', $request->all());
+        $isFirstLoad = $request->query('firstLoad') === 'true';
         if(Auth::user()->role=='USER' || Auth::user()->role=='AGENT'){
             $totalClientCount = Client::count();
             $total_submitted_service=0;
@@ -35,6 +36,8 @@ class DashboardController extends Controller
                 $total_approved_service = Service::where('visa_status','REJECTED')->where('addedBy', Auth::id())->count();
                 $total_rejected_service = Service::where('visa_status','REJECTED')->where('addedBy', Auth::id())->count();
             }
+
+            
 
             // demo amount
             $totalVendorCount = 0;
@@ -117,16 +120,21 @@ class DashboardController extends Controller
             // demo amount end
             // $startDate = request()->query('from');
             // $endDate = request()->query('to');
-            $startDate = request()->query('from') ?: Carbon::now()->subDays(30)->format('Y-m-d');
-            $endDate = request()->query('to') ?: Carbon::now()->format('Y-m-d');
+          // Default date range for general data (last 24 hours if no query parameters)
+            $startDate = $request->query('from') ?: Carbon::now()->subHours(24)->format('Y-m-d H:i:s');
+            $endDate = $request->query('to') ?: Carbon::now()->format('Y-m-d H:i:s');
 
-            // If the from and to date are the same, adjust the end date to be the end of the day
+            // Adjust end date to end of day
             if ($startDate === $endDate) {
                 $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
             } else {
-                // Adjust the end date to be the end of the day for a general range
                 $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
             }
+
+            // CHANGE: Added separate date range for Dues when firstLoad=true
+            // NEW: Use last 30 days for Dues if firstLoad=true, else use general date range
+            $duesStartDate = $isFirstLoad ? Carbon::now()->subDays(30)->format('Y-m-d H:i:s') : $startDate;
+            $duesEndDate = $isFirstLoad ? Carbon::now()->endOfDay()->format('Y-m-d H:i:s') : $endDate;
              // $current_balance=0;
             $accountId = 4;
             $accountData = Account::select('accounts.id', 'accounts.name as name')
@@ -325,19 +333,19 @@ class DashboardController extends Controller
                 'vendors.name as vendor_name'
             )
             ->join('clients', 'services.client', '=', 'clients.id')
-            ->join('vendors', 'services.vendor', '=', 'vendors.id') // ✅ Join vendors table
+            ->join('vendors', 'services.vendor', '=', 'vendors.id') 
             ->whereIn('services.id', $taggedServices)
             ->distinct()
             ->get();
 
         $clientNames = $serviceData->pluck('client_name')->unique()->toArray();
         $serviceNames = $serviceData->pluck('service_name')->unique()->toArray();
-        $vendorNames = $serviceData->pluck('vendor_name')->unique()->toArray(); // ✅ Extract vendor names
+        $vendorNames = $serviceData->pluck('vendor_name')->unique()->toArray(); 
     }
 
     $transaction->client_names = $clientNames;
     $transaction->service_names = $serviceNames;
-    $transaction->vendor_names = $vendorNames; // ✅ Attach vendor names
+    $transaction->vendor_names = $vendorNames; 
 
     return $transaction;
 });
@@ -373,29 +381,56 @@ class DashboardController extends Controller
 
     // BEGIN: Calculate client due durations within the date range
         $clientDurations = Service::select('client')
-            ->selectRaw('MIN(issueDate) as oldest_issue_date')
-            ->whereNotNull('issueDate')
-            ->whereBetween('issueDate', [$startDate, $endDate]) // Respect the dashboard date range
-            ->groupBy('client')
-            ->get()
-            ->map(function ($service) {
-                $oldestDate = Carbon::parse($service->oldest_issue_date, 'Asia/Dhaka');
-                $currentDate = Carbon::now('Asia/Dhaka'); // 2025-06-29 11:29:00 +06
-                $duration = $oldestDate->diffInDays($currentDate);
+                ->selectRaw('MIN(issueDate) as oldest_issue_date')
+                ->whereNotNull('issueDate')
+                ->whereBetween('issueDate', [$duesStartDate, $duesEndDate]) // CHANGE: Use dues-specific date range
+                ->groupBy('client')
+                ->get()
+                ->map(function ($service) {
+                    $oldestDate = Carbon::parse($service->oldest_issue_date, 'Asia/Dhaka');
+                    $currentDate = Carbon::now('Asia/Dhaka');
+                    $duration = $oldestDate->diffInDays($currentDate);
 
-                $clientName = Client::find($service->client) ? Client::find($service->client)->name : 'Unknown';
+                    $clientName = Client::find($service->client) ? Client::find($service->client)->name : 'Unknown';
 
-                return [
-                    'client_id' => $service->client,
-                    'client_name' => $clientName,
-                    'oldest_issue_date' => $service->oldest_issue_date,
-                    'duration_in_days' => $duration,
-                ];
-            });
+                    return [
+                        'client_id' => $service->client,
+                        'client_name' => $clientName,
+                        'oldest_issue_date' => $service->oldest_issue_date,
+                        'duration_in_days' => $duration,
+                    ];
+                });
         // END: Calculate client due durations within the date range    
 
+    // BEGIN: Calculate vendor due durations
+
+$vendorDurations = Service::select('services.vendor')
+    ->selectRaw('MIN(services.issueDate) as oldest_issue_date')
+    ->join('vendors', 'services.vendor', '=', 'vendors.id') // Ensure only valid vendors
+    ->whereNotNull('services.issueDate')
+    ->groupBy('services.vendor')
+    ->get()
+    ->map(function ($service) {
+        $oldestDate = Carbon::parse($service->oldest_issue_date, 'Asia/Dhaka');
+        $currentDate = Carbon::now('Asia/Dhaka');
+        $duration = $oldestDate->diffInDays($currentDate);
+
+        $vendor = Vendor::find($service->vendor);
+        $vendorName = $vendor ? $vendor->name : 'Unknown';
+
+        return [
+            'vendor_id' => $service->vendor,
+            'vendor_name' => $vendorName,
+            'oldest_issue_date' => $service->oldest_issue_date,
+            'duration_in_days' => $duration,
+        ];
+    });
+$vendorDurations = $vendorDurations->isEmpty() ? collect([]) : $vendorDurations;
+
         return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount,  'services' => $services, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses, 'total_submitted_service'=>$total_submitted_service,
-        'clientDurations' => $clientDurations, // Added to dashboard data
+        'clientDurations' => $clientDurations,
+        'vendorDurations' => $vendorDurations,
+         // Added to dashboard data
         "transactions"=>$transactions,
             ]);
     }
