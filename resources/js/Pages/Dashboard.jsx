@@ -39,13 +39,19 @@ export default function Dashboard({
     expenses,
     total_submitted_service,
     clientDurations,
+    vendorDurations,
     vendorsData,
     transactions
 }) {
+
+  console.log("vendors duration",vendorDurations);
   // Extract query parameters from URL
-const queryParams = new URLSearchParams(window.location.search);
+// Extract query parameters from URL
+  const queryParams = new URLSearchParams(window.location.search);
   const initialFrom = queryParams.get("from") || "";
   const initialTo = queryParams.get("to") || "";
+  // CHANGE: Removed redundant initialFirstLoad since isFirstLoad is used directly
+  const isFirstLoad = queryParams.get("firstLoad") === "true"; // Extract firstLoad
 
   const parseDate = (dateStr) => {
     const date = new Date(dateStr);
@@ -57,11 +63,12 @@ const queryParams = new URLSearchParams(window.location.search);
     to: initialTo,
   });
 
-  // Set default dates dynamically: today and one month ago
-  const today = new Date(); // Current date and time (e.g., June 26, 2025, 1:06 PM +06)
-  const oneMonthAgo = new Date(today);
-  oneMonthAgo.setMonth(today.getMonth() - 1);
-  const [from, setFrom] = useState(parseDate(initialFrom) || oneMonthAgo);
+  // Set default dates dynamically: today and one day ago
+  const today = new Date();
+  const oneDayAgo = new Date(today);
+  oneDayAgo.setDate(today.getDate() - 1);
+
+  const [from, setFrom] = useState(parseDate(initialFrom) || oneDayAgo);
   const [to, setTo] = useState(parseDate(initialTo) || today);
   const [activePicker, setActivePicker] = useState(null);
   const [calendarDate, setCalendarDate] = useState(today);
@@ -69,64 +76,119 @@ const queryParams = new URLSearchParams(window.location.search);
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
   const [isYearDropdownOpen, setIsYearDropdownOpen] = useState(false);
   const [isMonthDropdownOpen, setIsMonthDropdownOpen] = useState(false);
-  const [isSetupComplete, setIsSetupComplete] = useState(false); // Track setup completion
+  const [isSetupComplete, setIsSetupComplete] = useState(false);
+  const [hasInitialRedirected, setHasInitialRedirected] = useState(false);
 
   const fromRef = useRef();
   const toRef = useRef();
   const yearDropdownRef = useRef();
   const monthDropdownRef = useRef();
 
-  const filterServicesByDate = (services, fromDate, toDate) => {
-    if (!fromDate || !toDate) return services;
-    const startDate = new Date(fromDate);
-    const endDate = new Date(toDate);
-    endDate.setHours(23, 59, 59, 999);
-    return services.filter((service) => {
-      const serviceDate = new Date(service.serviceDate || service.issueDate);
-      return serviceDate >= startDate && serviceDate <= endDate;
-    });
-  };
+const filterServicesByDate = (services, fromDate, toDate, useExactEndTime = false) => {
+  if (!fromDate || !toDate) return services;
+  const startDate = new Date(fromDate);
+  const endDate = new Date(toDate);
+  if (!useExactEndTime) {
+    endDate.setHours(23, 59, 59, 999); // End of day for user-selected ranges
+  }
+  return services.filter((service) => {
+    const serviceDate = new Date(service.serviceDate || service.issueDate);
+    return serviceDate >= startDate && serviceDate <= endDate;
+  });
+};
+  // CHANGE: Consolidated useEffect to handle initial load and default dates, removing redundant hook
+useEffect(() => {
+  if (!hasInitialRedirected && !queryParams.toString()) {
+    // Initial load: no query parameters
+    const defaultFrom = formatDate(new Date(today.getTime() - 24 * 60 * 60 * 1000)); // 24 hours ago
+    const defaultTo = formatDate(today);
 
+    console.log("Initial load detected, redirecting with firstLoad=true");
+
+    setData({ from: defaultFrom, to: defaultTo });
+    get(
+      route("dashboard", { from: defaultFrom, to: defaultTo, firstLoad: "true" }),
+      {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        onBefore: () =>
+          console.log(
+            "Navigating to:",
+            route("dashboard", { from: defaultFrom, to: defaultTo, firstLoad: "true" })
+          ),
+        onSuccess: (page) => {
+          console.log("Navigation success:", page.props);
+          setFrom(new Date(defaultFrom));
+          setTo(new Date(defaultTo));
+          setIsSetupComplete(true);
+          setHasInitialRedirected(true);
+        },
+        onError: (errors) => {
+          console.error("Navigation error:", errors);
+          alert("Error applying default filters: " + Object.values(errors).join(", "));
+          window.location.href = route("dashboard", {
+            from: defaultFrom,
+            to: defaultTo,
+            firstLoad: "true",
+          });
+        },
+      }
+    );
+  } else if (!isSetupComplete && (!parseDate(initialFrom) || !parseDate(initialTo))) {
+    // Invalid or missing dates in query params
+    const defaultFrom = formatDate(new Date(today.getTime() - 24 * 60 * 60 * 1000));
+    const defaultTo = formatDate(today);
+
+    console.log("Setting default filters:", { defaultFrom, defaultTo });
+
+    setData({ from: defaultFrom, to: defaultTo });
+    get(
+      route("dashboard", { from: defaultFrom, to: defaultTo, firstLoad: isFirstLoad ? "true" : "false" }),
+      {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        onBefore: () =>
+          console.log(
+            "Navigating to:",
+            route("dashboard", { from: defaultFrom, to: defaultTo, firstLoad: isFirstLoad ? "true" : "false" })
+          ),
+        onSuccess: (page) => {
+          console.log("Navigation success:", page.props);
+          setFrom(new Date(defaultFrom));
+          setTo(new Date(defaultTo));
+          setIsSetupComplete(true);
+          setHasInitialRedirected(true);
+        },
+        onError: (errors) => {
+          console.error("Navigation error:", errors);
+          alert("Error applying default filters: " + Object.values(errors).join(", "));
+          window.location.href = route("dashboard", {
+            from: defaultFrom,
+            to: defaultTo,
+            firstLoad: isFirstLoad ? "true" : "false",
+          });
+        },
+      }
+    );
+  } else if (!isSetupComplete && initialFrom && initialTo) {
+    // Valid query params: apply them
+    setIsSetupComplete(true);
+    setFrom(parseDate(initialFrom));
+    setTo(parseDate(initialTo));
+  }
+}, [initialFrom, initialTo, isFirstLoad, isSetupComplete, hasInitialRedirected]);
+
+  // CHANGE: Removed redundant useEffect that caused infinite loop
+  // Previously: useEffect calling handleApply with isEmpty check was triggering repeated navigations
+
+  // CHANGE: Added useEffect to sync form data with from/to states
   useEffect(() => {
     if (data.from !== (from ? formatDate(from) : "") || data.to !== (to ? formatDate(to) : "")) {
       setData({ from: from ? formatDate(from) : "", to: to ? formatDate(to) : "" });
     }
   }, [from, to]);
-
-  // [CHANGED] Enhanced setup with fallback navigation
-useEffect(() => {
-  if (!isSetupComplete && (!parseDate(initialFrom) || !parseDate(initialTo))) {
-    console.log("Initial setup started, current data:", { from: data.from, to: data.to });
-    const defaultFrom = formatDate(oneMonthAgo);
-    const defaultTo = formatDate(today);
-    console.log("Applying default dates:", defaultFrom, defaultTo);
-    setData({ from: defaultFrom, to: defaultTo }, () => {
-      console.log("State updated to (callback):", { from: data.from, to: data.to });
-      // Force navigation immediately after state update
-      get(route("dashboard", { from: defaultFrom, to: defaultTo }), {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-        onBefore: () => console.log("Before navigation to:", route("dashboard", { from: defaultFrom, to: defaultTo })),
-        onSuccess: (page) => {
-          console.log("Navigation successful, page data:", page.props);
-          setFrom(new Date(defaultFrom));
-          setTo(new Date(defaultTo));
-          console.log("URL updated successfully to:", window.location.href);
-          setIsSetupComplete(true); // Mark setup as complete only after success
-        },
-        onError: (errors) => {
-          console.log("Error applying default filters:", errors);
-          alert("Error applying default filters: " + Object.values(errors).join(", "));
-          // Fallback to manual navigation
-          console.log("Inertia failed, attempting manual navigation");
-          window.location.href = route("dashboard", { from: defaultFrom, to: defaultTo });
-        },
-        onFinish: () => console.log("Inertia request finished, final URL:", window.location.href),
-      });
-    });
-  }
-}, [isSetupComplete, initialFrom, initialTo]);
 
   const formatDate = (date) => {
     if (!date || isNaN(date.getTime())) return "";
@@ -140,65 +202,35 @@ useEffect(() => {
     setActivePicker(null);
   };
 
-const handleApply = () => {
-  console.log("handleApply called with data:", data);
-  if (!data.from || !data.to) {
-    console.log("Invalid dates detected, data:", data);
-    alert("Please select both start and end dates.");
-    return;
-  }
-  if (new Date(data.to) < new Date(data.from)) {
-    console.log("Date comparison failed: End date before start date");
-    alert("End date cannot be before start date.");
-    return;
-  }
-  console.log("Attempting to apply URL with:", { from: data.from, to: data.to });
-  get(route("dashboard", { from: data.from, to: data.to }), {
-    preserveState: true,
-    preserveScroll: true,
-    replace: true, // Force URL replacement
-    onBefore: () => console.log("Before navigation to:", route("dashboard", { from: data.from, to: data.to })),
-    onSuccess: (page) => {
-      console.log("Navigation successful, page data:", page.props);
-      setFrom(data.from ? new Date(data.from) : null);
-      setTo(data.to ? new Date(data.to) : null);
-      console.log("URL updated successfully to:", window.location.href);
-    },
-    onError: (errors) => {
-      console.log("Error applying filters:", errors);
-      alert("Error applying filters: " + Object.values(errors).join(", "));
-      // Fallback to manual navigation
-      console.log("Inertia failed, attempting manual navigation");
-      window.location.href = route("dashboard", { from: data.from, to: data.to });
-    },
-    onFinish: () => console.log("Inertia request finished, final URL:", window.location.href),
-  });
-};
+  const handleApply = () => {
+    if (!data.from || !data.to) {
+      alert("Please select both start and end dates.");
+      return;
+    }
+    if (new Date(data.to) < new Date(data.from)) {
+      alert("End date cannot be before start date.");
+      return;
+    }
 
-  // Fallback function to force default values
-  const handleApplyWithDefaults = () => {
-    const defaultFrom = formatDate(oneMonthAgo);
-    const defaultTo = formatDate(today);
-    console.log("Forcing navigation with defaults:", { from: defaultFrom, to: defaultTo });
-    get(route("dashboard", { from: defaultFrom, to: defaultTo }), {
+    get(route("dashboard", { from: data.from, to: data.to }), {
       preserveState: true,
       preserveScroll: true,
-      replace: true, // Force URL replacement
-      onBefore: () => console.log("Before navigation to:", route("dashboard", { from: defaultFrom, to: defaultTo })),
+      replace: true,
+      onBefore: () => console.log("Navigating to:", route("dashboard", { from: data.from, to: data.to })),
       onSuccess: () => {
-        setFrom(new Date(defaultFrom));
-        setTo(new Date(defaultTo));
-        console.log("URL updated successfully to:", window.location.href);
+        setFrom(data.from ? new Date(data.from) : null);
+        setTo(data.to ? new Date(data.to) : null);
+        setHasInitialRedirected(true);
       },
       onError: (errors) => {
-        console.log("Error applying default filters:", errors);
-        alert("Error applying default filters: " + Object.values(errors).join(", "));
-        // [CHANGED] Fallback to manual navigation if Inertia fails
-        console.log("Inertia failed, attempting manual navigation");
-        window.location.href = route("dashboard", { from: defaultFrom, to: defaultTo });
+        console.error("Navigation error:", errors);
+        alert("Error applying filters: " + Object.values(errors).join(", "));
+        window.location.href = route("dashboard", { from: data.from, to: data.to });
       },
     });
   };
+
+  // CHANGE: Removed handleApplyWithDefaults as it's redundant with consolidated useEffect
 
   const getDaysInMonth = (year, month) => {
     const date = new Date(year, month, 1);
@@ -207,7 +239,7 @@ const handleApply = () => {
     const lastDay = new Date(year, month + 1, 0).getDate();
     for (let i = 0; i < firstDay; i++) days.push(null);
     for (let i = 1; i <= lastDay; i++) days.push(new Date(year, month, i));
-    while (days.length < 42) days.push(null); // Pad to 6x7 grid
+    while (days.length < 42) days.push(null);
     return days;
   };
 
@@ -241,16 +273,10 @@ const handleApply = () => {
       ) {
         setActivePicker(null);
       }
-      if (
-        yearDropdownRef.current &&
-        !yearDropdownRef.current.contains(event.target)
-      ) {
+      if (yearDropdownRef.current && !yearDropdownRef.current.contains(event.target)) {
         setIsYearDropdownOpen(false);
       }
-      if (
-        monthDropdownRef.current &&
-        !monthDropdownRef.current.contains(event.target)
-      ) {
+      if (monthDropdownRef.current && !monthDropdownRef.current.contains(event.target)) {
         setIsMonthDropdownOpen(false);
       }
     };
@@ -281,8 +307,18 @@ const handleApply = () => {
     const formatCurrency = (amount) =>
         new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT" }).format(amount);
 
-    // Filter services based on current from and to dates
-    const filteredServices = filterServicesByDate(services, from, to);
+  // CHANGE: Added duesServices for Dues tab calculations when isFirstLoad=true
+  const duesServices = isFirstLoad
+  ? filterServicesByDate(
+      services,
+      new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000), // 30 days ago
+      today,
+      true // Use exact end time (e.g., 16:02)
+    )
+  : filterServicesByDate(services, from, to, false); 
+
+  // Filter services for other tabs
+  const filteredServices = filterServicesByDate(services, from, to);
 
 
 
@@ -611,88 +647,97 @@ const formatDuration = (duration) => {
 
 
 
-  const calculateDues = () => {
-    const b2bVisaDues = services
-      .filter(service => 
-        !b2cClientNames.includes(service.client?.name) && 
-        service.client?.name !== 'INDIVIDUAL' && 
-        service.service === 'Visa' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Not Paid'
+const calculateDues = () => {
+    const b2bVisaDues = duesServices
+      .filter(
+        (service) =>
+          !b2cClientNames.includes(service.client?.name) &&
+          service.client?.name !== "INDIVIDUAL" &&
+          service.service === "Visa" &&
+          service.status?.toUpperCase() === "APPROVED" &&
+          service.payment_status === "Not Paid"
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
-    const individualVisaDues = services
-      .filter(service => 
-        service.client?.name === 'INDIVIDUAL' && 
-        service.service === 'Visa' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Not Paid'
+    const individualVisaDues = duesServices
+      .filter(
+        (service) =>
+          service.client?.name === "INDIVIDUAL" &&
+          service.service === "Visa" &&
+          service.status?.toUpperCase() === "APPROVED" &&
+          service.payment_status === "Not Paid"
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
-    const b2cVisaDues = services
-      .filter(service => 
-        b2cClientNames.includes(service.client?.name) && 
-        service.service === 'Visa' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Not Paid'
+    const b2cVisaDues = duesServices
+      .filter(
+        (service) =>
+          b2cClientNames.includes(service.client?.name) &&
+          service.service === "Visa" &&
+          service.status?.toUpperCase() === "APPROVED" &&
+          service.payment_status === "Not Paid"
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
-    const b2bFlightDues = services
-      .filter(service => 
-        !b2cClientNames.includes(service.client?.name) && 
-        service.client?.name !== 'INDIVIDUAL' && 
-        service.service === 'Flight' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Not Paid'
+    const b2bFlightDues = duesServices
+      .filter(
+        (service) =>
+          !b2cClientNames.includes(service.client?.name) &&
+          service.client?.name !== "INDIVIDUAL" &&
+          service.service === "Flight" &&
+          service.status?.toUpperCase() === "APPROVED" &&
+          service.payment_status === "Not Paid"
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
-    const individualFlightDues = services
-      .filter(service => 
-        service.client?.name === 'INDIVIDUAL' && 
-        service.service === 'Flight' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Not Paid'
+    const individualFlightDues = duesServices
+      .filter(
+        (service) =>
+          service.client?.name === "INDIVIDUAL" &&
+          service.service === "Flight" &&
+          service.status?.toUpperCase() === "APPROVED" &&
+          service.payment_status === "Not Paid"
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
-    const b2cFlightDues = services
-      .filter(service => 
-        b2cClientNames.includes(service.client?.name) && 
-        service.service === 'Flight' && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Not Paid'
+    const b2cFlightDues = duesServices
+      .filter(
+        (service) =>
+          b2cClientNames.includes(service.client?.name) &&
+          service.service === "Flight" &&
+          service.status?.toUpperCase() === "APPROVED" &&
+          service.payment_status === "Not Paid"
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
-    const b2bCombinedDues = services
-      .filter(service => 
-        !b2cClientNames.includes(service.client?.name) && 
-        service.client?.name !== 'INDIVIDUAL' && 
-        ['Visa', 'Flight'].includes(service.service) && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Not Paid'
+    const b2bCombinedDues = duesServices
+      .filter(
+        (service) =>
+          !b2cClientNames.includes(service.client?.name) &&
+          service.client?.name !== "INDIVIDUAL" &&
+          ["Visa", "Flight"].includes(service.service) &&
+          service.status?.toUpperCase() === "APPROVED" &&
+          service.payment_status === "Not Paid"
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
-    const individualCombinedDues = services
-      .filter(service => 
-        service.client?.name === 'INDIVIDUAL' && 
-        ['Visa', 'Flight'].includes(service.service) && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Not Paid'
+    const individualCombinedDues = duesServices
+      .filter(
+        (service) =>
+          service.client?.name === "INDIVIDUAL" &&
+          ["Visa", "Flight"].includes(service.service) &&
+          service.status?.toUpperCase() === "APPROVED" &&
+          service.payment_status === "Not Paid"
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
-    const b2cCombinedDues = services
-      .filter(service => 
-        b2cClientNames.includes(service.client?.name) && 
-        ['Visa', 'Flight'].includes(service.service) && 
-        service.status?.toUpperCase() === 'APPROVED' && 
-        service.payment_status === 'Not Paid'
+    const b2cCombinedDues = duesServices
+      .filter(
+        (service) =>
+          b2cClientNames.includes(service.client?.name) &&
+          ["Visa", "Flight"].includes(service.service) &&
+          service.status?.toUpperCase() === "APPROVED" &&
+          service.payment_status === "Not Paid"
       )
       .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
 
@@ -713,14 +758,15 @@ const formatDuration = (duration) => {
     }
 
     const serviceTypes = duesFilter === "All" ? ["Visa", "Flight"] : [duesFilter];
-    const filteredServices = services.filter(service =>
-      serviceTypes.includes(service.service) &&
-      service.status?.toUpperCase() === 'APPROVED' &&
-      service.payment_status === 'Not Paid'
+    const filteredDuesServices = duesServices.filter(
+      (service) =>
+        serviceTypes.includes(service.service) &&
+        service.status?.toUpperCase() === "APPROVED" &&
+        service.payment_status === "Not Paid"
     );
 
-    const groupedByClient = filteredServices.reduce((acc, service) => {
-      const clientName = service.client?.name || 'Unknown';
+    const groupedByClient = filteredDuesServices.reduce((acc, service) => {
+      const clientName = service.client?.name || "Unknown";
       if (!acc[clientName]) {
         acc[clientName] = { count: 0, amount: 0 };
       }
@@ -730,13 +776,13 @@ const formatDuration = (duration) => {
     }, {});
 
     const tableData = Object.entries(groupedByClient).map(([clientName, data]) => {
-      const clientDuration = clientDurations.find(client => client.client_name === clientName);
+      const clientDuration = clientDurations.find((client) => client.client_name === clientName);
       return {
         name: clientName,
         count: data.count,
         amount: formatNumber(data.amount),
-        duration: formatDuration(clientDuration ? clientDuration.duration_in_days : '-'),
-        durationRaw: clientDuration ? clientDuration.duration_in_days : '-'
+        duration: formatDuration(clientDuration ? clientDuration.duration_in_days : "-"),
+        durationRaw: clientDuration ? clientDuration.duration_in_days : "-",
       };
     });
 
@@ -750,6 +796,7 @@ const formatDuration = (duration) => {
       items: tableData,
     };
   };
+  
 
   const calculateExpenses = () => {
     const total = expenses.reduce((sum, expense) => sum + (parseFloat(expense.total) || 0), 0);
@@ -764,25 +811,34 @@ const formatDuration = (duration) => {
     };
   };
 
-  const calculatePayables = () => {
-    const categories = payableFilter === "All" ? ["Visa", "Flight"] : [payableFilter];
-const filteredVendors = payable_vendor_wise.filter(vendor =>
-  categories.includes(vendor.category || 'Unknown') &&
-  parseFloat(vendor.balance) !== 0
-);
-   const total = payable_vendor_wise
-  .filter(vendor => categories.includes(vendor.category || 'Unknown'))
-  .reduce((sum, vendor) => sum + (parseFloat(vendor.balance) || 0), 0);
-    const items = filteredVendors.map((vendor) => ({
-      purpose: vendor.name || 'Unknown',
-      amount: formatNumber(Math.abs(parseFloat(vendor.balance) || 0))
-    }));
+const calculatePayables = () => {
+        const categories = payableFilter === "All" ? ["Visa", "Flight"] : [payableFilter];
+        const filteredVendors = payable_vendor_wise.filter(
+            (vendor) => categories.includes(vendor.category || "Unknown") && parseFloat(vendor.balance) !== 0
+        );
+        const total = payable_vendor_wise
+            .filter((vendor) => categories.includes(vendor.category || "Unknown"))
+            .reduce((sum, vendor) => sum + (parseFloat(vendor.balance) || 0), 0);
 
-    return {
-      total: formatNumber(Math.abs(total)),
-      items,
+        // [CHANGED] Map vendorDurations to match vendor names and use duration_in_days
+        const items = filteredVendors.map((vendor) => {
+            const vendorName = vendor.name || "Unknown";
+            const vendorDuration = vendorDurations.find((vd) => vd.vendor_name === vendorName);
+            const durationInDays = vendorDuration ? vendorDuration.duration_in_days : "-";
+            const formattedDuration = formatDuration(durationInDays.toString());
+            return {
+                purpose: vendorName,
+                amount: formatNumber(Math.abs(parseFloat(vendor.balance) || 0)),
+                duration: formattedDuration,
+                durationRaw: durationInDays === "-" ? "-" : parseInt(durationInDays, 10), // Ensure numeric for color coding
+            };
+        });
+
+        return {
+            total: formatNumber(Math.abs(total)),
+            items,
+        };
     };
-  };
 
   const calculatePayouts = () => {
     const serviceTypes = payoutFilter === "All" ? ["Visa", "Flight"] : [payoutFilter];
@@ -924,7 +980,77 @@ const filteredVendors = payable_vendor_wise.filter(vendor =>
           </table>
         </div>
       );
-    } else {
+    }else if (activeTab === "Payable") {
+            return (
+                <div className="overflow-x-auto overflow-y-auto h-[500px]">
+                    <table className="w-full bg-white text-center border-collapse">
+                        <thead className="bg-white border sticky top-0 z-10">
+                            <tr className="bg-white rounded-lg">
+                                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">
+                                    Purpose
+                                </th>
+                                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">
+                                    Duration
+                                </th>
+                                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">
+                                    Amount (BDT)
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {!currentTab.items || currentTab.items.length === 0 ? (
+                                <tr>
+                                    <td
+                                        colSpan="3"
+                                        className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center"
+                                    >
+                                        No data available
+                                    </td>
+                                </tr>
+                            ) : (
+                                currentTab.items.map((item, index) => (
+                                    <tr key={index} className="border-b lg:py-5">
+                                        <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
+                                            {item.purpose}
+                                        </td>
+                                        <td
+                                            className={`px-2 py-1 sm:px-4 sm:py-2 lg:px-8 lg:py-4 text-xs sm:text-sm ${
+                                                item.durationRaw === "-"
+                                                    ? "text-[#444A6D]"
+                                                    : item.durationRaw <= 5
+                                                    ? "text-green-500"
+                                                    : item.durationRaw <= 30
+                                                    ? "text-yellow-500"
+                                                    : "text-red-500"
+                                            }`}
+                                        >
+                                            {item.duration === "-" ? (
+                                                item.duration
+                                            ) : (
+                                                <span
+                                                    className={`px-2 py-1 rounded border ${
+                                                        item.durationRaw <= 5
+                                                            ? "border-green-500 bg-green-50"
+                                                            : item.durationRaw <= 30
+                                                            ? "border-yellow-500 bg-yellow-50"
+                                                            : "border-red-500 bg-red-50"
+                                                    }`}
+                                                >
+                                                    {item.duration}
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
+                                            {item.amount}
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            );
+        } else {
       return (
         <div className="overflow-x-auto overflow-y-auto h-[500px]">
           <table className="w-full bg-white text-center border-collapse">
@@ -1028,70 +1154,76 @@ const filteredVendors = payable_vendor_wise.filter(vendor =>
       );
     } else if (activeTab === "Dues") {
       return (
-        <div className="flex flex-col gap-2 sm:gap-3">
-          <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
-            <div className="w-full lg:w-2/3">
-              <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
-                <select
-                  value={duesFilter}
-                  onChange={(e) => setDuesFilter(e.target.value)}
-                  className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
-                >
-                  <option value="Flight">Ticket</option>
-                  <option value="Visa">Visa</option>
-                  <option value="All">All</option>
-                </select>
-              </div>
-              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
-                <div className="flex items-center">
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2b" />
-                  </div>
-                </div>
-                <div className="text-left">
-                  <p className="text-[#858CA2] text-xs sm:text-sm">Total B2B</p>
-                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
-                    <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalB2B}
-                  </p>
+      <div className="flex flex-col gap-2 sm:gap-3">
+        <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
+          <div className="w-full lg:w-2/3">
+            <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
+              <select
+                value={duesFilter}
+                onChange={(e) => setDuesFilter(e.target.value)}
+                className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
+              >
+                <option value="Flight">Ticket</option>
+                <option value="Visa">Visa</option>
+                <option value="All">All</option>
+              </select>
+            </div>
+            <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
+              <div className="flex items-center">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                  <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2b" />
                 </div>
               </div>
-              <div className="overflow-x-auto rounded-xl">
-                {renderTable()}
+              <div className="text-left" aria-label={isFirstLoad ? "Total B2B dues for the last 30 days" : "Total B2B dues"}>
+                <p className="text-[#858CA2] text-xs sm:text-sm">
+                  {isFirstLoad ? "Total B2B of last 30 days" : "Total B2B"}
+                </p>
+                <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                  <img className="h-3 sm:h-4" src={takaSm} alt="Taka currency" />
+                  {currentTab.totalB2B}
+                </p>
               </div>
             </div>
-            <div className="flex flex-col gap-2 lg:mt-[60px] sm:gap-3 w-full lg:w-1/3">
-              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
-                <div className="flex items-center">
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
-                  </div>
-                </div>
-                <div className="text-left">
-                  <p className="text-[#858CA2] text-xs sm:text-sm">Total B2C</p>
-                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
-                    <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalB2C}
-                  </p>
+            <div className="overflow-x-auto rounded-xl">
+              {renderTable()}
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 lg:mt-[60px] sm:gap-3 w-full lg:w-1/3">
+            <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
+              <div className="flex items-center">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                  <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
                 </div>
               </div>
-              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
-                <div className="flex items-center">
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
-                  </div>
+              <div className="text-left" aria-label={isFirstLoad ? "Total B2C dues for the last 30 days" : "Total B2C dues"}>
+                <p className="text-[#858CA2] text-xs sm:text-sm">
+                  {isFirstLoad ? "Total B2C of last 30 days" : "Total B2C"}
+                </p>
+                <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                  <img className="h-3 sm:h-4" src={takaSm} alt="Taka currency" />
+                  {currentTab.totalB2C}
+                </p>
+              </div>
+            </div>
+            <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
+              <div className="flex items-center">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                  <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
                 </div>
-                <div className="text-left">
-                  <p className="text-[#858CA2] text-xs sm:text-sm">Total Individual</p>
-                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
-                    <img className="h-3 sm:h-4" src={takaSm} alt="" />
-                    {currentTab.totalIndividual}
-                  </p>
-                </div>
+              </div>
+              <div className="text-left" aria-label={isFirstLoad ? "Total Individual dues for the last 30 days" : "Total Individual dues"}>
+                <p className="text-[#858CA2] text-xs sm:text-sm">
+                  {isFirstLoad ? "Total Individual of last 30 days" : "Total Individual"}
+                </p>
+                <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                  <img className="h-3 sm:h-4" src={takaSm} alt="Taka currency" />
+                  {currentTab.totalIndividual}
+                </p>
               </div>
             </div>
           </div>
         </div>
+      </div>
       );
     } else if (activeTab === "Payable") {
       return (
