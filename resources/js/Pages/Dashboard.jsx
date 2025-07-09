@@ -16,7 +16,8 @@ import takaSm from "../../../public/assets/taka-sm.png";
 import download from "../../../public/assets/download.png";
 import { RiArrowDropDownLine } from "react-icons/ri";
 import payOut from "../../../public/assets/payout.svg";
-import takaBlue from "../../../public/assets/taka-blue.png"
+import takaBlue from "../../../public/assets/taka-blue.png";
+import Modal from "../Components/Modal";
 
 
 
@@ -45,6 +46,8 @@ export default function Dashboard({
 }) {
 
   console.log("vendors duration",vendorDurations);
+  console.log("clients duration",clientDurations);
+  console.log("expanses",expenses)
   // Extract query parameters from URL
 // Extract query parameters from URL
   const queryParams = new URLSearchParams(window.location.search);
@@ -901,6 +904,17 @@ const calculatePayables = () => {
     activeTab === "Payable" ? calculatePayables() :
     activeTab === "Payout" ? calculatePayouts() :
     tabs[activeTab];
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedExpense, setSelectedExpense] = useState({ purpose: '', amount: '' });
+
+    const openModal = (expense) => {
+      setSelectedExpense({ purpose: expense.purpose, amount: expense.amount });
+      setIsModalOpen(true);
+    };
+
+      const closeModal = () => {
+        setIsModalOpen(false);
+      };
 
   const renderTable = () => {
     if (activeTab === "Collection" || activeTab === "Payout") {
@@ -935,50 +949,56 @@ const calculatePayables = () => {
     } else if (activeTab === "Dues") {
       return (
         <div className="overflow-x-auto overflow-y-auto h-[500px]">
-          <table className="w-full bg-white text-center border-collapse">
-            <thead className="bg-white border sticky top-0 z-10">
-              <tr className="bg-white rounded-lg">
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Duration</th>
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Count</th>
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
+        <table className="w-full bg-white text-center border-collapse">
+          <thead className="bg-white border sticky top-0 z-10">
+            <tr className="bg-white rounded-lg">
+              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
+              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Duration</th>
+              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Count</th>
+              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(!currentTab.items || currentTab.items.length === 0) ? (
+              <tr>
+                <td colSpan="4" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                  No data available
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {(!currentTab.items || currentTab.items.length === 0) ? (
-                <tr>
-                  <td colSpan="4" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
-                    No data available
+            ) : (
+              currentTab.items.map((item, index) => (
+                <tr key={index} className="border-b lg:py-5">
+                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
+                  <td className={`px-2 py-1 w-[200px] text-center sm:px-4 sm:py-2 lg:px-8 lg:py-4 text-xs sm:text-sm flex items-center justify-center gap-2 ${
+                    item.durationRaw === '-' ? 'text-[#444A6D]' :
+                    item.durationRaw <= 5 ? 'text-green-500' :
+                    item.durationRaw <= 30 ? 'text-yellow-500' :
+                    'text-red-500'
+                  }`}>
+                    {item.duration === '-' ? item.duration : (
+                      <span className={`px-2 py-1 rounded border ${
+                        item.durationRaw <= 5 ? 'border-green-500 bg-green-50' :
+                        item.durationRaw <= 30 ? 'border-yellow-500 bg-yellow-50' :
+                        'border-red-500 bg-red-50'
+                      }`}>
+                        {item.duration}
+                      </span>
+                    )}
+                    <a
+                      href={`http://127.0.0.1:8000/dashboard/service?searchKeyword=${encodeURIComponent(item.name)}`}
+                      className="border shadow-md bg-purple-200 text-purple-800 text-xs px-2 py-1 rounded hover:bg-purple-300"
+                    >
+                      Details
+                    </a>
                   </td>
+                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
+                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                 </tr>
-              ) : (
-                currentTab.items.map((item, index) => (
-                  <tr key={index} className="border-b lg:py-5">
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                    <td className={`px-2 py-1 sm:px-4 sm:py-2 lg:px-8 lg:py-4 text-xs sm:text-sm ${
-                      item.durationRaw === '-' ? 'text-[#444A6D]' :
-                      item.durationRaw <= 5 ? 'text-green-500' :
-                      item.durationRaw <= 30 ? 'text-yellow-500' :
-                      'text-red-500'
-                    }`}>
-                      {item.duration === '-' ? item.duration : (
-                        <span className={`px-2 py-1 rounded border ${
-                          item.durationRaw <= 5 ? 'border-green-500 bg-green-50' :
-                          item.durationRaw <= 30 ? 'border-yellow-500 bg-yellow-50' :
-                          'border-red-500 bg-red-50'
-                        }`}>
-                          {item.duration}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
       );
     }else if (activeTab === "Payable") {
             return (
@@ -1052,32 +1072,40 @@ const calculatePayables = () => {
             );
         } else {
       return (
-        <div className="overflow-x-auto overflow-y-auto h-[500px]">
-          <table className="w-full bg-white text-center border-collapse">
-            <thead className="bg-white border sticky top-0 z-10">
-              <tr className="bg-white rounded-lg">
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Purpose</th>
-                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
+       <div className="overflow-x-auto overflow-y-auto h-[500px]">
+        <table className="w-full bg-white text-center border-collapse">
+          <thead className="bg-white border sticky top-0 z-10">
+            <tr className="bg-white rounded-lg">
+              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Purpose</th>
+              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(!currentTab.items || currentTab.items.length === 0) ? (
+              <tr>
+                <td colSpan="2" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                  No data available
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {(!currentTab.items || currentTab.items.length === 0) ? (
-                <tr>
-                  <td colSpan="2" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
-                    No data available
+            ) : (
+              currentTab.items.map((item, index) => (
+                <tr key={index} className="border-b lg:py-5">
+                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm flex items-center gap-2">
+                    {item.purpose}
+                    <button
+                      onClick={() => openModal(item)}
+                      className="bg-blue-500 text-white text-xs px-2 py-1 rounded hover:bg-blue-600"
+                    >
+                      Details
+                    </button>
                   </td>
+                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                 </tr>
-              ) : (
-                currentTab.items.map((item, index) => (
-                  <tr key={index} className="border-b lg:py-5">
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.purpose}</td>
-                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
       );
     }
   };
@@ -1698,7 +1726,7 @@ console.log("transactions",transactions);
     </div>
                 </div>
 
-                {/* Tab Section */}
+                {/* Tab button  Section */}
                     <div className="px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10 rounded-[20px] shadow-sm my-4 sm:my-6 lg:my-8 border bg-gray-50">
             <h2 className="text-[#151D48] font-semibold text-sm sm:text-base lg:text-lg mb-2 sm:mb-4 text-center">Reports</h2>
 
@@ -1747,6 +1775,20 @@ console.log("transactions",transactions);
               </div>
 
       {renderCards()}
+      {/* Modal */}
+      <Modal show={isModalOpen} onClose={closeModal} maxWidth="md" className="p-6 w-[900px]">
+    <div className="text-center">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">Expense Details</h3>
+      <p className="text-sm text-gray-600"><strong>Purpose:</strong> {selectedExpense.purpose}</p>
+      <p className="text-sm text-gray-600"><strong>Amount (BDT):</strong> {selectedExpense.amount}</p>
+      <button
+        onClick={closeModal}
+        className="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+      >
+        Close
+      </button>
+    </div>
+  </Modal>
                     </div>
             </div>
     </AuthenticatedLayout>
