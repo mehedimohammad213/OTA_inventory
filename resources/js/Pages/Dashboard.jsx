@@ -984,12 +984,15 @@ const calculatePayables = () => {
                         {item.duration}
                       </span>
                     )}
-                    <a
-                      href={`http://127.0.0.1:8000/dashboard/service?searchKeyword=${encodeURIComponent(item.name)}`}
-                      className="border shadow-md bg-purple-200 text-purple-800 text-xs px-2 py-1 rounded hover:bg-purple-300"
+                    <button
+                      onClick={() => {
+                        const url = `http://127.0.0.1:8000/dashboard/payment?searchKeyword=${encodeURIComponent(item.name)}&startDate=&endDate=&vendorStatus=ALL&selectedSubName=`;
+                        window.location.href = url;
+                      }}
+                      className="ml-2 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600"
                     >
-                      Details
-                    </a>
+                      Pay
+                    </button>
                   </td>
                   <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
                   <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
