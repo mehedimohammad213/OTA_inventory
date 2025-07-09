@@ -42,12 +42,14 @@ export default function Dashboard({
     clientDurations,
     vendorDurations,
     vendorsData,
-    transactions
+    transactions,
+    groupedTransactions
 }) {
 
   console.log("vendors duration",vendorDurations);
   console.log("clients duration",clientDurations);
-  console.log("expanses",expenses)
+  console.log("expanses",expenses),
+  console.log("groupedtransactions",groupedTransactions)
   // Extract query parameters from URL
 // Extract query parameters from URL
   const queryParams = new URLSearchParams(window.location.search);
@@ -514,6 +516,7 @@ const formatDuration = (duration) => {
   const [payableFilter, setPayableFilter] = useState("All");
   const [duesFilter, setDuesFilter] = useState("All");
   const [payoutFilter, setPayoutFilter] = useState("All");
+  
 
   const b2cClientNames = ['B2C', 'B2C - BRAC GATEWAY', 'B2C, Online & Individual Clients'];
  const calculateCollections = () => {
@@ -803,10 +806,11 @@ const calculateDues = () => {
 
   const calculateExpenses = () => {
     const total = expenses.reduce((sum, expense) => sum + (parseFloat(expense.total) || 0), 0);
-    const items = expenses.map((expense) => ({
-      purpose: expense.purpose,
-      amount: formatNumber(parseFloat(expense.total) || 0),
-    }));
+   const items = expenses.map((expense) => ({
+  purpose: expense.purpose,
+  amount: formatNumber(parseFloat(expense.total) || 0),
+  transactions: expense.transactions || [], // Include transactions
+}));
 
     return {
       total: formatNumber(total),
@@ -905,12 +909,20 @@ const calculatePayables = () => {
     activeTab === "Payout" ? calculatePayouts() :
     tabs[activeTab];
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedExpense, setSelectedExpense] = useState({ purpose: '', amount: '' });
+    const [selectedExpense, setSelectedExpense] = useState({
+  purpose: "",
+  amount: "",
+  transactions: [],
+});
 
-    const openModal = (expense) => {
-      setSelectedExpense({ purpose: expense.purpose, amount: expense.amount });
-      setIsModalOpen(true);
-    };
+   const openModal = (expense) => {
+  setSelectedExpense({
+    purpose: expense.purpose,
+    amount: expense.amount,
+    transactions: expense.transactions || [],
+  });
+  setIsModalOpen(true);
+};
 
       const closeModal = () => {
         setIsModalOpen(false);
@@ -984,15 +996,14 @@ const calculatePayables = () => {
                         {item.duration}
                       </span>
                     )}
-                    <button
-                      onClick={() => {
-                        const url = `http://127.0.0.1:8000/dashboard/payment?searchKeyword=${encodeURIComponent(item.name)}&startDate=&endDate=&vendorStatus=ALL&selectedSubName=`;
-                        window.location.href = url;
-                      }}
-                      className="ml-2 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600"
+                    <a
+                      href={`http://127.0.0.1:8000/dashboard/service?page=${new URLSearchParams(window.location.search).get('page') || 1}&searchKeyword=${encodeURIComponent(item.name)}&filteredService=All&filteredType=All&filteredStatus=All&filteredType1=All&filteredType2=All`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-2 inline-block px-2 py-1 bg-purple-200 text-purple-800 text-xs rounded"
                     >
-                      Pay
-                    </button>
+                      View
+                    </a>
                   </td>
                   <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
                   <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
@@ -1097,7 +1108,7 @@ const calculatePayables = () => {
                     {item.purpose}
                     <button
                       onClick={() => openModal(item)}
-                      className="bg-blue-500 text-white text-xs px-2 py-1 rounded hover:bg-blue-600"
+                      className="bg-purple-200 text-purple-800 text-xs px-2 py-1 rounded"
                     >
                       Details
                     </button>
@@ -1779,19 +1790,63 @@ console.log("transactions",transactions);
 
       {renderCards()}
       {/* Modal */}
-      <Modal show={isModalOpen} onClose={closeModal} maxWidth="md" className="p-6 w-[900px]">
-    <div className="text-center">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Expense Details</h3>
-      <p className="text-sm text-gray-600"><strong>Purpose:</strong> {selectedExpense.purpose}</p>
-      <p className="text-sm text-gray-600"><strong>Amount (BDT):</strong> {selectedExpense.amount}</p>
-      <button
-        onClick={closeModal}
-        className="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-      >
-        Close
-      </button>
-    </div>
-  </Modal>
+     <Modal show={isModalOpen} onClose={closeModal} maxWidth="md" className="p-6 w-[900px] max-h-[60vh] my-auto overflow-y-auto">
+            <div className="text-center">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Expense Details: {selectedExpense.purpose}
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full bg-white text-center border-collapse">
+                  <thead className="bg-gray-100 border">
+                    <tr>
+                      <th className="px-4 py-2 text-[#96A5B8] text-sm font-semibold">Issue Date</th>
+                      <th className="px-4 py-2 text-[#96A5B8] text-sm font-semibold">Transaction Details</th>
+                      <th className="px-4 py-2 text-[#96A5B8] text-sm font-semibold">Note</th>
+                      <th className="px-4 py-2 text-[#96A5B8] text-sm font-semibold">Amount (BDT)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(!selectedExpense.transactions || selectedExpense.transactions.length === 0) ? (
+                      <tr>
+                        <td colSpan="4" className="px-4 py-3 text-[#444A6D] text-sm">
+                          No transactions available
+                        </td>
+                      </tr>
+                    ) : (
+                      selectedExpense.transactions.map((transaction, index) => (
+                        <tr key={index} className="border-b">
+                          <td className="px-4 py-3 text-[#444A6D] text-sm">
+                        {transaction.issue_date
+                          ? new Date(transaction.issue_date).toLocaleDateString('en-GB') // dd/mm/yyyy
+                          : "-"}
+                      </td>
+
+                          <td className="px-4 py-3 text-[#444A6D] text-sm">
+                            {transaction.transaction_details || "-"}
+                          </td>
+                          <td className="px-4 py-3 text-[#444A6D] text-sm">
+                            {transaction.note || "-"}
+                          </td>
+                          <td className="px-4 py-3 text-[#444A6D] text-sm">
+                            {formatNumber(parseFloat(transaction.amount) || 0)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-sm text-gray-600 mt-4">
+                <strong>Total Amount (BDT):</strong> {selectedExpense.amount}
+              </p>
+              <button
+                onClick={closeModal}
+                className="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+              >
+                Close
+              </button>
+            </div>
+          </Modal>
                     </div>
             </div>
     </AuthenticatedLayout>
