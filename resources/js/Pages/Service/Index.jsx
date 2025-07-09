@@ -4100,6 +4100,30 @@ export default function Index({ auth, services }) {
         { paid: 0, notPaid: 0, partialPaid: 0 }
     );
 
+function calculateDaysFromNow(dateString) {
+  const givenDate = new Date(dateString);
+  const today = new Date();
+  givenDate.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+
+  const diffInMs = today - givenDate;
+  return Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+}
+
+function formatDuration(days) {
+  const years = Math.floor(days / 365);
+  const months = Math.floor((days % 365) / 30);
+  const remainingDays = days % 30;
+
+  let result = '';
+  if (years > 0) result += `${years}Y`;
+  if (months > 0) result += `${months}M`;
+  if (remainingDays > 0 || result === '') result += `${remainingDays}D`;
+
+  return result;
+}
+
+
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -4399,6 +4423,9 @@ export default function Index({ auth, services }) {
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Issue Date
                                                 </th>
+                                                 <th className="py-2 px-4 border-b text-center">
+                                                    Duration
+                                                </th>
                                                 {filteredService ===
                                                     "Flight" && (
                                                         <>
@@ -4568,6 +4595,36 @@ export default function Index({ auth, services }) {
                                                                 "N/A"
                                                             )}
                                                         </td>
+                                                        <td
+                                                        className={`px-2 py-1 text-center sm:px-4 sm:py-2 lg:px-8 lg:py-4 text-xs sm:text-sm ${
+                                                            !service.issueDate
+                                                            ? 'text-[#444A6D]'
+                                                            : calculateDaysFromNow(service.issueDate) <= 5
+                                                            ? 'text-green-500'
+                                                            : calculateDaysFromNow(service.issueDate) <= 30
+                                                            ? 'text-yellow-500'
+                                                            : 'text-red-500'
+                                                        }`}
+                                                        >
+                                                        {!service.issueDate ? (
+                                                            'N/A'
+                                                        ) : (
+                                                            <span
+                                                            className={`px-2 py-1 rounded border inline-block ${
+                                                                calculateDaysFromNow(service.issueDate) <= 5
+                                                                ? 'border-green-500 bg-green-50'
+                                                                : calculateDaysFromNow(service.issueDate) <= 30
+                                                                ? 'border-yellow-500 bg-yellow-50'
+                                                                : 'border-red-500 bg-red-50'
+                                                            }`}
+                                                            >
+                                                            {formatDuration(calculateDaysFromNow(service.issueDate))}
+                                                            </span>
+                                                        )}
+                                                        </td>
+
+
+
                                                         {filteredService ===
                                                             "Flight" && (
                                                                 <>
