@@ -164,6 +164,13 @@ class DashboardController extends Controller
                 })
                 ->first();
 
+                //Fetch all transactions for the expense account with detailed fields
+           $transactions = Transaction::where('account', $accountId)
+                ->whereBetween('issueDate', [$startDate, $endDate])
+                ->select('id', 'issueDate', 'transactionDetails', 'debitAmount', 'note', 'subType') 
+                ->orderBy('issueDate', 'desc')
+                ->get();
+
             // Grouped transactions filtered by date range
             $groupedTransactions = DB::table('transactions')
                 ->select('subType', DB::raw('SUM(debitAmount) AS total_debitAmount'))
@@ -180,23 +187,24 @@ class DashboardController extends Controller
             $expenses = [];
 
             // Match transactions with subNames for purpose mapping
-            foreach ($groupedTransactions as $transaction) {
+           // CHANGE: Map transactions to expenses with detailed transaction data
+           foreach ($groupedTransactions as $transaction) {
                 foreach ($subNames as $subName) {
-                    if ((string) $transaction->subType === (string) $subName['id']) {
-                        // Check if the purpose already exists in the expenses array
-                        $existingExpense = collect($expenses)->firstWhere('purpose', $subName['name']);
-
-                        if ($existingExpense) {
-                            // If it exists, add the total to the existing expense
-                            $existingExpense['total'] += $transaction->total_debitAmount;
-                        } else {
-                            // If it doesn't exist, add a new entry
-                            $expenses[] = [
-                                'purpose' => $subName['name'],  // Map 'name' from subNames
-                                'total' => $transaction->total_debitAmount, // Total debitAmount
-                            ];
-                        }
-                        break; // Stop inner loop once match is found
+                    if ((string)$transaction->subType === (string)$subName['id']) {
+                        $relatedTransactions = $transactions->where('subType', $transaction->subType)->values();
+                        $expenses[] = [
+                            'purpose' => $subName['name'],
+                            'transactions' => $relatedTransactions->map(function ($trans) {
+                                return [
+                                    'issue_date' => $trans->issueDate,
+                                    'transaction_details' => $trans->transactionDetails, // Updated to match column name
+                                    'amount' => $trans->debitAmount, // Updated to match column name
+                                    'note' => $trans->note ?? 'N/A',
+                                ];
+                            })->all(),
+                            'total' => $transaction->total_debitAmount,
+                        ];
+                        break;
                     }
                 }
             }
@@ -425,13 +433,14 @@ $vendorDurations = Service::select('services.vendor')
             'duration_in_days' => $duration,
         ];
     });
-$vendorDurations = $vendorDurations->isEmpty() ? collect([]) : $vendorDurations;
+        $vendorDurations = $vendorDurations->isEmpty() ? collect([]) : $vendorDurations;
 
         return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount,  'services' => $services, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses, 'total_submitted_service'=>$total_submitted_service,
         'clientDurations' => $clientDurations,
         'vendorDurations' => $vendorDurations,
          // Added to dashboard data
         "transactions"=>$transactions,
+        "groupedTransactions"=>$groupedTransactions
             ]);
     }
 
