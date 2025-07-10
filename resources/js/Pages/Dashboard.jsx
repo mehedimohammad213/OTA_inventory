@@ -804,42 +804,82 @@ const calculateDues = () => {
   };
   
 
-const calculateExpenses = () => {
-  // Deduplicate expenses by purpose and total
-  const uniqueExpenses = Object.values(
-    expenses.reduce((acc, expense) => {
-      const key = `${expense.purpose}|${expense.total}`; 
-      if (!acc[key]) {
-        acc[key] = {
-          purpose: expense.purpose,
-          total: parseFloat(expense.total) || 0,
-          transactions: expense.transactions || [],
-        };
-      } else {
-        // Merge transactions and sum totals for duplicates
-        acc[key].total += parseFloat(expense.total) || 0;
-        acc[key].transactions = [
-          ...(acc[key].transactions || []),
-          ...(expense.transactions || []),
-        ];
-      }
-      return acc;
-    }, {})
-  );
+ const calculateExpenses = () => {
+    // Deduplicate expenses by purpose and total
+    const uniqueExpenses = Object.values(
+      expenses.reduce((acc, expense) => {
+        const key = `${expense.purpose}|${expense.total}`; 
+        if (!acc[key]) {
+          // Deduplicate transactions within the expense
+          const uniqueTransactions = Object.values(
+            (expense.transactions || []).reduce((transAcc, transaction) => {
+              const transKey = `${transaction.issue_date}|${transaction.transaction_details}|${transaction.note}|${transaction.amount}`;
+              if (!transAcc[transKey]) {
+                transAcc[transKey] = {
+                  issue_date: transaction.issue_date || "-",
+                  transaction_details: transaction.transaction_details || "-",
+                  note: transaction.note || "-",
+                  amount: parseFloat(transaction.amount) || 0,
+                };
+              }
+              return transAcc;
+            }, {})
+          );
 
-  // Calculate total and map to items
-  const total = uniqueExpenses.reduce((sum, expense) => sum + expense.total, 0);
-  const items = uniqueExpenses.map((expense) => ({
-    purpose: expense.purpose,
-    amount: formatNumber(expense.total),
-    transactions: expense.transactions || [],
-  }));
+          // Calculate total from unique transactions
+          const total = uniqueTransactions.reduce((sum, t) => sum + t.amount, 0);
 
-  return {
-    total: formatNumber(total),
-    items,
+          acc[key] = {
+            purpose: expense.purpose,
+            total,
+            transactions: uniqueTransactions,
+          };
+        } else {
+          // Merge unique transactions for duplicate expenses
+          const uniqueTransactions = Object.values(
+            (expense.transactions || []).reduce((transAcc, transaction) => {
+              const transKey = `${transaction.issue_date}|${transaction.transaction_details}|${transaction.note}|${transaction.amount}`;
+              if (!transAcc[transKey]) {
+                transAcc[transKey] = {
+                  issue_date: transaction.issue_date || "-",
+                  transaction_details: transaction.transaction_details || "-",
+                  note: transaction.note || "-",
+                  amount: parseFloat(transaction.amount) || 0,
+                };
+              }
+              return transAcc;
+            }, {})
+          );
+
+          acc[key].transactions = Object.values(
+            [...acc[key].transactions, ...uniqueTransactions].reduce((transAcc, transaction) => {
+              const transKey = `${transaction.issue_date}|${transaction.transaction_details}|${transaction.note}|${transaction.amount}`;
+              
+              transAcc[transKey] = transaction;
+              return transAcc;
+            }, {})
+          );
+
+        acc[key].total = acc[key].transactions.reduce((sum, t) => sum + t.amount, 0);
+        }
+        return acc;
+      }, {})
+    );
+
+    // Calculate total and map to items
+    const total = uniqueExpenses.reduce((sum, expense) => sum + expense.total, 0);
+    const items = uniqueExpenses.map((expense) => ({
+      purpose: expense.purpose,
+      amount: formatNumber(expense.total),
+      transactions: expense.transactions,
+    }));
+
+    return {
+      total: formatNumber(total),
+      items,
+    };
   };
-};
+
 
 const calculatePayables = () => {
         const categories = payableFilter === "All" ? ["Visa", "Flight"] : [payableFilter];
@@ -1113,8 +1153,8 @@ const calculatePayables = () => {
         <table className="w-full bg-white text-center border-collapse">
           <thead className="bg-white border sticky top-0 z-10">
             <tr className="bg-white rounded-lg">
-              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Purpose</th>
-              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
+              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold text-center">Purpose</th>
+              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold text-center">Amount (BDT)</th>
             </tr>
           </thead>
           <tbody>
@@ -1127,7 +1167,7 @@ const calculatePayables = () => {
             ) : (
               currentTab.items.map((item, index) => (
                 <tr key={index} className="border-b lg:py-5">
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm flex items-center gap-2">
+                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm flex items-center justify-center gap-2 text-center">
                     {item.purpose}
                     <button
                       onClick={() => openModal(item)}
@@ -1161,9 +1201,10 @@ const calculatePayables = () => {
                   onChange={(e) => setFilter(e.target.value)}
                   className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
                 >
-                  <option value="Flight">Ticket</option>
-                  <option value="Visa">Visa</option>
                   <option value="All">All</option>
+                  <option value="Flight">Ticketing</option>
+                  <option value="Visa">Visa</option>
+                  
                 </select>
               </div>
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
@@ -1228,9 +1269,10 @@ const calculatePayables = () => {
                 onChange={(e) => setDuesFilter(e.target.value)}
                 className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
               >
-                <option value="Flight">Ticket</option>
-                <option value="Visa">Visa</option>
                 <option value="All">All</option>
+                <option value="Flight">Ticketing</option>
+                <option value="Visa">Visa</option>
+                
               </select>
             </div>
             <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
@@ -1300,9 +1342,10 @@ const calculatePayables = () => {
                 onChange={(e) => setPayableFilter(e.target.value)}
                 className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
               >
-                <option value="Flight"></option>
-                <option value="Visa">Visa</option>
                 <option value="All">All</option>
+                <option value="Flight">Ticketing</option>
+                <option value="Visa">Visa</option>
+                
               </select>
             </div>
             <div className="overflow-x-auto rounded-xl">
@@ -1683,10 +1726,8 @@ console.log("transactions",transactions);
             <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">Total Expenses</h3>
             <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
                 <img className="h-4 sm:h-[18px]" src={takaSm} alt="Taka currency" />
-                {(Array.isArray(expenses) ? expenses.reduce((sum, purpose) => {
-                    const total = parseFloat(purpose.total);
-                    return isNaN(total) ? sum : sum + total;
-                }, 0) : 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+               
+                {calculateExpenses().total}
             </p>
         </div>
 
@@ -1813,7 +1854,7 @@ console.log("transactions",transactions);
 
       {renderCards()}
       {/* Modal */}
-     <Modal show={isModalOpen} onClose={closeModal} maxWidth="md" className="p-6 w-[900px] max-h-[60vh] my-auto overflow-y-auto">
+          <Modal show={isModalOpen} onClose={closeModal} maxWidth="md" className="p-6 w-[900px] max-h-[60vh] my-auto overflow-y-auto">
             <div className="text-center">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
                 Expense Details: {selectedExpense.purpose}
@@ -1864,7 +1905,7 @@ console.log("transactions",transactions);
               </p>
               <button
                 onClick={closeModal}
-                className="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+                className="mt-4 bg-purple-200 text-purple-800 px-4 py-2 rounded"
               >
                 Close
               </button>
