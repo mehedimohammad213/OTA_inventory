@@ -804,19 +804,42 @@ const calculateDues = () => {
   };
   
 
-  const calculateExpenses = () => {
-    const total = expenses.reduce((sum, expense) => sum + (parseFloat(expense.total) || 0), 0);
-   const items = expenses.map((expense) => ({
-  purpose: expense.purpose,
-  amount: formatNumber(parseFloat(expense.total) || 0),
-  transactions: expense.transactions || [], // Include transactions
-}));
+const calculateExpenses = () => {
+  // Deduplicate expenses by purpose and total
+  const uniqueExpenses = Object.values(
+    expenses.reduce((acc, expense) => {
+      const key = `${expense.purpose}|${expense.total}`; 
+      if (!acc[key]) {
+        acc[key] = {
+          purpose: expense.purpose,
+          total: parseFloat(expense.total) || 0,
+          transactions: expense.transactions || [],
+        };
+      } else {
+        // Merge transactions and sum totals for duplicates
+        acc[key].total += parseFloat(expense.total) || 0;
+        acc[key].transactions = [
+          ...(acc[key].transactions || []),
+          ...(expense.transactions || []),
+        ];
+      }
+      return acc;
+    }, {})
+  );
 
-    return {
-      total: formatNumber(total),
-      items,
-    };
+  // Calculate total and map to items
+  const total = uniqueExpenses.reduce((sum, expense) => sum + expense.total, 0);
+  const items = uniqueExpenses.map((expense) => ({
+    purpose: expense.purpose,
+    amount: formatNumber(expense.total),
+    transactions: expense.transactions || [],
+  }));
+
+  return {
+    total: formatNumber(total),
+    items,
   };
+};
 
 const calculatePayables = () => {
         const categories = payableFilter === "All" ? ["Visa", "Flight"] : [payableFilter];
