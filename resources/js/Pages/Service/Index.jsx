@@ -59,6 +59,20 @@ export default function Index({ auth, services }) {
     const [confirmingServiceStatusChange, setConfirmingServiceStatusChange] =
         useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
+// Sync state with URL query parameters
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    console.log("params",location);
+    setSearchKeyword(params.get("searchKeyword") || "");
+    setFilteredService(params.get("filteredService") || "All");
+    setFilteredType(params.get("filteredType") || "All");
+    setFilteredStatus(params.get("filteredStatus") || "All");
+    setFilteredType1(params.get("filteredType1") || "All");
+    setFilteredType2(params.get("filteredType2") || "All");
+  }, [location.search]);
+    
+
 
     const handleSearchChange = (e) => {
         setSearchKeyword(e.target.value);
@@ -5221,33 +5235,34 @@ function formatDuration(days) {
                             )}
                             {services.data.length > 0 && (
                                 <div className="flex justify-between items-center mt-4">
-                                    <button
-                                        className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${!services.prev_page_url
-                                            ? "opacity-50 cursor-not-allowed"
-                                            : ""
-                                            }`}
-                                        onClick={() => {
-                                            if (services.prev_page_url) {
-                                                const url = new URL(
-                                                    services.prev_page_url
-                                                );
-                                                const params =
-                                                    new URLSearchParams(
-                                                        url.search
-                                                    );
-                                                router.get(
-                                                    route("service.index"),
-                                                    Object.fromEntries(params),
-                                                    {
-                                                        preserveState: true,
-                                                        replace: true,
-                                                    }
-                                                );
+                                   <button
+                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                                        !services.prev_page_url ? "opacity-50 cursor-not-allowed" : ""
+                                    }`}
+                                    onClick={() => {
+                                        if (services.prev_page_url) {
+                                        const url = new URL(services.prev_page_url);
+                                        const params = new URLSearchParams(url.search);
+                                        // Ensure all filter parameters are included
+                                        params.set("searchKeyword", searchKeyword);
+                                        params.set("filteredService", filteredService);
+                                        params.set("filteredType", filteredType);
+                                        params.set("filteredStatus", filteredStatus);
+                                        params.set("filteredType1", filteredType1);
+                                        params.set("filteredType2", filteredType2);
+                                        router.get(
+                                            route("service.index"),
+                                            Object.fromEntries(params),
+                                            {
+                                            preserveState: true,
+                                            replace: true,
                                             }
-                                        }}
-                                        disabled={!services.prev_page_url}
+                                        );
+                                        }
+                                    }}
+                                    disabled={!services.prev_page_url}
                                     >
-                                        Previous
+                                    Previous
                                     </button>
                                     <div className="flex space-x-2">
                                         {Array.from(
@@ -5268,62 +5283,35 @@ function formatDuration(days) {
                                                 page === services.current_page
                                             ) {
                                                 return (
-                                                    <button
-                                                        key={page}
-                                                        className={`px-3 py-1 rounded ${page ===
-                                                            services.current_page
-                                                            ? "bg-blue-500 text-white"
-                                                            : "bg-gray-200 hover:bg-gray-300"
-                                                            }`}
-                                                        onClick={() => {
-                                                            const url = new URL(
-                                                                services.path
-                                                            );
-                                                            url.searchParams.set(
-                                                                "page",
-                                                                page
-                                                            );
-                                                            url.searchParams.set(
-                                                                "searchKeyword",
-                                                                searchKeyword
-                                                            );
-                                                            url.searchParams.set(
-                                                                "filteredService",
-                                                                filteredService
-                                                            );
-                                                            url.searchParams.set(
-                                                                "filteredType",
-                                                                filteredType
-                                                            );
-                                                            url.searchParams.set(
-                                                                "filteredStatus",
-                                                                filteredStatus
-                                                            );
-                                                            url.searchParams.set(
-                                                                "filteredType1",
-                                                                filteredType1
-                                                            );
-                                                            url.searchParams.set(
-                                                                "filteredType2",
-                                                                filteredType2
-                                                            );
-
-                                                            router.get(
-                                                                route(
-                                                                    "service.index"
-                                                                ),
-                                                                Object.fromEntries(
-                                                                    url.searchParams
-                                                                ),
-                                                                {
-                                                                    preserveState: true,
-                                                                    replace: true,
-                                                                }
-                                                            );
-                                                        }}
-                                                    >
-                                                        {page}
-                                                    </button>
+                                                   <button
+                                                    key={page}
+                                                    className={`px-3 py-1 rounded ${
+                                                    page === services.current_page
+                                                        ? "bg-blue-500 text-white"
+                                                        : "bg-gray-200 hover:bg-gray-300"
+                                                    }`}
+                                                    onClick={() => {
+                                                    const params = {
+                                                        page,
+                                                        searchKeyword,
+                                                        filteredService,
+                                                        filteredType,
+                                                        filteredStatus,
+                                                        filteredType1,
+                                                        filteredType2,
+                                                    };
+                                                    router.get(
+                                                        route("service.index"),
+                                                        params,
+                                                        {
+                                                        preserveState: true,
+                                                        replace: true,
+                                                        }
+                                                    );
+                                                    }}
+                                                >
+                                                    {page}
+                                                </button>
                                                 );
                                             }
                                             if (page === 10) {
@@ -5339,33 +5327,34 @@ function formatDuration(days) {
                                             return null;
                                         })}
                                     </div>
-                                    <button
-                                        className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${!services.next_page_url
-                                            ? "opacity-50 cursor-not-allowed"
-                                            : ""
-                                            }`}
-                                        onClick={() => {
-                                            if (services.next_page_url) {
-                                                const url = new URL(
-                                                    services.next_page_url
-                                                );
-                                                const params =
-                                                    new URLSearchParams(
-                                                        url.search
-                                                    );
-                                                router.get(
-                                                    route("service.index"),
-                                                    Object.fromEntries(params),
-                                                    {
-                                                        preserveState: true,
-                                                        replace: true,
-                                                    }
-                                                );
+                                   <button
+                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                                        !services.next_page_url ? "opacity-50 cursor-not-allowed" : ""
+                                    }`}
+                                    onClick={() => {
+                                        if (services.next_page_url) {
+                                        const url = new URL(services.next_page_url);
+                                        const params = new URLSearchParams(url.search);
+                                        // Ensure all filter parameters are included
+                                        params.set("searchKeyword", searchKeyword);
+                                        params.set("filteredService", filteredService);
+                                        params.set("filteredType", filteredType);
+                                        params.set("filteredStatus", filteredStatus);
+                                        params.set("filteredType1", filteredType1);
+                                        params.set("filteredType2", filteredType2);
+                                        router.get(
+                                            route("service.index"),
+                                            Object.fromEntries(params),
+                                            {
+                                            preserveState: true,
+                                            replace: true,
                                             }
-                                        }}
-                                        disabled={!services.next_page_url}
+                                        );
+                                        }
+                                    }}
+                                    disabled={!services.next_page_url}
                                     >
-                                        Next
+                                    Next
                                     </button>
                                 </div>
                             )}
