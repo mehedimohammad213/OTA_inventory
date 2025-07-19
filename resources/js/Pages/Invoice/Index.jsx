@@ -700,9 +700,9 @@ export default function Index({
                                                     Name
                                                 </th>
 
-                                                <th className="py-2 px-4 border-b text-center">
+                                                {/* <th className="py-2 px-4 border-b text-center">
                                                     Service Type
-                                                </th>
+                                                </th> */}
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Total
                                                 </th>
@@ -725,11 +725,11 @@ export default function Index({
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {invoice.name}
                                                         </td>
-                                                        <td className="py-2 px-4 border-b text-center">
+                                                        {/* <td className="py-2 px-4 border-b text-center">
                                                             {
                                                                 invoice.service_type
                                                             }
-                                                        </td>
+                                                        </td> */}
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {invoice.total}
                                                         </td>
