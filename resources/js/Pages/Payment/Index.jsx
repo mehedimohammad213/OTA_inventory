@@ -352,12 +352,16 @@ export default function Add({ auth, transactions, filters, allSubNames }) {
                                                     </td>
                                                     <td className="py-2 px-4 border-b text-center w-32">
                                                         <div className="flex gap-2 items-center justify-center">
-                                                            <button
+                                                           
+                                                            {
+                                                                transaction.group_id?
+                                                                <button
                                                                 className="bg-green-500 text-xs font-bold text-white uppercase px-2 h-9 w-20 rounded-md"
                                                                 onClick={() => handleDetailsClick(transaction)}
                                                             >
                                                                 Details
-                                                            </button>
+                                                            </button>:"N/A"
+                                                            }
                                                         </div>
                                                     </td>
                                                 </tr>
