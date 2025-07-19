@@ -1075,7 +1075,7 @@ const calculatePayables = () => {
                         </span>
                       )}
                       <a
-                        href={`http://127.0.0.1:8000/dashboard/service?page=${new URLSearchParams(window.location.search).get('page') || 1}&searchKeyword=${encodeURIComponent(item.name)}&filteredService=All&filteredType=All&filteredStatus=All&filteredType1=All&filteredType2=All`}
+                        href={`${window.location.origin}/dashboard/service?page=${new URLSearchParams(window.location.search).get('page') || 1}&searchKeyword=${encodeURIComponent(item.name)}&filteredService=All&filteredType=All&filteredStatus=All&filteredType1=All&filteredType2=All`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="ml-2 inline-block px-2 py-1 bg-purple-200 text-purple-800 text-xs rounded"
