@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
 import DangerButton from "@/Components/DangerButton.jsx";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
@@ -9,80 +9,26 @@ import PrimaryButton from "@/Components/PrimaryButton";
 import { router } from "@inertiajs/react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
+<<<<<<< HEAD
 import Dropdown from "@/Components/Dropdown";
 import autoTable, { applyPlugin } from "jspdf-autotable"; // Import applyPlugin
 import Pagination from "@/Components/Pagination";
+=======
+import autoTable from "jspdf-autotable";
+>>>>>>> d5201f9b77802b351a857b25a46e3d133a41f8de
 export default function Index({
     auth,
     invoices,
     searchKeyword: initialKeyword,
 }) {
+    console.log(invoices);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [showPDFModal, setShowPDFModal] = useState(false);
-    const [pdfData, setPdfData] = useState({
-        billTo: "",
-        date: "",
-        paymentMethod: "online",
-        receivedBy: "",
-        fromUser: "",
-        bankDetails: {
-            bank: "",
-            branch: "",
-            accountName: "",
-            accountNumber: "",
-            routingNumber: "",
-            swiftCode: "",
-        },
-        financeContact: {
-            name: "",
-            designation: "",
-            phone: "",
-            email: "",
-        },
-    });
     const [selectedInvoice, setSelectedInvoice] = useState(null);
-console.log("invoices",invoices)
     const [modalServices, setModalServices] = useState([]);
-    const handleOpenModal = (services) => {
-        setModalServices(services);
-        setIsModalOpen(true);
-    };
-    // function prettifyDate(dateStr) {
-    //     if (!dateStr) return "N/A";
-    //     const date = new Date(dateStr);
-    //     const day = String(date.getDate()).padStart(2, "0");
-    //     const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-indexed
-    //     const year = date.getFullYear();
-    //     return `${day}/${month}/${year}`;
-    // }
-    function prettifyDate(dateStr) {
-    if (!dateStr) return "N/A";
-
-    const date = new Date(dateStr);
-
-    // Check for invalid date
-    if (isNaN(date.getTime())) return "N/A";
-
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-indexed
-    const year = date.getFullYear();
-
-    return `${day}/${month}/${year}`;
-}
-
     const [searchKeyword, setSearchKeyword] = useState(initialKeyword || "");
-    const handlePageChange = (page) => {
-        router.get(
-            route("invoice.index"),
-            { searchKeyword, page },
-            {
-                preserveState: true,
-                replace: true,
-            }
-        );
-    };
+
     useEffect(() => {
         const timeout = setTimeout(() => {
             router.get(
@@ -93,12 +39,40 @@ console.log("invoices",invoices)
                     replace: true,
                 }
             );
-        }, 200); // Wait 400ms after typing
+        }, 200);
 
-        return () => clearTimeout(timeout); // Clear timeout on new keystroke
+        return () => clearTimeout(timeout);
     }, [searchKeyword]);
 
-    console.log("modalServices", modalServices);
+    const handleOpenModal = (services) => {
+        setModalServices(services);
+        setIsModalOpen(true);
+    };
+
+    function prettifyDate(dateStr) {
+        if (!dateStr) return "N/A";
+
+        const date = new Date(dateStr);
+
+        if (isNaN(date.getTime())) return "N/A";
+
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = date.getFullYear();
+
+        return `${day}/${month}/${year}`;
+    }
+
+    const handlePageChange = (page) => {
+        router.get(
+            route("invoice.index"),
+            { searchKeyword, page },
+            {
+                preserveState: true,
+                replace: true,
+            }
+        );
+    };
 
     const deleteInvoice = () => {
         router.delete(route("invoice.destroy"), {
@@ -116,7 +90,34 @@ console.log("invoices",invoices)
         });
     };
 
-    const generateInvoicePDF = (invoice, data) => {
+    const generateInvoicePDF = (invoice) => {
+        console.log(invoice);
+        let formatted_invoice = JSON.parse(invoice.additional_info);
+        console.log(formatted_invoice);
+        let data = {
+            billTo: invoice.name,
+            date: formatted_invoice.issue_date,
+            paymentMethod:
+                formatted_invoice.bank_details.bank_name == "Cash"
+                    ? "cash"
+                    : "online",
+            receivedBy: formatted_invoice.receiver_details.name,
+            fromUser: "",
+            bankDetails: {
+                bank: formatted_invoice.bank_details.bank_name,
+                branch: formatted_invoice.bank_details.branch_name,
+                accountName: formatted_invoice.bank_details.account_name,
+                accountNumber: formatted_invoice.bank_details.account_number,
+                routingNumber: formatted_invoice.bank_details.routing_number,
+                swiftCode: formatted_invoice.bank_details.swift_code,
+            },
+            financeContact: {
+                name: formatted_invoice.receiver_details.name,
+                designation: formatted_invoice.receiver_details.designation,
+                phone: formatted_invoice.receiver_details.phone,
+                email: formatted_invoice.receiver_details.email,
+            },
+        };
         const doc = new jsPDF("p", "pt", "a4");
         //   doc.text(`Service ID: ${service?.id || "N/A"}`, 20, 20);
         const logoBase644 =
@@ -650,155 +651,8 @@ console.log("invoices",invoices)
         // === Optional: Right Rounded Corner Simulation (white curve) ===
         doc.setFillColor(255, 255, 255);
 
-        doc.save("invoice.pdf");
+        doc.save(`invoice_${invoice.invoice_no}.pdf`);
     };
-    
-    const initialPdfData = {
-    billTo: "",
-    date: "",
-    paymentMethod: "online",
-    receivedBy: "",
-    bankDetails: {
-        bank: "",
-        branch: "",
-        accountName: "",
-        accountNumber: "",
-        routingNumber: "",
-        swiftCode: "",
-    },
-    financeContact: {
-        name: "",
-        designation: "",
-        phone: "",
-        email: "",
-    },
-};
-
-
-    const [pdfErrors, setPdfErrors] = useState(initialPdfData);
-
-// const validatePDFData = () => {
-//     const errors = {};
-
-//     // Basic required fields
-//     if (!pdfData.billTo) {
-//         errors.billTo = "Bill To is required.";
-//     }
-
-//     if (!pdfData.date) {
-//         errors.date = "Date is required.";
-//     }
-
-//     if (!pdfData.paymentMethod) {
-//         errors.paymentMethod = "Payment method is required.";
-//     }
-
-//     // Payment specific fields
-//     if (pdfData.paymentMethod === "cash") {
-//         if (!pdfData.receivedBy) {
-//             errors.receivedBy = "Receiver name is required.";
-//         }
-//     } else if (pdfData.paymentMethod === "online") {
-//         const bankFields = {
-//             bank: "Bank name is required.",
-//             branch: "Branch is required.",
-//             accountName: "Account name is required.",
-//             accountNumber: "Account number is required.",
-//             routingNumber: "Routing number is required.",
-//             swiftCode: "Swift code is required.",
-//         };
-
-//         for (let field in bankFields) {
-//             if (!pdfData.bankDetails[field]) {
-//                 errors[`bankDetails.${field}`] = bankFields[field];
-//             }
-//         }
-//     }
-
-//     // Finance contact fields
-//     const contactFields = {
-//         name: "Contact name is required.",
-//         designation: "Designation is required.",
-//         phone: "Phone number is required.",
-//         email: "Email is required.",
-//     };
-
-//     for (let field in contactFields) {
-//         if (!pdfData.financeContact[field]) {
-//             errors[`financeContact.${field}`] = contactFields[field];
-//         }
-//     }
-
-//     // Set all error messages
-//     setPdfErrors(errors);
-
-//     // Return whether the form is valid
-//     return Object.keys(errors).length === 0;
-// };
-const validatePDFData = () => {
-    const errors = {};
-
-    // Basic required fields
-    if (!pdfData.billTo) {
-        errors.billTo = "Bill To is required.";
-    }
-
-    if (!pdfData.date) {
-        errors.date = "Date is required.";
-    }
-
-    if (!pdfData.paymentMethod) {
-        errors.paymentMethod = "Payment method is required.";
-    }
-
-    // Payment-specific fields
-    if (pdfData.paymentMethod === "cash") {
-        if (!pdfData.receivedBy) {
-            errors.receivedBy = "Receiver name is required.";
-        }
-    } else if (pdfData.paymentMethod === "online") {
-        const bankFields = {
-            bank: "Bank name is required.",
-            branch: "Branch is required.",
-            accountName: "Account name is required.",
-            accountNumber: "Account number is required.",
-            routingNumber: "Routing number is required.",
-            swiftCode: "Swift code is required.",
-        };
-
-        for (let field in bankFields) {
-            if (!pdfData.bankDetails[field]) {
-                errors[`bankDetails.${field}`] = bankFields[field];
-            }
-        }
-    }
-
-    // Finance contact fields
-    const contactFields = {
-        name: "Contact name is required.",
-        designation: "Designation is required.",
-        phone: "Phone number is required.",
-        email: "Email is required.",
-    };
-
-    for (let field in contactFields) {
-        if (!pdfData.financeContact[field]) {
-            errors[`financeContact.${field}`] = contactFields[field];
-        }
-    }
-
-    // Show all error messages
-    setPdfErrors(errors);
-
-    // Automatically clear all error messages after 5 seconds
-    if (Object.keys(errors).length > 0) {
-        setTimeout(() => {
-            setPdfErrors({});
-        }, 5000);
-    }
-
-    return Object.keys(errors).length === 0;
-};
 
     return (
         <AuthenticatedLayout
@@ -810,8 +664,12 @@ const validatePDFData = () => {
             }
         >
             <Head title="Invoice" />
+<<<<<<< HEAD
 
             <div className="p-5">
+=======
+            <div className="py-5">
+>>>>>>> d5201f9b77802b351a857b25a46e3d133a41f8de
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex">
                         <div className="w-full">
@@ -844,7 +702,7 @@ const validatePDFData = () => {
                                         <thead className="bg-white sticky top-[-1px] ">
                                             <tr>
                                                 <th className="py-2 px-4 border-b text-center">
-                                                    Id
+                                                    ID
                                                 </th>
                                                 <th className="py-2 px-4 border-b text-center">
                                                     Invoice No
@@ -878,9 +736,6 @@ const validatePDFData = () => {
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {invoice.name}
                                                         </td>
-                                                        {/* {auth.user.role !==
-                                                        "USER" && (
-                                                        <> */}
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {
                                                                 invoice.service_type
@@ -889,11 +744,15 @@ const validatePDFData = () => {
                                                         <td className="py-2 px-4 border-b text-center">
                                                             {invoice.total}
                                                         </td>
+<<<<<<< HEAD
 
                                                         {/* </>
                                                     )} */}
                                                         <td className="py-2 px-4 border-b text-center flex gap-2 items-center justify-center flex-wrap">
                                                             {/* Edit Icon */}
+=======
+                                                        <td className="py-2 px-4 border-b text-center flex gap-2 items-center justify-center">
+>>>>>>> d5201f9b77802b351a857b25a46e3d133a41f8de
                                                             <Link
                                                                 href={route("invoice.edit", invoice.id)}
                                                                 className="flex items-center justify-center"
@@ -923,10 +782,21 @@ const validatePDFData = () => {
 
                                                             {/* View Invoice Icon */}
                                                             <div
+<<<<<<< HEAD
                                                                 role="button"
                                                                 onClick={() => {
                                                                 setSelectedInvoice(invoice);
                                                                 setShowPDFModal(true);
+=======
+                                                                as="button"
+                                                                onClick={() => {
+                                                                    setSelectedInvoice(
+                                                                        invoice
+                                                                    );
+                                                                    generateInvoicePDF(
+                                                                        selectedInvoice
+                                                                    );
+>>>>>>> d5201f9b77802b351a857b25a46e3d133a41f8de
                                                                 }}
                                                                 className="flex items-center justify-center"
                                                             >
@@ -943,7 +813,7 @@ const validatePDFData = () => {
                                                                 onClick={() => handleOpenModal(invoice.services)}
                                                                 className="bg-green-500 hover:bg-green-600 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
                                                             >
-                                                                Services
+                                                                Details
                                                             </PrimaryButton>
                                                             </td>
 
@@ -952,942 +822,12 @@ const validatePDFData = () => {
                                             )}
                                         </tbody>
                                     </table>
-                                    {showPDFModal && (
-                                        <div
-                                            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
-                                            onClick={() => {
-                                                setIsModalOpen(false);
-                                            }}
-                                        >
-                                            <div
-                                                className="bg-white w-4/5 max-w-5xl h-[90vh] p-8 overflow-auto rounded-2xl shadow-2xl space-y-6 relative"
-                                                onClick={(e) =>
-                                                    e.stopPropagation()
-                                                }
-                                            >
-                                                <h2 className="text-2xl font-bold text-gray-800 border-b pb-3">
-                                                    Invoice Details
-                                                </h2>
-
-                                                {/* 1. Bill To & Date */}
-                                                <div className="grid grid-cols-2 gap-6">
-                                                    <div>
-                                                        <label className="block text-sm font-semibold text-gray-700">
-                                                            Bill To
-                                                        </label>
-                                                        <input
-                                                            type="text"
-                                                            placeholder="Enter client or company name"
-                                                            value={
-                                                                pdfData.billTo
-                                                            }
-                                                            required
-                                                            onChange={(e) =>
-                                                                setPdfData({
-                                                                    ...pdfData,
-                                                                    billTo: e
-                                                                        .target
-                                                                        .value,
-                                                                })
-                                                            }
-                                                            className="mt-1 w-full  border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring focus:border-blue-300"
-                                                        />
-                                                        {pdfErrors.billTo && (
-    <p className="text-red-500 text-sm mt-1">{pdfErrors.billTo}</p>
-)}
-                                                    </div>
-
-                                                    <div>
-                                                        <label className="block text-sm font-semibold text-gray-700">
-                                                            Date
-                                                        </label>
-                                                        <input
-                                                            type="date"
-                                                            placeholder="Select invoice date"
-                                                            value={pdfData.date}
-                                                            required
-                                                            onChange={(e) =>
-                                                                setPdfData({
-                                                                    ...pdfData,
-                                                                    date: e
-                                                                        .target
-                                                                        .value,
-                                                                })
-                                                            }
-                                                            className="mt-1 w-full border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring focus:border-blue-300"
-                                                        />
-                                                          {pdfErrors.date && (
-        <p className="text-red-500 text-sm mt-1">{pdfErrors.date}</p>
-    )}
-                                                    </div>
-                                                </div>
-
-                                                {/* 2. Payment Method */}
-                                                <div>
-                                                    <label className="block text-sm font-semibold mb-2 text-gray-700">
-                                                        Payment Method
-                                                    </label>
-                                                    <div className="flex items-center gap-6">
-                                                        <label className="inline-flex items-center gap-2 text-sm">
-                                                            <input
-                                                                type="radio"
-                                                                value="online"
-                                                                required
-                                                                checked={
-                                                                    pdfData.paymentMethod ===
-                                                                    "online"
-                                                                }
-                                                                onChange={(e) =>
-                                                                    setPdfData({
-                                                                        ...pdfData,
-                                                                        paymentMethod:
-                                                                            e
-                                                                                .target
-                                                                                .value,
-                                                                    })
-                                                                }
-                                                            />
-                                                            Online
-                                                        </label>
-                                                        <label className="inline-flex items-center gap-2 text-sm">
-                                                            <input
-                                                                type="radio"
-                                                                value="cash"
-                                                                required
-                                                                checked={
-                                                                    pdfData.paymentMethod ===
-                                                                    "cash"
-                                                                }
-                                                                onChange={(e) =>
-                                                                    setPdfData({
-                                                                        ...pdfData,
-                                                                        paymentMethod:
-                                                                            e
-                                                                                .target
-                                                                                .value,
-                                                                    })
-                                                                }
-                                                            />
-                                                            Cash
-                                                        </label>
-                                                    </div>
-                                                </div>
-
-                                                {/* 3. Received By or Bank Info */}
-                                                {pdfData.paymentMethod ===
-                                                "cash" ? (
-                                                    <div className="grid grid-cols-2 gap-6">
-                                                        <div className="bg-gray-50 p-4 rounded-md">
-                                                            <label className="block text-sm font-semibold text-gray-700">
-                                                                Cash Received By
-                                                            </label>
-                                                            <input
-                                                                type="text"
-                                                                placeholder="Enter receiver's name"
-                                                                required
-                                                                value={
-                                                                    pdfData.receivedBy
-                                                                }
-                                                                onChange={(e) =>
-                                                                    setPdfData({
-                                                                        ...pdfData,
-                                                                        receivedBy:
-                                                                            e
-                                                                                .target
-                                                                                .value,
-                                                                    })
-                                                                }
-                                                                className="mt-1 w-full border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring focus:border-blue-300"
-                                                            />
-                                                            {pdfErrors.receivedBy && (
-                <p className="text-red-500 text-sm mt-1">
-                    {pdfErrors.receivedBy}
-                </p>
-            )}
-                                                        </div>
-                                                    </div>
-                                                ) : (
-                                                    <div className="bg-gray-50 p-4 rounded-md">
-                                                        <h3 className="text-sm font-semibold mb-4 text-gray-700">
-                                                            Online Bank Transfer
-                                                            Details
-                                                        </h3>
-                                                        <div className="grid grid-cols-2 gap-6">
-                                                            {[
-                                                                {
-                                                                    label: "Bank",
-                                                                    key: "bank",
-                                                                    placeholder:
-                                                                        "Enter bank name",
-                                                                },
-                                                                {
-                                                                    label: "Branch",
-                                                                    key: "branch",
-                                                                    placeholder:
-                                                                        "Enter branch location",
-                                                                },
-                                                                {
-                                                                    label: "Account Name",
-                                                                    key: "accountName",
-                                                                    placeholder:
-                                                                        "Enter account name",
-                                                                },
-                                                                {
-                                                                    label: "Account Number",
-                                                                    key: "accountNumber",
-                                                                    placeholder:
-                                                                        "Enter account number",
-                                                                },
-                                                                {
-                                                                    label: "Routing Number",
-                                                                    key: "routingNumber",
-                                                                    placeholder:
-                                                                        "Enter routing number",
-                                                                },
-                                                                {
-                                                                    label: "Swift Code",
-                                                                    key: "swiftCode",
-                                                                    placeholder:
-                                                                        "Enter swift code",
-                                                                },
-                                                            ].map(
-                                                                ({
-                                                                    label,
-                                                                    key,
-                                                                    placeholder,
-                                                                }) => (
-                                                                    <div
-                                                                        key={
-                                                                            key
-                                                                        }
-                                                                    >
-                                                                        <label className="block text-sm font-medium text-gray-700">
-                                                                            {
-                                                                                label
-                                                                            }
-                                                                        </label>
-                                                                        <input
-                                                                            type="text"
-                                                                            required
-                                                                            placeholder={
-                                                                                placeholder
-                                                                            }
-                                                                            value={
-                                                                                pdfData
-                                                                                    .bankDetails[
-                                                                                    key
-                                                                                ]
-                                                                            }
-                                                                            onChange={(
-                                                                                e
-                                                                            ) =>
-                                                                                setPdfData(
-                                                                                    {
-                                                                                        ...pdfData,
-                                                                                        bankDetails:
-                                                                                            {
-                                                                                                ...pdfData.bankDetails,
-                                                                                                [key]: e
-                                                                                                    .target
-                                                                                                    .value,
-                                                                                            },
-                                                                                    }
-                                                                                )
-                                                                            }
-                                                                            className="mt-1 w-full border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring focus:border-blue-300"
-                                                                        />
-                                                                          {pdfErrors[`bankDetails.${key}`] && (
-            <p className="text-red-500 text-sm mt-1">{pdfErrors[`bankDetails.${key}`]}</p>
-        )}
-                                                                    </div>
-                                                                )
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {/* 4. Finance Contact */}
-                                                <div className=" rounded-md">
-                                                    <h3 className="text-sm font-semibold mb-4 text-gray-700">
-                                                        Finance Contact Details
-                                                    </h3>
-                                                    <div className="grid grid-cols-2 gap-6">
-                                                        {[
-                                                            {
-                                                                label: "Name",
-                                                                key: "name",
-                                                                placeholder:
-                                                                    "Enter full name",
-                                                            },
-                                                            {
-                                                                label: "Designation",
-                                                                key: "designation",
-                                                                placeholder:
-                                                                    "Enter designation",
-                                                            },
-                                                            {
-                                                                label: "Phone",
-                                                                key: "phone",
-                                                                placeholder:
-                                                                    "Enter phone number",
-                                                            },
-                                                            {
-                                                                label: "Email",
-                                                                key: "email",
-                                                                placeholder:
-                                                                    "Enter email address",
-                                                            },
-                                                        ].map(
-                                                            ({
-                                                                label,
-                                                                key,
-                                                                placeholder,
-                                                            }) => (
-                                                                <div key={key}>
-                                                                    <label className="block text-sm font-medium text-gray-700">
-                                                                        {label}
-                                                                    </label>
-                                                                    <input
-                                                                        type="text"
-                                                                        required
-                                                                        placeholder={
-                                                                            placeholder
-                                                                        }
-                                                                        value={
-                                                                            pdfData
-                                                                                .financeContact[
-                                                                                key
-                                                                            ]
-                                                                        }
-                                                                        onChange={(
-                                                                            e
-                                                                        ) =>
-                                                                            setPdfData(
-                                                                                {
-                                                                                    ...pdfData,
-                                                                                    financeContact:
-                                                                                        {
-                                                                                            ...pdfData.financeContact,
-                                                                                            [key]: e
-                                                                                                .target
-                                                                                                .value,
-                                                                                        },
-                                                                                }
-                                                                            )
-                                                                        }
-                                                                        className="mt-1 w-full border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring focus:border-blue-200"
-                                                                    />
-                                                                     {pdfErrors[`financeContact.${key}`] && (
-                    <p className="text-red-500 text-sm mt-1">
-                        {pdfErrors[`financeContact.${key}`]}
-                    </p>
-                )}
-                                                                </div>
-                                                            )
-                                                        )}
-                                                    </div>
-                                                </div>
-
-                                                {/* 5. Action Buttons */}
-                                                <div className="flex justify-end gap-3 pt-4 border-t mt-4 pt-6">
-                                                    <button
-                                                        onClick={() =>
-                                                            setShowPDFModal(
-                                                                false
-                                                            )
-                                                        }
-                                                        className="px-5 py-2 rounded-md bg-gray-400 text-white font-semibold hover:bg-gray-500 transition"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        // onClick={() => {
-                                                        //     setShowPDFModal(
-                                                        //         false
-                                                        //     );
-                                                        //     generateInvoicePDF(
-                                                        //         selectedInvoice,
-                                                        //         pdfData
-                                                        //     );
-                                                        // }}
-                                                        onClick={() => {
-                                                                if (validatePDFData()) {
-                                                                    setShowPDFModal(false);
-                                                                    generateInvoicePDF(selectedInvoice, pdfData);
-
-                                                                    // Reset form after download
-                                                                    setPdfData(initialPdfData);
-                                                                    setPdfErrors({});
-                                                                }
-                                                            }}
-                                                        className="px-5 py-2 rounded-md bg-green-600 text-white font-semibold hover:bg-green-700 transition"
-                                                    >
-                                                        Download PDF
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {isModalOpen && (
-                                        <div
-                                            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
-                                            onClick={() => {
-                                                setIsModalOpen(false);
-                                            }}
-                                        >
-                                            <div
-                                                className="bg-white w-3/5 h-4/5 p-8 overflow-auto rounded-lg shadow-xl relative"
-                                                onClick={(e) =>
-                                                    e.stopPropagation()
-                                                }
-                                            >
-                                                {modalServices.length > 0 ? (
-                                                    <table className="table-auto w-full border-collapse text-center">
-                                                        <thead>
-                                                            <tr className="bg-gray-100">
-                                                                <th className="py-2 px-4 border-b text-center">
-                                                                    ID
-                                                                </th>
-                                                                <th className="py-2 px-4 border-b text-center">
-                                                                    Issue Date
-                                                                </th>
-                                                               
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Travel
-                                                                            Date
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Travel
-                                                                            Sector
-                                                                        </th>
-                                                                 
-                                                                <th className="py-2 px-4 border-b text-center">
-                                                                    Client /
-                                                                    Company Name
-                                                                </th>
-                                                                <th className="py-2 px-4 border-b text-center">
-                                                                    Vendor /
-                                                                    Company Name
-                                                                </th>
-                                                                <th className="py-2 px-4 border-b text-center">
-                                                                    Pax Name
-                                                                </th>
-                                                               
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Passport
-                                                                            No
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Mobile
-                                                                            No
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Service
-                                                                            Type
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Cost
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Sale
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Profit
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Client
-                                                                            Payment
-                                                                            Amount
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Client
-                                                                            Payment
-                                                                            Status
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Vendor
-                                                                            Payment
-                                                                            Amount
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Vendor
-                                                                            Payment
-                                                                            Status
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Pax
-                                                                            Type
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Family/Group
-                                                                            Name
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Note
-                                                                        </th>
-                                                                        {auth
-                                                                            .user
-                                                                            .role ===
-                                                                            "ACCOUNTANT" && (
-                                                                            <th className="py-2 px-4 border-b text-center">
-                                                                                Added
-                                                                                By
-                                                                            </th>
-                                                                        )}
-                                                                       {auth.user.role ===
-                                                        "USER" && (
-                                                        <th className="py-2 px-4 border-b text-center">
-                                                            Reviewed By
-                                                        </th>
-                                                    )}
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Ledger
-                                                                            Status
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Visa
-                                                                            Status
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Customer
-                                                                            Paid
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Customer
-                                                                            Due
-                                                                        </th>
-                                                                
-                                                               
-                                                          
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Ticket
-                                                                            No
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            PNR
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Airlines
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Cabin
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Base
-                                                                            Fare
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Gross
-                                                                            Fare
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Sell
-                                                                            Price
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Taxes
-                                                                            &
-                                                                            Sub
-                                                                            Charges
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Discount
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Commission
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Total
-                                                                            Amount
-                                                                        </th>
-                                                                        <th className="py-2 px-4 border-b text-center">
-                                                                            Invoice/Bill
-                                                                            Status
-                                                                        </th>
-                                                               
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            {modalServices.map(
-                                                                (
-                                                                    service,
-                                                                    index
-                                                                ) => (
-                                                                    <tr
-                                                                        key={
-                                                                            index
-                                                                        }
-                                                                    >
-                                                                        <td className="py-2 px-4 border-b text-center">
-                                                                            {
-                                                                                service.id
-                                                                            }
-                                                                        </td>
-                                                                        <td className="py-2 px-4 border-b text-center">
-                                                                            {prettifyDate(
-                                                                                service.issueDate ||
-                                                                                    "N/A"
-                                                                            )}
-                                                                        </td>
-                                                                      
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {prettifyDate(
-                                                                                        service.travel_date ||
-                                                                                            "N/A"
-                                                                                    )}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.sector ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                       
-                                                                        <td className="py-2 px-4 border-b text-center">
-                                                                            {service
-                                                                                .client
-                                                                                ?.name ||
-                                                                                "N/A"}
-                                                                        </td>
-                                                                        <td className="py-2 px-4 border-b text-center">
-                                                                            {service
-                                                                                .vendor
-                                                                                ?.name ||
-                                                                                "N/A"}
-                                                                        </td>
-                                                                        <td className="py-2 px-4 border-b text-center">
-                                                                            {service.customerName ||
-                                                                                "N/A"}
-                                                                        </td>
-                                                                      
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.passportNo ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.mobileNo ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {
-                                                                                        service.service
-                                                                                    }
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.cost ??
-                                                                                        0
-                                                                                    )
-                                                                                        .toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        )}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.sale ??
-                                                                                        0
-                                                                                    )
-                                                                                        .toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        )}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.profit ??
-                                                                                        0
-                                                                                    )
-                                                                                        .toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        )}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.payment_amount ??
-                                                                                        0
-                                                                                    )
-                                                                                        .toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        )}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    <div
-                                                                                        className={`inline-block ${
-                                                                                            service.payment_status ===
-                                                                                            "Paid"
-                                                                                                ? "bg-green-500"
-                                                                                                : service.payment_status ===
-                                                                                                  "Not Paid"
-                                                                                                ? "bg-red-500"
-                                                                                                : "bg-yellow-500"
-                                                                                        } text-sm text-white rounded-full px-4`}
-                                                                                        style={{
-                                                                                            whiteSpace:
-                                                                                                "nowrap",
-                                                                                        }}
-                                                                                    >
-                                                                                        {
-                                                                                            service.payment_status
-                                                                                        }
-                                                                                    </div>
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.payment_amount_vendor ??
-                                                                                        0
-                                                                                    )
-                                                                                        .toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        )}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    <div
-                                                                                        className={`inline-block ${
-                                                                                            service.payment_status_vendor ===
-                                                                                            "Paid"
-                                                                                                ? "bg-green-500"
-                                                                                                : service.payment_status_vendor ===
-                                                                                                  "Not Paid"
-                                                                                                ? "bg-red-500"
-                                                                                                : "bg-yellow-500"
-                                                                                        } text-sm text-white rounded-full px-4`}
-                                                                                        style={{
-                                                                                            whiteSpace:
-                                                                                                "nowrap",
-                                                                                        }}
-                                                                                    >
-                                                                                        {
-                                                                                            service.payment_status_vendor
-                                                                                        }
-                                                                                    </div>
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.paxType ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.paxTypeName ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.remarks ||
-                                                                                        "N/A"}
-                                                                                </td>
-
-                                                                               {auth.user
-                                                                    .role ===
-                                                                    "ACCOUNTANT" && (
-                                                                    <td className="py-2 px-4 border-b text-center">
-                                                                        {
-                                                                            service
-                                                                                .added_by
-                                                                                ?.name
-                                                                        }
-                                                                    </td>
-                                                                )}
-
-                                                                                {auth
-                                                                                    .user
-                                                                                    .role ===
-                                                                                    "USER" && (
-                                                                                    <td className="py-2 px-4 border-b text-center">
-                                                                                        {service.reviewer
-                                                                                            ? service
-                                                                                                  .reviewer
-                                                                                                  .name
-                                                                                            : "N/A"}
-                                                                                    </td>
-                                                                                )}
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    <div
-                                                                                        className={`inline-block ${
-                                                                                            service.status ===
-                                                                                            "APPROVED"
-                                                                                                ? "bg-green-500"
-                                                                                                : service.status ===
-                                                                                                  "REJECTED"
-                                                                                                ? "bg-red-500"
-                                                                                                : "bg-yellow-500"
-                                                                                        } text-sm text-white rounded-full px-4`}
-                                                                                    >
-                                                                                        {
-                                                                                            service.status
-                                                                                        }
-                                                                                    </div>
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    <div
-                                                                                        className={`inline-block ${
-                                                                                            service.visa_status ===
-                                                                                            "APPROVED"
-                                                                                                ? "bg-green-500 text-white"
-                                                                                                : service.visa_status ===
-                                                                                                  "REJECTED"
-                                                                                                ? "bg-red-500 text-white"
-                                                                                                : service.visa_status ===
-                                                                                                      "PENDING" ||
-                                                                                                  "SUBMITTED"
-                                                                                                ? "bg-yellow-500 text-white"
-                                                                                                : "text-black"
-                                                                                        } text-sm rounded-full px-4`}
-                                                                                    >
-                                                                                        {service.visa_status
-                                                                                            ? service.visa_status ||
-                                                                                              "N/A"
-                                                                                            : "N/A"}
-                                                                                    </div>
-                                                                                    {/* {service.visa_status
-                                                                                                   ? service.visa_status ||
-                                                                                                     "N/A"
-                                                                                                   : "N/A"} */}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.invoice
-                                                                                        ? service
-                                                                                              .invoice
-                                                                                              .paid ||
-                                                                                          "N/A"
-                                                                                        : "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.invoice
-                                                                                        ? service
-                                                                                              .invoice
-                                                                                              .due ||
-                                                                                          "N/A"
-                                                                                        : "N/A"}
-                                                                                </td>
-                                                                         
-                                                                        
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.ticket_no ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.pnr ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.airlines ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {service.cabin ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.baseFare ??
-                                                                                        0
-                                                                                    )
-                                                                                        ?.toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        ) ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.grossFare ??
-                                                                                        0
-                                                                                    )
-                                                                                        ?.toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        ) ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.sale ??
-                                                                                        0
-                                                                                    )
-                                                                                        .toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        )}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.penalty ??
-                                                                                        0
-                                                                                    )
-                                                                                        ?.toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        ) ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.gross_profit ??
-                                                                                        0
-                                                                                    )
-                                                                                        .toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        )}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.com ??
-                                                                                        0
-                                                                                    )
-                                                                                        ?.toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        ) ||
-                                                                                        "N/A"}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                    {(
-                                                                                        service.final_cost ??
-                                                                                        0
-                                                                                    )
-                                                                                        .toString()
-                                                                                        .replace(
-                                                                                            /\B(?=(\d{3})+(?!\d))/g,
-                                                                                            ","
-                                                                                        )}
-                                                                                </td>
-                                                                                <td className="py-2 px-4 border-b text-center">
-                                                                                 {!service.billStatus || service.billStatus === "NULL" ? "N/A" : service.billStatus}
-
-                                                                                </td>
-                                                                       
-                                                                    </tr>
-                                                                )
-                                                            )}
-                                                        </tbody>
-                                                    </table>
-                                                ) : (
-                                                    <p>
-                                                        No services linked to
-                                                        this invoice.
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
                                 </div>
                             ) : (
                                 <h3 className="text-center">No data</h3>
                             )}
 
+                            {/* pagination */}
                             {invoices.total > 50 && (
                                  <Pagination
                                  currentPage={invoices.current_page}
@@ -1912,6 +852,123 @@ const validatePDFData = () => {
                     </div>
                 </div>
             </div>
+
+            {/* details modal */}
+            <Modal show={isModalOpen} onClose={() => setIsModalOpen(false)}>
+                <div className="p-6">
+                    <h2 className="text-lg font-medium text-gray-900">
+                        Service list of Invoice{" "}
+                    </h2>
+                    <div className="mt-2">
+                        {modalServices.length > 0 ? (
+                            <table className="table-auto w-full border-collapse text-center">
+                                <thead>
+                                    <tr className="bg-gray-100">
+                                        <th className="py-2 px-4 border-b text-center">
+                                            ID
+                                        </th>
+                                        <th className="py-2 px-4 border-b text-center">
+                                            Issue Date
+                                        </th>
+                                        <th className="py-2 px-4 border-b text-center">
+                                            Vendor
+                                        </th>
+                                        <th className="py-2 px-4 border-b text-center">
+                                            Pax Name
+                                        </th>
+                                        <th className="py-2 px-4 border-b text-center">
+                                            Service Type
+                                        </th>
+                                        <th className="py-2 px-4 border-b text-center">
+                                            Cost
+                                        </th>
+                                        <th className="py-2 px-4 border-b text-center">
+                                            Sale
+                                        </th>
+                                        <th className="py-2 px-4 border-b text-center">
+                                            Profit
+                                        </th>
+                                        <th className="py-2 px-4 border-b text-center">
+                                            Status
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {modalServices.map((service, index) => (
+                                        <tr key={index}>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                {service.id}
+                                            </td>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                {prettifyDate(
+                                                    service.issueDate || "N/A"
+                                                )}
+                                            </td>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                {service.vendor?.name || "N/A"}
+                                            </td>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                {service.customerName || "N/A"}
+                                            </td>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                {service.service}
+                                            </td>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                {(service.cost ?? 0)
+                                                    .toString()
+                                                    .replace(
+                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                        ","
+                                                    )}
+                                            </td>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                {(service.sale ?? 0)
+                                                    .toString()
+                                                    .replace(
+                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                        ","
+                                                    )}
+                                            </td>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                {(service.profit ?? 0)
+                                                    .toString()
+                                                    .replace(
+                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                        ","
+                                                    )}
+                                            </td>
+                                            <td className="py-2 px-4 border-b text-center">
+                                                <div
+                                                    className={`inline-block ${
+                                                        service.status ===
+                                                        "APPROVED"
+                                                            ? "bg-green-500"
+                                                            : service.status ===
+                                                              "REJECTED"
+                                                            ? "bg-red-500"
+                                                            : "bg-yellow-500"
+                                                    } text-sm text-white rounded-full px-4`}
+                                                >
+                                                    {service.status}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        ) : (
+                            <p>No services linked to this invoice.</p>
+                        )}
+                    </div>
+                    <div className="mt-6 flex justify-end">
+                        <SecondaryButton onClick={() => setIsModalOpen(false)}>
+                            Close
+                        </SecondaryButton>
+                    </div>
+                </div>
+            </Modal>
+
+            {/* delete modal */}
             <Modal
                 show={showDeleteModal}
                 onClose={() => setShowDeleteModal(false)}

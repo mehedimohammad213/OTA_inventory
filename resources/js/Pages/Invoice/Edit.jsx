@@ -5,121 +5,200 @@ import TextInput from "@/Components/TextInput.jsx";
 import InputError from "@/Components/InputError.jsx";
 import PrimaryButton from "@/Components/PrimaryButton.jsx";
 import { useState, useEffect } from "react";
-import { router, usePage } from "@inertiajs/react";
-export default function Edit({ auth, invoice, services }) {
-    const { props } = usePage();
-    const [searchQuery, setSearchQuery] = useState(props.searchKeyword || "");
-    const [selectedFilter, setSelectedFilter] = useState(
-        props.filteredService || "All"
-    );
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalType, setModalType] = useState(null);
-    const [currentRowIndex, setCurrentRowIndex] = useState(null);
+
+export default function Create({ auth, invoice, clients }) {
+    const [services_for_client, setServices_for_client] = useState([]);
+    const [loadingServices, setLoadingServices] = useState(false);
+    const [serviceIdSearch, setServiceIdSearch] = useState("");
+    const [serviceTypeFilter, setServiceTypeFilter] = useState("");
     const [selectedRows, setSelectedRows] = useState([]);
-    const { data, setData, post, patch, processing, errors } = useForm({
-        invoice_no: invoice.invoice_no || "",
-        name: invoice.name || "",
-        service_type: invoice.service_type || "",
-        total: invoice.total || "",
+
+    const { data, setData, patch, processing, errors, reset } = useForm({
+        invoice_no: invoice.invoice_no,
+        service_type: invoice.service_type,
+        total: invoice.total,
+        selectedServiceIds: invoice.services.map((item) => item.id),
+        additional_info: JSON.parse(invoice.additional_info),
     });
 
-    //   function handleSubmit(e) {
-    //     e.preventDefault();
-    //     patch(route('invoice.update', invoice.id));
-    //   }
+    useEffect(() => {
+        if (data.additional_info.client_details.id) {
+            handleClientChange({
+                target: { value: data.additional_info.client_details.id },
+            });
+        }
+    }, []); // Empty dependency array ensures this runs once on mount
+
+    const bankList = [
+        {
+            id: 1,
+            account_name: "",
+            account_number: "",
+            bank_name: "Cash",
+            branch_name: "",
+            routing_number: "",
+            swift_code: "",
+        },
+        {
+            id: 2,
+            account_name: "Navigator Tourism",
+            account_number: "8765435678765",
+            bank_name: "Brac Bank",
+            branch_name: "Gulshan North",
+            routing_number: "765674",
+            swift_code: "SWTRERERRW",
+        },
+        {
+            id: 3,
+            account_name: "Navigator Tourism",
+            account_number: "8765435678765",
+            bank_name: "Prime Bank",
+            branch_name: "Gulshan North",
+            routing_number: "765674",
+            swift_code: "SWTRERERRW",
+        },
+        {
+            id: 4,
+            account_name: "Navigator Tourism",
+            account_number: "8765435678765",
+            bank_name: "UCBL",
+            branch_name: "Gulshan North",
+            routing_number: "765674",
+            swift_code: "SWTRERERRW",
+        },
+    ];
+
+    const receiverList = [
+        {
+            id: 1,
+            name: "Mr. Rahim",
+            designation: "Accountant",
+            phone: "8765434567543",
+            email: "trertytrew@gmail.com",
+        },
+        {
+            id: 2,
+            name: "Mr. Karim",
+            designation: "Accountant",
+            phone: "987654587654",
+            email: "uytrjuyt@gmail.com",
+        },
+        {
+            id: 3,
+            name: "Mr. Halim",
+            designation: "Accountant",
+            phone: "3456765432345t",
+            email: "trertgtrew@gmail.com",
+        },
+    ];
+
+    function prettifyDate(dateStr) {
+        if (!dateStr) return "N/A";
+        const date = new Date(dateStr);
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+    }
+
     function handleSubmit(e) {
         e.preventDefault();
 
-        // 👉 Log selected service IDs
-        console.log("Selected Service IDs:", selectedRows);
-
-        // You can post it along with your invoice data:
         patch(route("invoice.update", invoice.id), {
             data: {
                 ...data,
-                service_ids: selectedRows, // <-- send selected service IDs
+                service_ids: selectedRows,
             },
         });
     }
-    console.log("invoice", invoice);
+
+    const handleClientChange = async (e) => {
+        const selectedId = e.target.value;
+
+        const selectedClient = clients.find(
+            (client) => String(client.id) === String(selectedId)
+        );
+        setData((prev) => ({
+            ...prev,
+            additional_info: {
+                ...prev.additional_info,
+                client_details: {
+                    id: selectedId,
+                    name: selectedClient ? selectedClient.name : "",
+                },
+            },
+        }));
+
+        setLoadingServices(true);
+        setServices_for_client([]);
+
+        if (selectedId) {
+            const res = await fetch(`/api/client/${selectedId}/services`);
+            const data = await res.json();
+            setServices_for_client(data);
+            const selectedServices = data.filter((s) =>
+                data.selectedServiceIds.includes(s.id)
+            );
+            const totalSale = selectedServices.reduce(
+                (sum, s) => sum + (Number(s.sale) || 0),
+                0
+            );
+            setData("total", totalSale);
+        } else {
+            setData("total", 0);
+        }
+        setLoadingServices(false);
+    };
+
+    const handleServiceCheckbox = (serviceId) => (e) => {
+        let updatedIds;
+        if (e.target.checked) {
+            updatedIds = [...data.selectedServiceIds, serviceId];
+        } else {
+            updatedIds = data.selectedServiceIds.filter(
+                (id) => id !== serviceId
+            );
+        }
+        setData("selectedServiceIds", updatedIds);
+
+        const selectedServices = services_for_client.filter((s) =>
+            updatedIds.includes(s.id)
+        );
+        const totalSale = selectedServices.reduce(
+            (sum, s) => sum + (Number(s.sale) || 0),
+            0
+        );
+        setData("total", totalSale);
+    };
+
     function prettifyDate(dateStr) {
         if (!dateStr) return "N/A";
         const date = new Date(dateStr);
         const day = String(date.getDate()).padStart(2, "0");
-        const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-indexed
+        const month = String(date.getMonth() + 1).padStart(2, "0");
         const year = date.getFullYear();
         return `${day}/${month}/${year}`;
     }
-    const handleButtonClick = (services, e, index) => {
-        e?.preventDefault();
-        setSelectedRows(services.tagged_services || []); // Or your logic
-        setIsModalOpen(true);
-    };
-    function prettifyDate(dateStr) {
-        if (!dateStr) return "N/A";
-        const date = new Date(dateStr);
-        const day = String(date.getDate()).padStart(2, "0");
-        const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-indexed
-        const year = date.getFullYear();
-        return `${day}/${month}/${year}`;
-    }
-    const handleSearchChange = (e) => {
-        const value = e.target.value;
-        setSearchQuery(value);
-        router.get(
-            route("invoice.edit", invoice.id),
-            {
-                searchKeyword: value,
-                filteredService: selectedFilter,
-            },
-            {
-                preserveState: true,
-                replace: true,
-            }
-        );
-    };
 
-    const handleFilterChange = (e) => {
-        const value = e.target.value;
-        setSelectedFilter(value);
-        router.get(
-            route("invoice.edit", invoice.id),
-            {
-                searchKeyword: searchQuery,
-                filteredService: value,
-            },
-            {
-                preserveState: true,
-                replace: true,
-            }
-        );
-    };
+    const filteredServices = services_for_client.filter(
+        (s) =>
+            (serviceIdSearch === "" ||
+                String(s.id).includes(serviceIdSearch.trim())) &&
+            (serviceTypeFilter === "" || s.service === serviceTypeFilter)
+    );
 
-    const handlePageChange = (page) => {
-        router.get(
-            route("invoice.edit", invoice.id),
-            {
-                page,
-                searchKeyword: searchQuery, // 🔄 FIXED: use searchQuery
-                filteredService: selectedFilter,
-            },
-            {
-                preserveState: true,
-                replace: true,
-            }
-        );
-    };
     return (
         <AuthenticatedLayout
             user={auth.user}
             header={
                 <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Invoice
+                    Edit Invoice
                 </h2>
             }
         >
-            <Head title="Invoice" />
+            <Head title="Edit Invoice" />
 
+<<<<<<< HEAD
            <div className="py-5 px-4 sm:px-6">
     <div className="max-w-7xl mx-auto">
         <Link
@@ -601,6 +680,501 @@ export default function Edit({ auth, invoice, services }) {
                             </button>
                         </div>
                     )}
+=======
+            <div className="py-5">
+                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
+                    <Link
+                        href={route("invoice.index")}
+                        className="bg-blue-500 mr-5 text-xs font-bold text-white uppercase px-2 h-9 w-32 rounded-md flex items-center justify-center mb-5"
+                    >
+                        Back
+                    </Link>
+                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                        <div className="p-6 text-gray-900">
+                            <h2 className="mb-5 font-semibold">Edit invoice</h2>
+                            <form onSubmit={handleSubmit}>
+                                <div className="flex space-x-4">
+                                    <div className="w-1/2">
+                                        <InputLabel
+                                            htmlFor="invoice_no"
+                                            value={
+                                                <>
+                                                    Invoice No
+                                                    <span className="text-red-400">
+                                                        {" "}
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
+                                        />
+                                        <TextInput
+                                            id="invoice_no"
+                                            type="text"
+                                            name="invoice_no"
+                                            value={data.invoice_no}
+                                            className="mt-1 block w-full"
+                                            autoComplete="invoice_no"
+                                            isFocused={true}
+                                            required
+                                            disabled
+                                            onChange={(e) =>
+                                                setData(
+                                                    "invoice_no",
+                                                    e.target.value
+                                                )
+                                            }
+                                        />
+                                        <InputError
+                                            message={errors.invoice_no}
+                                            className="mt-2"
+                                        />
+                                    </div>
+                                    <div className="w-1/2">
+                                        <InputLabel
+                                            htmlFor="client_id"
+                                            value={
+                                                <>
+                                                    Client
+                                                    <span className="text-red-400">
+                                                        {" "}
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
+                                        />
+                                        <select
+                                            id="client_id"
+                                            name="client_id"
+                                            value={
+                                                data.additional_info
+                                                    .client_details.id || ""
+                                            }
+                                            onChange={handleClientChange}
+                                            className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring focus:ring-indigo-200"
+                                            required
+                                            disabled
+                                        >
+                                            <option value="" disabled>
+                                                Select a client
+                                            </option>
+                                            {clients.map((client) => (
+                                                <option
+                                                    key={client.id}
+                                                    value={client.id}
+                                                >
+                                                    {client.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        <InputError
+                                            message={errors.client_id}
+                                            className="mt-2"
+                                        />
+                                    </div>
+                                    <div className="w-1/2">
+                                        <InputLabel
+                                            htmlFor="total"
+                                            value={
+                                                <>
+                                                    Total
+                                                    <span className="text-red-400">
+                                                        {" "}
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
+                                        />
+                                        <TextInput
+                                            id="total"
+                                            type="text"
+                                            name="total"
+                                            value={
+                                                data.total
+                                                    ? Number(
+                                                          data.total
+                                                      ).toLocaleString()
+                                                    : "0"
+                                            }
+                                            onChange={(e) =>
+                                                setData("total", e.target.value)
+                                            }
+                                            className="mt-1 block w-full"
+                                            autoComplete="total"
+                                            required
+                                            disabled
+                                        />
+                                        <InputError
+                                            message={errors.total}
+                                            className="mt-2"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex space-x-4 mt-3">
+                                    <div className="w-1/2">
+                                        <InputLabel
+                                            htmlFor="payment_method"
+                                            value={
+                                                <>
+                                                    Payment Method
+                                                    <span className="text-red-400">
+                                                        {" "}
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
+                                        />
+                                        <select
+                                            id="bank_select"
+                                            className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring focus:ring-indigo-200"
+                                            value={
+                                                data.additional_info
+                                                    ?.bank_details?.id || ""
+                                            }
+                                            required
+                                            onChange={(e) => {
+                                                const selectedBank =
+                                                    bankList.find(
+                                                        (b) =>
+                                                            b.id ===
+                                                            Number(
+                                                                e.target.value
+                                                            )
+                                                    );
+                                                setData((prev) => ({
+                                                    ...prev,
+                                                    additional_info: {
+                                                        ...prev.additional_info,
+                                                        bank_details:
+                                                            selectedBank
+                                                                ? selectedBank
+                                                                : {
+                                                                      id: "",
+                                                                      account_name:
+                                                                          "",
+                                                                      account_number:
+                                                                          "",
+                                                                      bank_name:
+                                                                          "",
+                                                                      branch_name:
+                                                                          "",
+                                                                      routing_number:
+                                                                          "",
+                                                                      swift_code:
+                                                                          "",
+                                                                  },
+                                                    },
+                                                }));
+                                            }}
+                                        >
+                                            <option value="" disabled>
+                                                Select a method
+                                            </option>
+                                            {bankList.map((bank) => (
+                                                <option
+                                                    key={bank.id}
+                                                    value={bank.id}
+                                                >
+                                                    {bank.bank_name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="w-1/2">
+                                        <InputLabel
+                                            htmlFor="receiver"
+                                            value={
+                                                <>
+                                                    Receiver
+                                                    <span className="text-red-400">
+                                                        {" "}
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
+                                        />
+                                        <select
+                                            id="receiver_select"
+                                            className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring focus:ring-indigo-200"
+                                            value={
+                                                data.additional_info
+                                                    ?.receiver_details?.id || ""
+                                            }
+                                            required
+                                            onChange={(e) => {
+                                                const selectedReceiver =
+                                                    receiverList.find(
+                                                        (r) =>
+                                                            r.id ===
+                                                            Number(
+                                                                e.target.value
+                                                            )
+                                                    );
+                                                setData((prev) => ({
+                                                    ...prev,
+                                                    additional_info: {
+                                                        ...prev.additional_info,
+                                                        receiver_details:
+                                                            selectedReceiver
+                                                                ? selectedReceiver
+                                                                : {
+                                                                      id: "",
+                                                                      name: "",
+                                                                      designation:
+                                                                          "",
+                                                                      phone: "",
+                                                                      email: "",
+                                                                  },
+                                                    },
+                                                }));
+                                            }}
+                                        >
+                                            <option value="" disabled>
+                                                Select a receiver
+                                            </option>
+                                            {receiverList.map((receiver) => (
+                                                <option
+                                                    key={receiver.id}
+                                                    value={receiver.id}
+                                                >
+                                                    {receiver.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="w-1/2">
+                                        <InputLabel
+                                            htmlFor="issuedate"
+                                            value={
+                                                <>
+                                                    Date
+                                                    <span className="text-red-400">
+                                                        {" "}
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
+                                        />
+                                        <TextInput
+                                            id="issuedate"
+                                            type="date"
+                                            name="issuedate"
+                                            value={
+                                                data.additional_info
+                                                    ?.issue_date || ""
+                                            }
+                                            onChange={(e) =>
+                                                setData((prev) => ({
+                                                    ...prev,
+                                                    additional_info: {
+                                                        ...prev.additional_info,
+                                                        issue_date:
+                                                            e.target.value,
+                                                    },
+                                                }))
+                                            }
+                                            className="mt-1 block w-full"
+                                            autoComplete="off"
+                                            required
+                                        />
+                                        <InputError
+                                            message={
+                                                errors?.additional_info
+                                                    ?.issue_date
+                                            }
+                                            className="mt-2"
+                                        />
+                                    </div>
+                                </div>
+
+                                {filteredServices && (
+                                    <div className="mt-3">
+                                        <h3 className="font-semibold mb-2">
+                                            All Services
+                                        </h3>
+                                        <div className="mb-4 flex items-center space-x-4">
+                                            <input
+                                                type="text"
+                                                placeholder="Search by Service ID"
+                                                value={serviceIdSearch}
+                                                onChange={(e) =>
+                                                    setServiceIdSearch(
+                                                        e.target.value
+                                                    )
+                                                }
+                                                className="border border-gray-300 rounded-md p-2 w-64"
+                                            />
+                                            <select
+                                                value={serviceTypeFilter}
+                                                onChange={(e) =>
+                                                    setServiceTypeFilter(
+                                                        e.target.value
+                                                    )
+                                                }
+                                                className="border border-gray-300 rounded-md p-2 w-64"
+                                            >
+                                                <option value="">
+                                                    All Service Types
+                                                </option>
+                                                {[
+                                                    ...new Set(
+                                                        services_for_client.map(
+                                                            (s) => s.service
+                                                        )
+                                                    ),
+                                                ]
+                                                    .filter(Boolean)
+                                                    .map((type) => (
+                                                        <option
+                                                            key={type}
+                                                            value={type}
+                                                        >
+                                                            {type}
+                                                        </option>
+                                                    ))}
+                                            </select>
+                                        </div>
+                                        {filteredServices.length > 0 ? (
+                                            <div className="overflow-x-auto">
+                                                <table className="min-w-full bg-white border border-gray-300">
+                                                    <thead className="bg-gray-50">
+                                                        <tr>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                Select
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                ID
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                Issue Date
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                Vendor
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                Pax Name
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                Service Type
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                Cost
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                Sale
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                Profit
+                                                            </th>
+                                                            <th className="py-2 px-4 border-b text-left">
+                                                                Status
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {filteredServices.map(
+                                                            (service) => (
+                                                                <tr
+                                                                    key={
+                                                                        service.id
+                                                                    }
+                                                                    className="hover:bg-gray-50"
+                                                                >
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            checked={
+                                                                                Array.isArray(
+                                                                                    data.selectedServiceIds
+                                                                                ) &&
+                                                                                data.selectedServiceIds.includes(
+                                                                                    service.id
+                                                                                )
+                                                                            }
+                                                                            onChange={handleServiceCheckbox(
+                                                                                service.id
+                                                                            )}
+                                                                            style={{
+                                                                                cursor: "pointer",
+                                                                            }}
+                                                                        />
+                                                                    </td>
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        {
+                                                                            service.id
+                                                                        }
+                                                                    </td>
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        {prettifyDate(
+                                                                            service.issueDate
+                                                                        )}
+                                                                    </td>
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        {service
+                                                                            .vendor
+                                                                            ?.name ||
+                                                                            "N/A"}
+                                                                    </td>
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        {service.customerName ||
+                                                                            "N/A"}
+                                                                    </td>
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        {service.service ||
+                                                                            "N/A"}
+                                                                    </td>
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        {service.cost?.toLocaleString() ||
+                                                                            "0"}
+                                                                    </td>
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        {service.sale?.toLocaleString() ||
+                                                                            "0"}
+                                                                    </td>
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        {service.profit?.toLocaleString() ||
+                                                                            "0"}
+                                                                    </td>
+                                                                    <td className="py-2 px-4 border-b">
+                                                                        <span
+                                                                            className={`inline-block px-2 py-1 rounded-full text-xs ${
+                                                                                service.status ===
+                                                                                "APPROVED"
+                                                                                    ? "bg-green-100 text-green-800"
+                                                                                    : service.status ===
+                                                                                      "REJECTED"
+                                                                                    ? "bg-red-100 text-red-800"
+                                                                                    : "bg-yellow-100 text-yellow-800"
+                                                                            }`}
+                                                                        >
+                                                                            {service.status ||
+                                                                                "N/A"}
+                                                                        </span>
+                                                                    </td>
+                                                                </tr>
+                                                            )
+                                                        )}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        ) : loadingServices ? (
+                                            "Loading services..."
+                                        ) : (
+                                            "No approved services found for this client."
+                                        )}
+                                    </div>
+                                )}
+                                <div className="flex items-center justify-end mt-4">
+                                    <PrimaryButton
+                                        className="ms-4 bg-green-500"
+                                        disabled={processing}
+                                    >
+                                        Save
+                                    </PrimaryButton>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+>>>>>>> d5201f9b77802b351a857b25a46e3d133a41f8de
                 </div>
             </div>
         )}

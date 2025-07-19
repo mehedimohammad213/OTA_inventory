@@ -30,6 +30,7 @@ Route::post('/api/fetch-bookings', [ServiceController::class, 'fetchAndSaveBooki
 Route::get('/services', [ServiceController::class, 'index'])->name('service.index');
 Route::get('/transactions', [PaymentController::class, 'index'])->name('payment.index');
 
+Route::get('/api/client/{client}/services', [ServiceController::class, 'servicesByClient']);
 
 Route::get('/', function () {
 //    return Inertia::render('Welcome', [

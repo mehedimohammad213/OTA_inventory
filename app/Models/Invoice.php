@@ -18,7 +18,8 @@ class Invoice extends Model
         'payment_method',
         'transaction_id',
         'method_name',
-        'details'
+        'details',
+        'additional_info'
     ];
 
     public function services()
