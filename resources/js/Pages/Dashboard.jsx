@@ -107,16 +107,20 @@ const filterServicesByDate = (services, fromDate, toDate, useExactEndTime = fals
 };
   // CHANGE: Consolidated useEffect to handle initial load and default dates, removing redundant hook
 useEffect(() => {
-  if (!hasInitialRedirected && !queryParams.toString()) {
-    // Initial load: no query parameters
-    const defaultFrom = formatDate(new Date(today.getTime() - 24 * 60 * 60 * 1000)); // 24 hours ago
-    const defaultTo = formatDate(today);
+  // Skip if setup is complete and navigation has occurred
+  if (isSetupComplete && hasInitialRedirected) {
+    console.log("Setup complete, skipping navigation");
+    return;
+  }
 
-    console.log("Initial load detected, redirecting with firstLoad=true");
+  const defaultFrom = formatDate(new Date(today.getTime() - 24 * 60 * 60 * 1000)); // Yesterday
+  const defaultTo = formatDate(today); // Today
 
-    setData({ from: defaultFrom, to: defaultTo });
+  // Case 1: No query parameters
+  if (!queryParams.toString()) {
+    console.log("No query parameters, setting firstLoad=true");
     get(
-      route("dashboard", { from: defaultFrom, to: defaultTo, firstLoad: "true" }),
+      route("dashboard", { from: "", to: "", firstLoad: "true" }),
       {
         preserveState: true,
         preserveScroll: true,
@@ -124,12 +128,13 @@ useEffect(() => {
         onBefore: () =>
           console.log(
             "Navigating to:",
-            route("dashboard", { from: defaultFrom, to: defaultTo, firstLoad: "true" })
+            route("dashboard", { from: "", to: "", firstLoad: "true" })
           ),
-        onSuccess: (page) => {
-          console.log("Navigation success:", page.props);
-          setFrom(new Date(defaultFrom));
-          setTo(new Date(defaultTo));
+        onSuccess: () => {
+          console.log("Navigation success");
+          setFrom(new Date(today.getTime() - 24 * 60 * 60 * 1000)); // Set From to yesterday
+          setTo(today); // Set To to today
+          setData({ from: "", to: "" });
           setIsSetupComplete(true);
           setHasInitialRedirected(true);
         },
@@ -137,23 +142,37 @@ useEffect(() => {
           console.error("Navigation error:", errors);
           alert("Error applying default filters: " + Object.values(errors).join(", "));
           window.location.href = route("dashboard", {
-            from: defaultFrom,
-            to: defaultTo,
+            from: "",
+            to: "",
             firstLoad: "true",
           });
         },
       }
     );
-  } else if (!isSetupComplete && (!parseDate(initialFrom) || !parseDate(initialTo))) {
-    // Invalid or missing dates in query params
-    const defaultFrom = formatDate(new Date(today.getTime() - 24 * 60 * 60 * 1000));
-    const defaultTo = formatDate(today);
-
-    console.log("Setting default filters:", { defaultFrom, defaultTo });
-
-    setData({ from: defaultFrom, to: defaultTo });
+  }
+  // Case 2: firstLoad=true with empty from/to
+  else if (queryParams.get("firstLoad") === "true" && (!initialFrom || !initialTo)) {
+    console.log("firstLoad=true with empty from/to, keeping URL");
+    setFrom(new Date(today.getTime() - 24 * 60 * 60 * 1000)); // Set From to yesterday
+    setTo(today); // Set To to today
+    setData({ from: "", to: "" });
+    setIsSetupComplete(true);
+    setHasInitialRedirected(true);
+  }
+  // Case 3: Valid query parameters
+  else if (parseDate(initialFrom) && parseDate(initialTo)) {
+    console.log("Valid query parameters, applying:", { initialFrom, initialTo });
+    setFrom(parseDate(initialFrom));
+    setTo(parseDate(initialTo));
+    setData({ from: initialFrom, to: initialTo });
+    setIsSetupComplete(true);
+    setHasInitialRedirected(true);
+  }
+  // Case 4: Invalid query parameters
+  else {
+    console.log("Invalid query parameters, setting firstLoad=true");
     get(
-      route("dashboard", { from: defaultFrom, to: defaultTo, firstLoad: isFirstLoad ? "true" : "false" }),
+      route("dashboard", { from: "", to: "", firstLoad: "true" }),
       {
         preserveState: true,
         preserveScroll: true,
@@ -161,12 +180,13 @@ useEffect(() => {
         onBefore: () =>
           console.log(
             "Navigating to:",
-            route("dashboard", { from: defaultFrom, to: defaultTo, firstLoad: isFirstLoad ? "true" : "false" })
+            route("dashboard", { from: "", to: "", firstLoad: "true" })
           ),
-        onSuccess: (page) => {
-          console.log("Navigation success:", page.props);
-          setFrom(new Date(defaultFrom));
-          setTo(new Date(defaultTo));
+        onSuccess: () => {
+          console.log("Navigation success");
+          setFrom(new Date(today.getTime() - 24 * 60 * 60 * 1000)); // Set From to yesterday
+          setTo(today); // Set To to today
+          setData({ from: "", to: "" });
           setIsSetupComplete(true);
           setHasInitialRedirected(true);
         },
@@ -174,18 +194,13 @@ useEffect(() => {
           console.error("Navigation error:", errors);
           alert("Error applying default filters: " + Object.values(errors).join(", "));
           window.location.href = route("dashboard", {
-            from: defaultFrom,
-            to: defaultTo,
-            firstLoad: isFirstLoad ? "true" : "false",
+            from: "",
+            to: "",
+            firstLoad: "true",
           });
         },
       }
     );
-  } else if (!isSetupComplete && initialFrom && initialTo) {
-    // Valid query params: apply them
-    setIsSetupComplete(true);
-    setFrom(parseDate(initialFrom));
-    setTo(parseDate(initialTo));
   }
 }, [initialFrom, initialTo, isFirstLoad, isSetupComplete, hasInitialRedirected]);
 
