@@ -961,4 +961,17 @@ public function fetchAndSaveBookings()
             abort(500, 'Error retrieving the details');
         }
     }
+
+    // ServiceController.php
+    public function servicesByClient($clientId)
+    {
+        $services = Service::where('client', $clientId)
+            ->where('status','APPROVED')
+            ->with(['vendor', 'addedBy']) // eager load as needed
+            ->orderBy('id', 'desc')
+            // ->paginate(50); // or use get() for all, but paginate is better for large data
+            ->get();
+
+        return response()->json($services);
+    }
 }
