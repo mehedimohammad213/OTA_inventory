@@ -311,9 +311,10 @@ export default function Index({
             totalRawAmount += rawAmount;
 
             return [
-                formatDate(service.issueDate) +
-                    " " +
-                    formatTime(service.issueDate),
+                formatDate(service.issueDate),
+                // +
+                //     " " +
+                //     formatTime(service.issueDate)
                 formatDate(service.travel_date),
                 service.sector || "N/A",
                 service.customerName || "N/A",
@@ -783,7 +784,7 @@ export default function Index({
                                                                         invoice
                                                                     );
                                                                     generateInvoicePDF(
-                                                                        selectedInvoice
+                                                                        invoice
                                                                     );
                                                                 }}
                                                                 className=""
