@@ -1,3 +1,4 @@
+
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
 import { Head, Link, useForm } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
@@ -18,7 +19,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
         mode: "",
         details: [
             {
-                group_id: uuidv4(), // Unique group_id per row
+                group_id: uuidv4(),
                 issueDate: new Date().toISOString().split("T")[0],
                 transactionDetails: "",
                 debit: 0,
@@ -37,35 +38,54 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
     console.log("tagged_services", data.details[0].tagged_services);
     console.log("Current transactionCategory:", data.details[0]?.transactionCategory);
     console.log("Row Group IDs:", data.details.map(d => d.group_id));
-    
 
     const [modalType, setModalType] = useState(null);
     const [currentRowIndex, setCurrentRowIndex] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedSubCategory, setSelectedSubCategory] = useState(null);
-    const [filteredServices, setFilteredServices] = useState(services);
     const [selectedRows, setSelectedRows] = useState([]);
+    const [filteredServices, setFilteredServices] = useState(services);
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedFilter, setSelectedFilter] = useState("");
     const [balance, setBalance] = useState(0.0);
     const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
 
-    const handleButtonClick = (service, index) => {
-        if (service.client?.id) {
+    const handleButtonClick = (index) => {
+        const transactionCategory = data.details[index].transactionCategory;
+        const transactionSubCategory = data.details[index].transactionSubCategory;
+
+        if (transactionCategory === "1") {
             setModalType("client");
-        } else if (service.vendor?.id) {
+        } else if (transactionCategory === "2") {
             setModalType("vendor");
+        } else {
+            setModalType(null);
+            setIsModalOpen(false);
+            return;
         }
+
         setCurrentRowIndex(index);
-        setSelectedRows(data.details[index].tagged_services || []);
+        const currentTaggedServices = data.details[index].tagged_services || [];
+        setSelectedRows([...currentTaggedServices]);
+        console.log(`Opening modal for row ${index}, tagged_services:`, currentTaggedServices, `subCategory:`, transactionSubCategory);
+
+        if (transactionSubCategory) {
+            const filtered = services.filter(
+                (service) =>
+                    service.client?.id == Number(transactionSubCategory) ||
+                    service.vendor?.id == Number(transactionSubCategory)
+            );
+            setFilteredServices(filtered);
+        } else {
+            setFilteredServices([]);
+        }
+
         setIsModalOpen(true);
     };
 
     const submit = async (e) => {
         e.preventDefault();
 
-        // Validate tagged_services for client (1) or vendor (2) transactions
         const invalidIndices = data.details
             .map((detail, index) =>
                 (detail.transactionCategory === "1" || detail.transactionCategory === "2") &&
@@ -81,7 +101,6 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
             return;
         }
 
-        // Validate that at least one of debit or credit is non-zero
         const invalidDebitCreditIndices = data.details
             .map((detail, index) =>
                 parseFloat(detail.debit) === 0 && parseFloat(detail.credit) === 0
@@ -112,7 +131,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                 setData({
                     mode: "",
                     details: [{
-                        group_id: uuidv4(), // New group_id for new row
+                        group_id: uuidv4(),
                         issueDate: new Date().toISOString().split("T")[0],
                         transactionDetails: "",
                         debit: 0,
@@ -132,7 +151,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
     const tableRowHandler = (purpose, index = "") => {
         if (purpose === "add") {
             const tempObj = {
-                group_id: uuidv4(), // Unique group_id for new row
+                group_id: uuidv4(),
                 issueDate: new Date().toISOString().split("T")[0],
                 transactionDetails: "",
                 debit: 0,
@@ -156,18 +175,32 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
         setSearchQuery(query);
         if (!query) {
             applyFilters();
-            setFilteredServices(services);
+            if (currentRowIndex !== null && data.details[currentRowIndex]?.transactionSubCategory) {
+                const subCategory = data.details[currentRowIndex].transactionSubCategory;
+                const filtered = services.filter(
+                    (service) =>
+                        service.client?.id == Number(subCategory) ||
+                        service.vendor?.id == Number(subCategory)
+                );
+                setFilteredServices(filtered);
+            } else {
+                setFilteredServices(services);
+            }
             return;
         }
         const lowercasedQuery = query.toLowerCase();
+        const subCategory = currentRowIndex !== null ? data.details[currentRowIndex].transactionSubCategory : null;
         setFilteredServices(
             services.filter(
                 (service) =>
-                    service.id.toString().includes(lowercasedQuery) ||
+                    (subCategory
+                        ? (service.client?.id == Number(subCategory) || service.vendor?.id == Number(subCategory))
+                        : true) &&
+                    (service.id.toString().includes(lowercasedQuery) ||
                     service.client?.name.toLowerCase().includes(lowercasedQuery) ||
                     service.vendor?.name.toLowerCase().includes(lowercasedQuery) ||
                     service.customerName.toLowerCase().includes(lowercasedQuery) ||
-                    service.mobileNo?.toString().includes(lowercasedQuery)
+                    service.mobileNo?.toString().includes(lowercasedQuery))
             )
         );
     };
@@ -227,12 +260,13 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
         const selectedValue = e.target.value;
         updatedDetails[index].transactionSubCategory = selectedValue;
         setData("details", updatedDetails);
-        setSelectedSubCategory(selectedValue);
-        if (selectedValue) {
+        generateSubCategory(index);
+
+        if (currentRowIndex === index && selectedValue) {
             const filtered = services.filter(
                 (service) =>
-                    service.client?.id == selectedValue ||
-                    service.vendor?.id == selectedValue
+                    service.client?.id == Number(selectedValue) ||
+                    service.vendor?.id == Number(selectedValue)
             );
             setFilteredServices(filtered);
         }
@@ -240,10 +274,18 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
 
     const applyFilters = () => {
         let filteredData = services;
+        if (currentRowIndex !== null && data.details[currentRowIndex]?.transactionSubCategory) {
+            const subCategory = data.details[currentRowIndex].transactionSubCategory;
+            filteredData = filteredData.filter(
+                (service) =>
+                    service.client?.id == Number(subCategory) ||
+                    service.vendor?.id == Number(subCategory)
+            );
+        }
         if (selectedFilter === "Visa") {
-            filteredData = services.filter((service) => service.service === "Visa");
+            filteredData = filteredData.filter((service) => service.service === "Visa");
         } else if (selectedFilter === "Flight") {
-            filteredData = services.filter((service) => service.service === "Flight");
+            filteredData = filteredData.filter((service) => service.service === "Flight");
         }
         setFilteredServices(filteredData);
     };
@@ -595,9 +637,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                                                 <button
                                                                     type="button"
                                                                     className="flex items-center justify-center w-8 h-8 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none"
-                                                                    onClick={() =>
-                                                                        handleButtonClick(item, index)
-                                                                    }
+                                                                    onClick={() => handleButtonClick(index)}
                                                                     aria-label={`Select services for transaction ${index + 1}`}
                                                                 >
                                                                     <svg
@@ -738,15 +778,17 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                         </tbody>
                                     </table>
                                 </div>
-                                {isModalOpen && selectedSubCategory && (
-                                    <div 
+                                {isModalOpen && data.details[currentRowIndex]?.transactionSubCategory && (
+                                    <div
                                         className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
                                         onClick={() => {
                                             setIsModalOpen(false);
                                             setCurrentRowIndex(null);
+                                            setSelectedRows([]);
+                                            setFilteredServices(services);
                                         }}
                                     >
-                                        <div 
+                                        <div
                                             className="bg-white w-3/5 h-4/5 p-8 overflow-auto rounded-lg shadow-xl relative"
                                             onClick={(e) => e.stopPropagation()}
                                         >
@@ -804,8 +846,8 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                                         {filteredServices
                                                             .filter(
                                                                 (service) =>
-                                                                    service.client?.id == selectedSubCategory ||
-                                                                    service.vendor?.id == selectedSubCategory
+                                                                    service.client?.id == Number(data.details[currentRowIndex].transactionSubCategory) ||
+                                                                    service.vendor?.id == Number(data.details[currentRowIndex].transactionSubCategory)
                                                             )
                                                             .map((service) => (
                                                                 <tr
@@ -815,33 +857,26 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                                                     <td className="px-4 py-2 border-l border-gray-300">
                                                                         <input
                                                                             type="checkbox"
-                                                                            checked={selectedRows.includes(
-                                                                                service.id
-                                                                            )}
+                                                                            checked={selectedRows.includes(service.id)}
                                                                             onChange={(e) => {
                                                                                 const isChecked = e.target.checked;
-                                                                                const newSelectedRows = isChecked
-                                                                                    ? [...selectedRows, service.id]
-                                                                                    : selectedRows.filter(
-                                                                                          (id) => id !== service.id
-                                                                                      );
+                                                                                let newSelectedRows;
+                                                                                if (isChecked) {
+                                                                                    newSelectedRows = [...selectedRows, service.id];
+                                                                                } else {
+                                                                                    newSelectedRows = selectedRows.filter((id) => id !== service.id);
+                                                                                }
                                                                                 setSelectedRows(newSelectedRows);
 
-                                                                                setData((prevData) => {
-                                                                                    const updatedDetails = [
-                                                                                        ...prevData.details,
-                                                                                    ];
-                                                                                    if (currentRowIndex !== null) {
-                                                                                        updatedDetails[currentRowIndex] = {
-                                                                                            ...updatedDetails[currentRowIndex],
-                                                                                            tagged_services: newSelectedRows,
-                                                                                        };
-                                                                                    }
-                                                                                    return {
-                                                                                        ...prevData,
-                                                                                        details: updatedDetails,
+                                                                                const updatedDetails = [...data.details];
+                                                                                if (currentRowIndex !== null) {
+                                                                                    updatedDetails[currentRowIndex] = {
+                                                                                        ...updatedDetails[currentRowIndex],
+                                                                                        tagged_services: newSelectedRows,
                                                                                     };
-                                                                                });
+                                                                                    setData("details", updatedDetails);
+                                                                                    console.log(`Updated tagged_services for row ${currentRowIndex}:`, newSelectedRows);
+                                                                                }
                                                                             }}
                                                                             aria-label={`Select service ${service.id}`}
                                                                         />
@@ -906,11 +941,11 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                     </div>
                                 )}
                                 {isErrorModalOpen && (
-                                    <div 
+                                    <div
                                         className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
                                         onClick={() => setIsErrorModalOpen(false)}
                                     >
-                                        <div 
+                                        <div
                                             className="bg-white w-1/3 p-6 rounded-lg shadow-xl"
                                             onClick={(e) => e.stopPropagation()}
                                         >

@@ -6,6 +6,7 @@ import { useState,useEffect } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import Modal from "@/Components/Modal.jsx";
 import { router } from '@inertiajs/react';
+import Pagination from "@/Components/Pagination";
 export default function Index({ auth, vendors,searchKeyword: initialKeyword }) {
     const [confirmingVendorDeletion, setConfirmingVendorDeletion] =
         useState(false);
@@ -84,7 +85,7 @@ const handlePageChange = (page) => {
         >
             <Head title="Vendor" />
 
-            <div className="py-5">
+            <div className="p-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex">
                         <div className="w-full">
@@ -196,75 +197,95 @@ const handlePageChange = (page) => {
                                 <h3 className="text-center">No data</h3>
                             )}
                             {vendors.total > 50 && (
-                               <div className="flex justify-between items-center mt-4">
-                                {/* Previous Button */}
-                                <button
-                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
-                                        !vendors.prev_page_url ? "opacity-50 cursor-not-allowed" : ""
-                                    }`}
-                                    onClick={() => handlePageChange(vendors.current_page - 1)}
-                                    disabled={!vendors.prev_page_url}
-                                >
-                                    Previous
-                                </button>
-                                {/* Page Numbers */}
-                                <div className="flex space-x-2">
-                                    {Array.from({ length: vendors.last_page }, (_, i) => i + 1).map((page) => {
-                                        // Show pages 1 to 10
-                                        if (page <= 10) {
-                                            return (
-                                                <button
-                                                    key={page}
-                                                    className={`px-3 py-1 rounded ${
-                                                        page === vendors.current_page
-                                                            ? "bg-blue-500 text-white"
-                                                            : "bg-gray-200 hover:bg-gray-300"
-                                                    }`}
-                                                    onClick={() => handlePageChange(page)}
-                                                >
-                                                    {page}
-                                                </button>
-                                            );
-                                        }
-                                        // Show ellipsis after page 10
-                                        if (page === 11 && vendors.last_page > 10) {
-                                            return (
-                                                <span key="ellipsis" className="px-3 py-1 text-gray-500">
-                                                    ...
-                                                </span>
-                                            );
-                                        }
-                                        // Show the last page
-                                        if (page === vendors.last_page && vendors.last_page > 10) {
-                                            return (
-                                                <button
-                                                    key={page}
-                                                    className={`px-3 py-1 rounded ${
-                                                        page === vendors.current_page
-                                                            ? "bg-blue-500 text-white"
-                                                            : "bg-gray-200 hover:bg-gray-300"
-                                                    }`}
-                                                    onClick={() => handlePageChange(page)}
-                                                >
-                                                    {page}
-                                                </button>
-                                            );
-                                        }
-                                        // Hide other pages
-                                        return null;
-                                    })}
-                                </div>
-                                {/* Next Button */}
-                                <button
-                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
-                                        !vendors.next_page_url ? "opacity-50 cursor-not-allowed" : ""
-                                    }`}
-                                    onClick={() => handlePageChange(vendors.current_page + 1)}
-                                    disabled={!vendors.next_page_url}
-                                >
-                                    Next
-                                </button>
-                            </div>)}
+                              <Pagination
+                                  currentPage={vendors.current_page}
+                                 lastPage={vendors.last_page}
+                                 prevPageUrl={vendors.prev_page_url}
+                                 nextPageUrl={vendors.next_page_url}
+                                 onPageChange={(page) => {
+                                 const params = {
+                                     page,
+                                                                     
+                                                                     
+                                 };
+                             
+                                    router.get(route('vendor.index'), params, {
+                                     preserveState: true,
+                                     replace: true,
+                                 });
+                                 }}
+                                />
+                                                                    
+                            //    <div className="flex justify-between items-center mt-4">
+                            //     {/* Previous Button */}
+                            //     <button
+                            //         className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                            //             !vendors.prev_page_url ? "opacity-50 cursor-not-allowed" : ""
+                            //         }`}
+                            //         onClick={() => handlePageChange(vendors.current_page - 1)}
+                            //         disabled={!vendors.prev_page_url}
+                            //     >
+                            //         Previous
+                            //     </button>
+                            //     {/* Page Numbers */}
+                            //     <div className="flex space-x-2">
+                            //         {Array.from({ length: vendors.last_page }, (_, i) => i + 1).map((page) => {
+                            //             // Show pages 1 to 10
+                            //             if (page <= 10) {
+                            //                 return (
+                            //                     <button
+                            //                         key={page}
+                            //                         className={`px-3 py-1 rounded ${
+                            //                             page === vendors.current_page
+                            //                                 ? "bg-blue-500 text-white"
+                            //                                 : "bg-gray-200 hover:bg-gray-300"
+                            //                         }`}
+                            //                         onClick={() => handlePageChange(page)}
+                            //                     >
+                            //                         {page}
+                            //                     </button>
+                            //                 );
+                            //             }
+                            //             // Show ellipsis after page 10
+                            //             if (page === 11 && vendors.last_page > 10) {
+                            //                 return (
+                            //                     <span key="ellipsis" className="px-3 py-1 text-gray-500">
+                            //                         ...
+                            //                     </span>
+                            //                 );
+                            //             }
+                            //             // Show the last page
+                            //             if (page === vendors.last_page && vendors.last_page > 10) {
+                            //                 return (
+                            //                     <button
+                            //                         key={page}
+                            //                         className={`px-3 py-1 rounded ${
+                            //                             page === vendors.current_page
+                            //                                 ? "bg-blue-500 text-white"
+                            //                                 : "bg-gray-200 hover:bg-gray-300"
+                            //                         }`}
+                            //                         onClick={() => handlePageChange(page)}
+                            //                     >
+                            //                         {page}
+                            //                     </button>
+                            //                 );
+                            //             }
+                            //             // Hide other pages
+                            //             return null;
+                            //         })}
+                            //     </div>
+                            //     {/* Next Button */}
+                            //     <button
+                            //         className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
+                            //             !vendors.next_page_url ? "opacity-50 cursor-not-allowed" : ""
+                            //         }`}
+                            //         onClick={() => handlePageChange(vendors.current_page + 1)}
+                            //         disabled={!vendors.next_page_url}
+                            //     >
+                            //         Next
+                            //     </button>
+                            // </div>
+                        )}
                         </div>
                     </div>
                 </div>

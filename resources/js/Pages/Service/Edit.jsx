@@ -18,32 +18,7 @@ export default function Edit({
     console.log(service);
     const { data, setData, patch, processing, errors, reset } = useForm({
         service: service.service,
-        // details: [
-        //     {
-        //         passportNo: service.passportNo,
-        //         mobileNo: service.mobileNo,
-        //         paxType: service.paxType,
-        //         paxTypeName: service.paxTypeName,
-        //         // passportExpiryDate: new Date(service.passportExpiryDate)
-        //         //     .toISOString()
-        //         //     .split("T")[0],
-        //         passportType: service.passportType,
-        //         customerName: service.customerName,
-        //         visaCountry: service.visaCountry,
-        //         vendor: service.vendor,
-        //         cost: service.cost,
-        //         sale: service.sale,
-        //         profit: service.profit,
-        //         remarks: service.remarks,
-        //         client: service.client,
-        //         issueDate: new Date(service.issueDate)
-        //             .toISOString()
-        //             .split("T")[0],
-        //         visaType: service.visaType,
-        //         country_list: [],
-        //         visa_type_list: [],
-        //     },
-        // ],
+       
         details: [
             {
                 passportNo: service.passportNo,
@@ -81,12 +56,12 @@ export default function Edit({
                 gross_profit: service.gross_profit,
             },
         ],
-        paymentMethod: service.invoice.payment_method,
-        bankName: service.invoice.method_name,
-        transactionId: service.invoice.transaction_id,
-        paidAmount: service.invoice.paid,
-        totalSale: service.invoice.total,
-        totalDue: service.invoice.due,
+        paymentMethod: service?.invoice?.payment_method,
+        bankName: service.invoice?.method_name,
+        transactionId: service.invoice?.transaction_id,
+        paidAmount: service.invoice?.paid,
+        totalSale: service.invoice?.total,
+        totalDue: service.invoice?.due,
         assigned_to: service.assigned_to,
         invoice_id: service.invoice_id,
     });
@@ -286,32 +261,7 @@ export default function Edit({
                                         />
                                     </div>
                                 </div>
-                                {/* {type === "edit" &&
-                                    service.status === "PENDING" && (
-                                        <div className="flex items-center justify-end mt-5">
-                                            <div
-                                                className="rounded-full bg-green-500 p-2"
-                                                onClick={() =>
-                                                    tableRowHandler("add")
-                                                }
-                                            >
-                                                <svg
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    fill="none"
-                                                    viewBox="0 0 24 24"
-                                                    stroke="currentColor"
-                                                    className="h-5 w-5 text-white cursor-pointer"
-                                                >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth="2"
-                                                        d="M12 4v16m8-8H4"
-                                                    />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    )} */}
+                                
 
                                 <div
                                     className={`overflow-x-auto ${type === "show" ? "mt-4" : "mt-4"

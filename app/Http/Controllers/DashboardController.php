@@ -411,8 +411,7 @@ class DashboardController extends Controller
         // END: Calculate client due durations within the date range    
 
     // BEGIN: Calculate vendor due durations
-
-$vendorDurations = Service::select('services.vendor')
+    $vendorDurations = Service::select('services.vendor')
     ->selectRaw('MIN(services.issueDate) as oldest_issue_date')
     ->join('vendors', 'services.vendor', '=', 'vendors.id') // Ensure only valid vendors
     ->whereNotNull('services.issueDate')
@@ -434,13 +433,33 @@ $vendorDurations = Service::select('services.vendor')
         ];
     });
         $vendorDurations = $vendorDurations->isEmpty() ? collect([]) : $vendorDurations;
+        
+
+    //Owners cash withdraw
+      $OwnerCashWithdraw = DB::table('transactions')
+    ->where('account', 4)
+    ->where('subType', 2)
+    ->whereBetween('issueDate', [$startDate, $endDate])
+    ->selectRaw('COALESCE(SUM(debitAmount), 0) AS total')
+    ->value('total');
+
+    //others payout
+    $OtherPayout = DB::table('transactions')
+    ->where('account', 4)
+    ->where('subType', 4)
+    ->whereBetween('issueDate', [$startDate, $endDate])
+    ->selectRaw('COALESCE(SUM(debitAmount), 0) AS total')
+    ->value('total');
+
 
         return Inertia::render('Dashboard', ['totalClient'=>$totalClientCount,'totalVendor'=>$totalVendorCount, 'total_pending_service'=>$total_pending_service, 'total_approved_service'=>$total_approved_service, 'total_rejected_service'=>$total_rejected_service, 'total_payable_amount'=>$total_payable_amount,  'services' => $services, 'total_receivable_amount'=>$total_receivable_amount, 'total_expense'=>$total_expense, 'current_balance'=>$current_balance, 'visa_payable'=> $visa_payable, 'visa_receivable'=> $visa_receivable, 'payable_vendor_wise'=> $payable_vendor_wise, 'receivable_client_wise'=> $receivable_client_wise, 'expenses'=>$expenses, 'total_submitted_service'=>$total_submitted_service,
         'clientDurations' => $clientDurations,
         'vendorDurations' => $vendorDurations,
          // Added to dashboard data
         "transactions"=>$transactions,
-        "groupedTransactions"=>$groupedTransactions
+        "groupedTransactions"=>$groupedTransactions,
+        "ownrsCashWithdraw"=> $OwnerCashWithdraw ,
+        "OtherPayout"=>$OtherPayout
             ]);
     }
 

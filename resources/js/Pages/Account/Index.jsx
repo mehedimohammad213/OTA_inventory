@@ -98,179 +98,108 @@ export default function Index({
                     </div> */}
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            <div className="flex">
-                                <div className="w-1/3 p-4 bg-blue-100 rounded-lg">
-                                    <h3>Asset</h3>
-                                    <div className="overflow-x-auto overflow-y-auto">
-                                        <table className="w-full bg-white border border-gray-300">
-                                            <thead>
-                                                <tr>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                        Name
-                                                    </th>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                        Balance (BDT)
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        A/C Receivable
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {total_receivable_amount
-                                                            .toString()
-                                                            .replace(
-                                                                /\B(?=(\d{3})+(?!\d))/g,
-                                                                ","
-                                                            )}
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        Total Cash
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {cash_balance
-                                                            .toString()
-                                                            .replace(
-                                                                /\B(?=(\d{3})+(?!\d))/g,
-                                                                ","
-                                                            )}
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        Total
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        <b>
-                                                            {asset
-                                                                .toString()
-                                                                .replace(
-                                                                    /\B(?=(\d{3})+(?!\d))/g,
-                                                                    ","
-                                                                )}
-                                                        </b>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                                <div className="w-1/3 p-4 bg-blue-100 rounded-lg mx-4">
-                                    <h3>Liabilities</h3>
-                                    <div className="overflow-x-auto overflow-y-auto">
-                                        <table className="w-full bg-white border border-gray-300">
-                                            <thead>
-                                                <tr>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                        Name
-                                                    </th>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                        Balance (BDT)
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        A/C Payable
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {total_payable_amount
-                                                            .toString()
-                                                            .replace(
-                                                                /\B(?=(\d{3})+(?!\d))/g,
-                                                                ","
-                                                            )}
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        Loan
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        {total_loan
-                                                            .toString()
-                                                            .replace(
-                                                                /\B(?=(\d{3})+(?!\d))/g,
-                                                                ","
-                                                            )}
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        Total
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        <b>
-                                                            {liabilities
-                                                                .toString()
-                                                                .replace(
-                                                                    /\B(?=(\d{3})+(?!\d))/g,
-                                                                    ","
-                                                                )}
-                                                        </b>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                                <div className="w-1/3 p-4 bg-blue-100 rounded-lg">
-                                    <h3>Owner's Equity</h3>
-                                    <div className="overflow-x-auto overflow-y-auto">
-                                        <table className="w-full bg-white border border-gray-300">
-                                            <thead>
-                                                <tr>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                        Name
-                                                    </th>
-                                                    <th className="py-2 px-4 border-b text-center">
-                                                        Balance (BDT)
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        Capital
-                                                    </td>
-                                                    <td className="py-2 px-4 border-b text-center">
-                                                        <b>
-                                                            <b>
-                                                                {filteredAccounts
-                                                                    .reduce((sum, account) => sum + parseFloat(account.balance || 0), 0)
-                                                                    .toString()
-                                                                    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
-                                                            </b>
-                                                        </b>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        <div className="mt-9 text-center">
-                                            <b>
-                                                {asset
-                                                    .toString()
-                                                    .replace(
-                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                        ","
-                                                    )}{" "}
-                                                ={" "}
-                                                {total_asset
-                                                    .toString()
-                                                    .replace(
-                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                        ","
-                                                    )}
-                                            </b>
-                                        </div>
-                                    </div>
+                            <div className="flex flex-col md:flex-row gap-4">
+                            {/* Asset Section */}
+                            <div className="w-full md:w-1/3 p-4 bg-blue-100 rounded-lg">
+                                <h3 className="text-lg font-semibold mb-2 text-center md:text-left">Asset</h3>
+                                <div className="overflow-x-auto">
+                                <table className="w-full bg-white border border-gray-300">
+                                    <thead>
+                                    <tr>
+                                        <th className="py-2 px-4 border-b text-center">Name</th>
+                                        <th className="py-2 px-4 border-b text-center">Balance (BDT)</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td className="py-2 px-4 border-b text-center">A/C Receivable</td>
+                                        <td className="py-2 px-4 border-b text-center">
+                                        {total_receivable_amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className="py-2 px-4 border-b text-center">Total Cash</td>
+                                        <td className="py-2 px-4 border-b text-center">
+                                        {cash_balance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className="py-2 px-4 border-b text-center">Total</td>
+                                        <td className="py-2 px-4 border-b text-center font-bold">
+                                        {asset.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
                                 </div>
                             </div>
+
+                            {/* Liabilities Section */}
+                            <div className="w-full md:w-1/3 p-4 bg-blue-100 rounded-lg">
+                                <h3 className="text-lg font-semibold mb-2 text-center md:text-left">Liabilities</h3>
+                                <div className="overflow-x-auto">
+                                <table className="w-full bg-white border border-gray-300">
+                                    <thead>
+                                    <tr>
+                                        <th className="py-2 px-4 border-b text-center">Name</th>
+                                        <th className="py-2 px-4 border-b text-center">Balance (BDT)</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td className="py-2 px-4 border-b text-center">A/C Payable</td>
+                                        <td className="py-2 px-4 border-b text-center">
+                                        {total_payable_amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className="py-2 px-4 border-b text-center">Loan</td>
+                                        <td className="py-2 px-4 border-b text-center">
+                                        {total_loan.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className="py-2 px-4 border-b text-center">Total</td>
+                                        <td className="py-2 px-4 border-b text-center font-bold">
+                                        {liabilities.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                                </div>
+                            </div>
+
+                            {/* Owner's Equity Section */}
+                            <div className="w-full md:w-1/3 p-4 bg-blue-100 rounded-lg">
+                                <h3 className="text-lg font-semibold mb-2 text-center md:text-left">Owner's Equity</h3>
+                                <div className="overflow-x-auto">
+                                <table className="w-full bg-white border border-gray-300">
+                                    <thead>
+                                    <tr>
+                                        <th className="py-2 px-4 border-b text-center">Name</th>
+                                        <th className="py-2 px-4 border-b text-center">Balance (BDT)</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td className="py-2 px-4 border-b text-center">Capital</td>
+                                        <td className="py-2 px-4 border-b text-center font-bold">
+                                        {filteredAccounts
+                                            .reduce((sum, account) => sum + parseFloat(account.balance || 0), 0)
+                                            .toString()
+                                            .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                                <div className="mt-6 text-center font-bold">
+                                    {asset.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")} ={" "}
+                                    {total_asset.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                </div>
+                                </div>
+                            </div>
+                            </div>
+
                             <div className="flex mt-5">
                                 <div className="w-full">
                                     <TextInput
@@ -292,6 +221,7 @@ export default function Index({
                             Add Account
                         </Link> */}
                             </div>
+                            
                             <div className="p-4 bg-blue-100 rounded-lg mt-3">
                                 <h3>List of Accounts</h3>
                                 {filteredAccounts.length > 0 ? (

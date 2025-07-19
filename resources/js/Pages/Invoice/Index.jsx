@@ -11,6 +11,7 @@ import jsPDF from "jspdf";
 import "jspdf-autotable";
 import Dropdown from "@/Components/Dropdown";
 import autoTable, { applyPlugin } from "jspdf-autotable"; // Import applyPlugin
+import Pagination from "@/Components/Pagination";
 export default function Index({
     auth,
     invoices,
@@ -810,7 +811,7 @@ const validatePDFData = () => {
         >
             <Head title="Invoice" />
 
-            <div className="py-5">
+            <div className="p-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex">
                         <div className="w-full">
@@ -891,84 +892,61 @@ const validatePDFData = () => {
 
                                                         {/* </>
                                                     )} */}
-                                                        <td className="py-2 px-4 border-b text-center flex gap-2 items-center justify-center">
+                                                        <td className="py-2 px-4 border-b text-center flex gap-2 items-center justify-center flex-wrap">
+                                                            {/* Edit Icon */}
                                                             <Link
-                                                                href={route(
-                                                                    "invoice.edit",
-                                                                    invoice.id
-                                                                )}
+                                                                href={route("invoice.edit", invoice.id)}
                                                                 className="flex items-center justify-center"
                                                             >
                                                                 <img
-                                                                    style={{
-                                                                        cursor: "pointer",
-                                                                    }}
-                                                                    width="30px"
-                                                                    className="me-2"
-                                                                    alt="not found"
-                                                                    src="../../../assets/edit.svg"
+                                                                className="w-6 cursor-pointer"
+                                                                alt="Edit"
+                                                                src="../../../assets/edit.svg"
                                                                 />
                                                             </Link>
 
+                                                            {/* Delete Icon */}
                                                             <div
-                                                                as="button"
-                                                                type="button"
+                                                                role="button"
                                                                 onClick={() => {
-                                                                    setSelectedInvoiceId(
-                                                                        invoice.id
-                                                                    );
-                                                                    setShowDeleteModal(
-                                                                        true
-                                                                    );
+                                                                setSelectedInvoiceId(invoice.id);
+                                                                setShowDeleteModal(true);
                                                                 }}
                                                                 className="flex items-center justify-center"
                                                             >
                                                                 <img
-                                                                    style={{
-                                                                        cursor: "pointer",
-                                                                    }}
-                                                                    width="30px"
-                                                                    className="me-2"
-                                                                    alt="not found"
-                                                                    src="../../../assets/delete.svg"
+                                                                className="w-6 cursor-pointer"
+                                                                alt="Delete"
+                                                                src="../../../assets/delete.svg"
                                                                 />
                                                             </div>
 
+                                                            {/* View Invoice Icon */}
                                                             <div
-                                                                as="button" // IMPORTANT: prevent navigation
+                                                                role="button"
                                                                 onClick={() => {
-                                                                    setSelectedInvoice(
-                                                                        invoice
-                                                                    ); // save current invoice
-                                                                    setShowPDFModal(
-                                                                        true
-                                                                    ); // show modal
+                                                                setSelectedInvoice(invoice);
+                                                                setShowPDFModal(true);
                                                                 }}
-                                                                className=""
+                                                                className="flex items-center justify-center"
                                                             >
                                                                 <img
-                                                                    style={{
-                                                                        cursor: "pointer",
-                                                                    }}
-                                                                    width="30px"
-                                                                    className="me-2"
-                                                                    alt="not found"
-                                                                    src="../../../assets/invoo.svg"
+                                                                className="w-6 cursor-pointer"
+                                                                alt="View Invoice"
+                                                                src="../../../assets/invoo.svg"
                                                                 />
                                                             </div>
+
+                                                            {/* Services Button */}
                                                             <PrimaryButton
-                                                                as="button"
                                                                 type="button"
-                                                                onClick={() =>
-                                                                    handleOpenModal(
-                                                                        invoice.services
-                                                                    )
-                                                                }
+                                                                onClick={() => handleOpenModal(invoice.services)}
                                                                 className="bg-green-500 hover:bg-green-600 text-xs font-bold text-white uppercase px-2 h-9 w-24 rounded-md flex items-center justify-center"
                                                             >
                                                                 Services
                                                             </PrimaryButton>
-                                                        </td>
+                                                            </td>
+
                                                     </tr>
                                                 )
                                             )}
@@ -1911,107 +1889,24 @@ const validatePDFData = () => {
                             )}
 
                             {invoices.total > 50 && (
-                                <div className="flex justify-between items-center mt-4">
-                                    <button
-                                        className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
-                                            !invoices.prev_page_url
-                                                ? "opacity-50 cursor-not-allowed"
-                                                : ""
-                                        }`}
-                                        onClick={() =>
-                                            handlePageChange(
-                                                invoices.current_page - 1
-                                            )
-                                        }
-                                        disabled={!invoices.prev_page_url}
-                                    >
-                                        Previous
-                                    </button>
-
-                                    <div className="flex space-x-2">
-                                        {Array.from(
-                                            { length: invoices.last_page },
-                                            (_, i) => i + 1
-                                        ).map((page) => {
-                                            if (page <= 10) {
-                                                return (
-                                                    <button
-                                                        key={page}
-                                                        className={`px-3 py-1 rounded ${
-                                                            page ===
-                                                            invoices.current_page
-                                                                ? "bg-blue-500 text-white"
-                                                                : "bg-gray-200 hover:bg-gray-300"
-                                                        }`}
-                                                        onClick={() =>
-                                                            handlePageChange(
-                                                                page
-                                                            )
-                                                        }
-                                                    >
-                                                        {page}
-                                                    </button>
-                                                );
-                                            }
-
-                                            if (
-                                                page === 11 &&
-                                                invoices.last_page > 10
-                                            ) {
-                                                return (
-                                                    <span
-                                                        key="ellipsis"
-                                                        className="px-3 py-1 text-gray-500"
-                                                    >
-                                                        ...
-                                                    </span>
-                                                );
-                                            }
-
-                                            if (
-                                                page === invoices.last_page &&
-                                                invoices.last_page > 10
-                                            ) {
-                                                return (
-                                                    <button
-                                                        key={page}
-                                                        className={`px-3 py-1 rounded ${
-                                                            page ===
-                                                            invoices.current_page
-                                                                ? "bg-blue-500 text-white"
-                                                                : "bg-gray-200 hover:bg-gray-300"
-                                                        }`}
-                                                        onClick={() =>
-                                                            handlePageChange(
-                                                                page
-                                                            )
-                                                        }
-                                                    >
-                                                        {page}
-                                                    </button>
-                                                );
-                                            }
-
-                                            return null;
-                                        })}
-                                    </div>
-
-                                    <button
-                                        className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
-                                            !invoices.next_page_url
-                                                ? "opacity-50 cursor-not-allowed"
-                                                : ""
-                                        }`}
-                                        onClick={() =>
-                                            handlePageChange(
-                                                invoices.current_page + 1
-                                            )
-                                        }
-                                        disabled={!invoices.next_page_url}
-                                    >
-                                        Next
-                                    </button>
-                                </div>
+                                 <Pagination
+                                 currentPage={invoices.current_page}
+                                    lastPage={invoices.last_page}
+                                    prevPageUrl={invoices.prev_page_url}
+                                     nextPageUrl={invoices.next_page_url}
+                                onPageChange={(page) => {
+                                const params = {
+                                     page,
+                                        searchKeyword,
+                                                                    
+                                };
+                                
+                                 router.get(route('invoice.index'), params, {
+                                     preserveState: true,
+                                     replace: true,
+                                 });
+                                 }}
+                             />
                             )}
                         </div>
                     </div>

@@ -43,13 +43,17 @@ export default function Dashboard({
     vendorDurations,
     vendorsData,
     transactions,
-    groupedTransactions
+    groupedTransactions,
+    ownrsCashWithdraw,
+    OtherPayout
 }) {
 
-  console.log("vendors duration",vendorDurations);
-  console.log("clients duration",clientDurations);
-  console.log("expanses",expenses),
-  console.log("groupedtransactions",groupedTransactions)
+  // console.log("vendors duration",vendorDurations);
+  // console.log("clients duration",clientDurations);
+  // console.log("expanses",expenses),
+  // console.log("groupedtransactions",groupedTransactions)
+  console.log("Owoners withdraw",ownrsCashWithdraw);
+  console.log("OtherPayout",OtherPayout)
   // Extract query parameters from URL
 // Extract query parameters from URL
   const queryParams = new URLSearchParams(window.location.search);
@@ -517,7 +521,7 @@ const formatDuration = (duration) => {
   const [duesFilter, setDuesFilter] = useState("All");
   const [payoutFilter, setPayoutFilter] = useState("All");
   
-
+const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
   const b2cClientNames = ['B2C', 'B2C - BRAC GATEWAY', 'B2C, Online & Individual Clients'];
  const calculateCollections = () => {
     const b2bVisaCollections = services
@@ -804,13 +808,11 @@ const calculateDues = () => {
   };
   
 
- const calculateExpenses = () => {
-    // Deduplicate expenses by purpose and total
+  const calculateExpenses = () => {
     const uniqueExpenses = Object.values(
       expenses.reduce((acc, expense) => {
         const key = `${expense.purpose}|${expense.total}`; 
         if (!acc[key]) {
-          // Deduplicate transactions within the expense
           const uniqueTransactions = Object.values(
             (expense.transactions || []).reduce((transAcc, transaction) => {
               const transKey = `${transaction.issue_date}|${transaction.transaction_details}|${transaction.note}|${transaction.amount}`;
@@ -826,7 +828,6 @@ const calculateDues = () => {
             }, {})
           );
 
-          // Calculate total from unique transactions
           const total = uniqueTransactions.reduce((sum, t) => sum + t.amount, 0);
 
           acc[key] = {
@@ -835,7 +836,6 @@ const calculateDues = () => {
             transactions: uniqueTransactions,
           };
         } else {
-          // Merge unique transactions for duplicate expenses
           const uniqueTransactions = Object.values(
             (expense.transactions || []).reduce((transAcc, transaction) => {
               const transKey = `${transaction.issue_date}|${transaction.transaction_details}|${transaction.note}|${transaction.amount}`;
@@ -854,25 +854,25 @@ const calculateDues = () => {
           acc[key].transactions = Object.values(
             [...acc[key].transactions, ...uniqueTransactions].reduce((transAcc, transaction) => {
               const transKey = `${transaction.issue_date}|${transaction.transaction_details}|${transaction.note}|${transaction.amount}`;
-              
               transAcc[transKey] = transaction;
               return transAcc;
             }, {})
           );
 
-        acc[key].total = acc[key].transactions.reduce((sum, t) => sum + t.amount, 0);
+          acc[key].total = acc[key].transactions.reduce((sum, t) => sum + t.amount, 0);
         }
         return acc;
       }, {})
     );
 
-    // Calculate total and map to items
     const total = uniqueExpenses.reduce((sum, expense) => sum + expense.total, 0);
-    const items = uniqueExpenses.map((expense) => ({
-      purpose: expense.purpose,
-      amount: formatNumber(expense.total),
-      transactions: expense.transactions,
-    }));
+    const items = uniqueExpenses
+      .filter(expense => expense.total !== 0) // Filter out expenses with total of 0
+      .map((expense) => ({
+        purpose: expense.purpose,
+        amount: formatNumber(expense.total),
+        transactions: expense.transactions,
+      }));
 
     return {
       total: formatNumber(total),
@@ -992,9 +992,9 @@ const calculatePayables = () => {
       };
 
   const renderTable = () => {
-    if (activeTab === "Collection" || activeTab === "Payout") {
+    if (activeTab === "Collection") {
       return (
-        <div className="overflow-x-auto overflow-y-auto h-[500px]">
+        <div className="overflow-x-auto overflow-y-auto max-h-[500px]">
           <table className="w-full bg-white text-center border-collapse">
             <thead className="bg-white border sticky top-0 z-10">
               <tr className="bg-white rounded-lg">
@@ -1023,188 +1023,255 @@ const calculatePayables = () => {
       );
     } else if (activeTab === "Dues") {
       return (
-        <div className="overflow-x-auto overflow-y-auto h-[500px]">
-        <table className="w-full bg-white text-center border-collapse">
-          <thead className="bg-white border sticky top-0 z-10">
-            <tr className="bg-white rounded-lg">
-              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
-              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Duration</th>
-              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Count</th>
-              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(!currentTab.items || currentTab.items.length === 0) ? (
-              <tr>
-                <td colSpan="4" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
-                  No data available
-                </td>
+        <div className="overflow-x-auto overflow-y-auto max-h-[500px]">
+          <table className="w-full bg-white text-center border-collapse">
+            <thead className="bg-white border sticky top-0 z-10">
+              <tr className="bg-white rounded-lg">
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Name</th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Duration</th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Count</th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
               </tr>
-            ) : (
-              currentTab.items.map((item, index) => (
-                <tr key={index} className="border-b lg:py-5">
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
-                  <td className={`px-2 py-1 w-[200px] text-center sm:px-4 sm:py-2 lg:px-8 lg:py-4 text-xs sm:text-sm flex items-center justify-center gap-2 ${
-                    item.durationRaw === '-' ? 'text-[#444A6D]' :
-                    item.durationRaw <= 5 ? 'text-green-500' :
-                    item.durationRaw <= 30 ? 'text-yellow-500' :
-                    'text-red-500'
-                  }`}>
-                    {item.duration === '-' ? item.duration : (
-                      <span className={`px-2 py-1 rounded border ${
-                        item.durationRaw <= 5 ? 'border-green-500 bg-green-50' :
-                        item.durationRaw <= 30 ? 'border-yellow-500 bg-yellow-50' :
-                        'border-red-500 bg-red-50'
-                      }`}>
-                        {item.duration}
-                      </span>
-                    )}
-                    <a
-                      href={`http://127.0.0.1:8000/dashboard/service?page=${new URLSearchParams(window.location.search).get('page') || 1}&searchKeyword=${encodeURIComponent(item.name)}&filteredService=All&filteredType=All&filteredStatus=All&filteredType1=All&filteredType2=All`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-2 inline-block px-2 py-1 bg-purple-200 text-purple-800 text-xs rounded"
-                    >
-                      Details
-                    </a>
+            </thead>
+            <tbody>
+              {(!currentTab.items || currentTab.items.length === 0) ? (
+                <tr>
+                  <td colSpan="4" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                    No data available
                   </td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : (
+                currentTab.items.map((item, index) => (
+                  <tr key={index} className="border-b lg:py-5">
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.name}</td>
+                    <td className={`px-2 py-1 w-[200px] text-center sm:px-4 sm:py-2 lg:px-8 lg:py-4 text-xs sm:text-sm flex items-center justify-center gap-2 ${
+                      item.durationRaw === '-' ? 'text-[#444A6D]' :
+                      item.durationRaw <= 5 ? 'text-green-500' :
+                      item.durationRaw <= 30 ? 'text-yellow-500' :
+                      'text-red-500'
+                    }`}>
+                      {item.duration === '-' ? item.duration : (
+                        <span className={`px-2 py-1 rounded border ${
+                          item.durationRaw <= 5 ? 'border-green-500 bg-green-50' :
+                          item.durationRaw <= 30 ? 'border-yellow-500 bg-yellow-50' :
+                          'border-red-500 bg-red-50'
+                        }`}>
+                          {item.duration}
+                        </span>
+                      )}
+                      <a
+                        href={`http://127.0.0.1:8000/dashboard/service?page=${new URLSearchParams(window.location.search).get('page') || 1}&searchKeyword=${encodeURIComponent(item.name)}&filteredService=All&filteredType=All&filteredStatus=All&filteredType1=All&filteredType2=All`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-2 inline-block px-2 py-1 bg-purple-200 text-purple-800 text-xs rounded"
+                      >
+                        Details
+                      </a>
+                    </td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.count}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       );
-    }else if (activeTab === "Payable") {
-            return (
-                <div className="overflow-x-auto overflow-y-auto h-[500px]">
-                    <table className="w-full bg-white text-center border-collapse">
-                        <thead className="bg-white border sticky top-0 z-10">
-                            <tr className="bg-white rounded-lg">
-                                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">
-                                    Purpose
-                                </th>
-                                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">
-                                    Duration
-                                </th>
-                                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">
-                                    Amount (BDT)
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {!currentTab.items || currentTab.items.length === 0 ? (
-                                <tr>
-                                    <td
-                                        colSpan="3"
-                                        className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center"
-                                    >
-                                        No data available
-                                    </td>
-                                </tr>
-                            ) : (
-                                currentTab.items.map((item, index) => (
-                                    <tr key={index} className="border-b lg:py-5">
-                                        <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
-                                            {item.purpose}
-                                        </td>
-                                        <td
-                                            className={`px-2 py-1 sm:px-4 sm:py-2 lg:px-8 lg:py-4 text-xs sm:text-sm ${
-                                                item.durationRaw === "-"
-                                                    ? "text-[#444A6D]"
-                                                    : item.durationRaw <= 5
-                                                    ? "text-green-500"
-                                                    : item.durationRaw <= 30
-                                                    ? "text-yellow-500"
-                                                    : "text-red-500"
-                                            }`}
-                                        >
-                                            {item.duration === "-" ? (
-                                                item.duration
-                                            ) : (
-                                                <span
-                                                    className={`px-2 py-1 rounded border ${
-                                                        item.durationRaw <= 5
-                                                            ? "border-green-500 bg-green-50"
-                                                            : item.durationRaw <= 30
-                                                            ? "border-yellow-500 bg-yellow-50"
-                                                            : "border-red-500 bg-red-50"
-                                                    }`}
-                                                >
-                                                    {item.duration}
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
-                                            {item.amount}
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            );
-        } else {
+    } else if (activeTab === "Payable") {
       return (
-       <div className="overflow-x-auto overflow-y-auto h-[500px]">
-        <table className="w-full bg-white text-center border-collapse">
-          <thead className="bg-white border sticky top-0 z-10">
-            <tr className="bg-white rounded-lg">
-              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold text-center">Purpose</th>
-              <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold text-center">Amount (BDT)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(!currentTab.items || currentTab.items.length === 0) ? (
-              <tr>
-                <td colSpan="2" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
-                  No data available
-                </td>
+        <div className="overflow-x-auto overflow-y-auto max-h-[500px]">
+          <table className="w-full bg-white text-center border-collapse">
+            <thead className="bg-white border sticky top-0 z-10">
+              <tr className="bg-white rounded-lg">
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">
+                  Purpose
+                </th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">
+                  Duration
+                </th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">
+                  Amount (BDT)
+                </th>
               </tr>
-            ) : (
-              currentTab.items.map((item, index) => (
-                <tr key={index} className="border-b lg:py-5">
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm flex items-center justify-center gap-2 text-center">
-                    {item.purpose}
-                    <button
-                      onClick={() => openModal(item)}
-                      className="bg-purple-200 text-purple-800 text-xs px-2 py-1 rounded"
-                    >
-                      Details
-                    </button>
+            </thead>
+            <tbody>
+              {!currentTab.items || currentTab.items.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan="3"
+                    className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center"
+                  >
+                    No data available
                   </td>
-                  <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : (
+                currentTab.items.map((item, index) => (
+                  <tr key={index} className="border-b lg:py-5">
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
+                      {item.purpose}
+                    </td>
+                    <td
+                      className={`px-2 py-1 sm:px-4 sm:py-2 lg:px-8 lg:py-4 text-xs sm:text-sm ${
+                        item.durationRaw === "-" ? "text-[#444A6D]" :
+                        item.durationRaw <= 5 ? "text-green-500" :
+                        item.durationRaw <= 30 ? "text-yellow-500" :
+                        "text-red-500"
+                      }`}
+                    >
+                      {item.duration === "-" ? item.duration : (
+                        <span
+                          className={`px-2 py-1 rounded border ${
+                            item.durationRaw <= 5 ? "border-green-500 bg-green-50" :
+                            item.durationRaw <= 30 ? "border-yellow-500 bg-yellow-50" :
+                            "border-red-500 bg-red-50"
+                          }`}
+                        >
+                          {item.duration}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">
+                      {item.amount}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      );
+    } else if (activeTab === "Payout") {
+      const expenseData = calculateExpenses();
+      let mergedItems = [
+        {
+          purpose: "Others",
+          type: "Capital",
+          amount: (Number(OtherPayout) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+          transactions: null,
+          rawAmount: Number(OtherPayout) || 0
+        },
+        {
+          purpose: "Owner's Cash Withdraw",
+          type: "Capital",
+          amount: (Number(ownrsCashWithdraw) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+          transactions: null,
+          rawAmount: Number(ownrsCashWithdraw) || 0
+        },
+        ...currentTab.items.map(item => ({
+          purpose: item.name,
+          type: "Vendor Payment",
+          amount: item.amount,
+          transactions: null,
+          rawAmount: parseFloat(item.amount.replace(/,/g, '')) || 0
+        })),
+        ...expenseData.items.map(item => ({
+          purpose: item.purpose,
+          type: "Expense",
+          amount: item.amount,
+          transactions: item.transactions,
+          rawAmount: parseFloat(item.amount.replace(/,/g, '')) || 0
+        }))
+      ];
+      if (payoutTypeFilter === "Expense") {
+        mergedItems = mergedItems.filter(item => item.type === "Expense");
+      }
+           // Filter out items with amount 0.00
+      mergedItems = mergedItems.filter(item => item.rawAmount !== 0);
+      return (
+         <div className="overflow-x-auto overflow-y-auto max-h-[500px]">
+          <table className="w-full bg-white text-center border-collapse">
+            <thead className="bg-white border sticky top-0 z-10">
+              <tr className="bg-white rounded-lg">
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Purpose</th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Type</th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold">Amount (BDT)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(!mergedItems || mergedItems.length === 0) ? (
+                <tr>
+                  <td colSpan="3" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                    No data available
+                  </td>
+                </tr>
+              ) : (
+                mergedItems.map((item, index) => (
+                  <tr key={index} className="border-b lg:py-5">
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm flex items-center justify-center gap-2 text-center">
+                      {item.purpose}
+                      {item.transactions && (
+                        <button
+                          onClick={() => openModal(item)}
+                          className="bg-purple-200 text-purple-800 text-xs px-2 py-1 rounded"
+                        >
+                          Details
+                        </button>
+                      )}
+                    </td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.type}</td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      );
+    } else {
+      return (
+        <div className="overflow-x-auto overflow-y-auto max-h-[500px]">
+          <table className="w-full bg-white text-center border-collapse">
+            <thead className="bg-white border sticky top-0 z-10">
+              <tr className="bg-white rounded-lg">
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold text-center">Purpose</th>
+                <th className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-4 text-[#96A5B8] text-xs sm:text-sm font-semibold text-center">Amount (BDT)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(!currentTab.items || currentTab.items.length === 0) ? (
+                <tr>
+                  <td colSpan="2" className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-sm text-center">
+                    No data available
+                  </td>
+                </tr>
+              ) : (
+                currentTab.items.map((item, index) => (
+                  <tr key={index} className="border-b lg:py-5">
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm flex items-center justify-center gap-2 text-center">
+                      {item.purpose}
+                      <button
+                        onClick={() => openModal(item)}
+                        className="bg-purple-200 text-purple-800 text-xs px-2 py-1 rounded"
+                      >
+                        Details
+                      </button>
+                    </td>
+                    <td className="px-2 py-2 sm:px-4 sm:py-3 lg:px-8 lg:py-5 text-[#444A6D] text-xs sm:text-sm">{item.amount}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       );
     }
   };
 
   const renderCards = () => {
-    if (activeTab === "Collection" || activeTab === "Payout") {
-      const filterValue = activeTab === "Collection" ? collectionFilter : payoutFilter;
-      const setFilter = activeTab === "Collection" ? setCollectionFilter : setPayoutFilter;
+    if (activeTab === "Collection") {
       return (
         <div className="flex flex-col gap-2 sm:gap-3">
           <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
             <div className="w-full lg:w-2/3">
               <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
                 <select
-                  value={filterValue}
-                  onChange={(e) => setFilter(e.target.value)}
+                  value={collectionFilter}
+                  onChange={(e) => setCollectionFilter(e.target.value)}
                   className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
                 >
                   <option value="All">All</option>
                   <option value="Flight">Ticketing</option>
                   <option value="Visa">Visa</option>
-                  
                 </select>
               </div>
               <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
@@ -1260,77 +1327,85 @@ const calculatePayables = () => {
       );
     } else if (activeTab === "Dues") {
       return (
-      <div className="flex flex-col gap-2 sm:gap-3">
-        <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
-          <div className="w-full lg:w-2/3">
-            <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
-              <select
-                value={duesFilter}
-                onChange={(e) => setDuesFilter(e.target.value)}
-                className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
-              >
-                <option value="All">All</option>
-                <option value="Flight">Ticketing</option>
-                <option value="Visa">Visa</option>
-                
-              </select>
-            </div>
-            <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
-              <div className="flex items-center">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                  <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2b" />
+        <div className="flex flex-col gap-2 sm:gap-3">
+          <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
+            <div className="w-full lg:w-2/3">
+              <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3">
+                <select
+                  value={duesFilter}
+                  onChange={(e) => setDuesFilter(e.target.value)}
+                  className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
+                >
+                  <option value="All">All</option>
+                  <option value="Flight">Ticketing</option>
+                  <option value="Visa">Visa</option>
+                </select>
+              </div>
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2b" />
+                  </div>
+                </div>
+                <div
+                  className="text-left"
+                  aria-label={isFirstLoad ? "Total B2B dues for the last 30 days" : "Total B2B dues"}
+                >
+                  <p className="text-[#858CA2] text-xs sm:text-sm">
+                    {isFirstLoad ? "Total B2B of last 30 days" : "Total B2B"}
+                  </p>
+                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                    <img className="h-3 sm:h-4" src={takaSm} alt="Taka currency" />
+                    {currentTab.totalB2B}
+                  </p>
                 </div>
               </div>
-              <div className="text-left" aria-label={isFirstLoad ? "Total B2B dues for the last 30 days" : "Total B2B dues"}>
-                <p className="text-[#858CA2] text-xs sm:text-sm">
-                  {isFirstLoad ? "Total B2B of last 30 days" : "Total B2B"}
-                </p>
-                <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
-                  <img className="h-3 sm:h-4" src={takaSm} alt="Taka currency" />
-                  {currentTab.totalB2B}
-                </p>
+              <div className="overflow-x-auto rounded-xl">
+                {renderTable()}
               </div>
             </div>
-            <div className="overflow-x-auto rounded-xl">
-              {renderTable()}
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 lg:mt-[60px] sm:gap-3 w-full lg:w-1/3">
-            <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
-              <div className="flex items-center">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                  <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
+            <div className="flex flex-col gap-2 lg:mt-[60px] sm:gap-3 w-full lg:w-1/3">
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
+                  </div>
+                </div>
+                <div
+                  className="text-left"
+                  aria-label={isFirstLoad ? "Total B2C dues for the last 30 days" : "Total B2C dues"}
+                >
+                  <p className="text-[#858CA2] text-xs sm:text-sm">
+                    {isFirstLoad ? "Total B2C of last 30 days" : "Total B2C"}
+                  </p>
+                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                    <img className="h-3 sm:h-4" src={takaSm} alt="Taka currency" />
+                    {currentTab.totalB2C}
+                  </p>
                 </div>
               </div>
-              <div className="text-left" aria-label={isFirstLoad ? "Total B2C dues for the last 30 days" : "Total B2C dues"}>
-                <p className="text-[#858CA2] text-xs sm:text-sm">
-                  {isFirstLoad ? "Total B2C of last 30 days" : "Total B2C"}
-                </p>
-                <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
-                  <img className="h-3 sm:h-4" src={takaSm} alt="Taka currency" />
-                  {currentTab.totalB2C}
-                </p>
-              </div>
-            </div>
-            <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
-              <div className="flex items-center">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
-                  <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
+                  </div>
                 </div>
-              </div>
-              <div className="text-left" aria-label={isFirstLoad ? "Total Individual dues for the last 30 days" : "Total Individual dues"}>
-                <p className="text-[#858CA2] text-xs sm:text-sm">
-                  {isFirstLoad ? "Total Individual of last 30 days" : "Total Individual"}
-                </p>
-                <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
-                  <img className="h-3 sm:h-4" src={takaSm} alt="Taka currency" />
-                  {currentTab.totalIndividual}
-                </p>
+                <div
+                  className="text-left"
+                  aria-label={isFirstLoad ? "Total Individual dues for the last 30 days" : "Total Individual dues"}
+                >
+                  <p className="text-[#858CA2] text-xs sm:text-sm">
+                    {isFirstLoad ? "Total Individual of last 30 days" : "Total Individual"}
+                  </p>
+                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                    <img className="h-3 sm:h-4" src={takaSm} alt="Taka currency" />
+                    {currentTab.totalIndividual}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
       );
     } else if (activeTab === "Payable") {
       return (
@@ -1345,7 +1420,6 @@ const calculatePayables = () => {
                 <option value="All">All</option>
                 <option value="Flight">Ticketing</option>
                 <option value="Visa">Visa</option>
-                
               </select>
             </div>
             <div className="overflow-x-auto rounded-xl">
@@ -1364,6 +1438,97 @@ const calculatePayables = () => {
                 <img className="h-3 sm:h-4" src={takaSm} alt="" />
                 {currentTab.total}
               </p>
+            </div>
+          </div>
+        </div>
+      );
+    } else if (activeTab === "Payout") {
+      return (
+        <div className="flex flex-col gap-2 sm:gap-3">
+          <div className="flex flex-col lg:flex-row gap-2 sm:gap-3">
+            <div className="w-full lg:w-2/3">
+              <div className="h-16 sm:h-16 lg:h-12 sm:py-3 rounded-xl w-full flex items-center justify-start mb-2 sm:mb-3 gap-2 sm:gap-3">
+                {/* <select
+                  value={payoutFilter}
+                  onChange={(e) => setPayoutFilter(e.target.value)}
+                  className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
+                >
+                  <option value="All">All</option>
+                  <option value="Flight">Ticketing</option>
+                  <option value="Visa">Visa</option>
+                </select> */}
+                <select
+                  value={payoutTypeFilter}
+                  onChange={(e) => setPayoutTypeFilter(e.target.value)}
+                  className="text-base sm:text-lg lg:text-md flex items-center gap-1 font-bold text-[#2B3674] rounded-lg shadow-sm border-purple-200 bg-blue-50/80"
+                >
+                  <option value="All">All</option>
+                  <option value="Expense">Expense</option>
+                </select>
+              </div>
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md w-full flex items-center justify-start gap-3 mb-2 sm:mb-3">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2b" />
+                  </div>
+                </div>
+                <div className="text-left">
+                  <p className="text-[#858CA2] text-xs sm:text-sm">Total amount paid for B2B</p>
+                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                    <img className="h-3 sm:h-4" src={takaSm} alt="" />
+                    {currentTab.totalB2B}
+                  </p>
+                </div>
+              </div>
+              <div className="overflow-x-auto rounded-xl mb-4">
+                {renderTable()}
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 lg:mt-[60px] sm:gap-3 w-full lg:w-1/3">
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-b2c" />
+                  </div>
+                </div>
+                <div className="text-left">
+                  <p className="text-[#858CA2] text-xs sm:text-sm">Total amount paid for B2C</p>
+                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                    <img className="h-3 sm:h-4" src={takaSm} alt="" />
+                    {currentTab.totalB2C}
+                  </p>
+                </div>
+              </div>
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                    <img className="w-16 sm:w-16 lg:w-16" src={takaBlue} alt="total-individual" />
+                  </div>
+                </div>
+                <div className="text-left">
+                  <p className="text-[#858CA2] text-xs sm:text-sm">Total amount paid for Individual</p>
+                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                    <img className="h-3 sm:h-4" src={takaSm} alt="" />
+                    {currentTab.totalIndividual}
+                  </p>
+                </div>
+              </div>
+              <div className="bg-white h-16 sm:h-20 lg:h-24 p-2 sm:p-3 rounded-xl shadow-md flex items-center justify-start gap-3">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-blue-50/80 rounded-full flex items-center justify-center">
+                    <img className="w-4 sm:w-5 lg:w-6" src={totalExpanse} alt="total-expense" />
+                  </div>
+                </div>
+                <div className="text-left">
+                  <p className="text-[#858CA2] text-xs sm:text-sm">Total amount paid for Expense</p>
+                  <p className="text-base sm:text-lg lg:text-xl flex items-center gap-1 font-bold text-[#2B3674]">
+                    <img className="h-3 sm:h-4" src={takaSm} alt="" />
+                    {calculateExpenses().total}
+                  </p>
+                </div>
+              </div>
+             
+              
             </div>
           </div>
         </div>
@@ -1422,7 +1587,7 @@ console.log("transactions",transactions);
                         <h2 className="text-black font-bold text-lg sm:text-md">Capital / Current Balance</h2>
                         <p className="text-gray-400 text-xs sm:text-sm">This is the total balance</p>
                         <h1 className="text-[30px] flex items-center sm:text-[60px] font-bold text-[#322659] mt-2 sm:mt-4">
-                            <img src={taka} className="h-[45px]" alt="taka" /> {(Math.abs(current_balance).toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</h1>
+                            <img src={taka} className="h-[23px] sm:h-[35px] md:h-[45px]" alt="taka" /> {(Math.abs(current_balance).toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</h1>
                         {/* <p className="text-gray-400 text-xs sm:text-sm">This is the total Balance</p> */}
                     </div>
                     {/* Filter and Report Card */}
@@ -1711,7 +1876,7 @@ console.log("transactions",transactions);
                 </div>
 
                 {/* Summaries Section */}
-                <div className="p-3 sm:p-6 md:p-8 lg:p-10 bg-gray-50 mt-3 sm:mt-6 md:mt-8 lg:mt-10 rounded-[20px] shadow-sm">
+                <div className="p-3 sm:p-6 md:p-8 lg:p-10 bg-gray-50  md:mt-4 lg:mt-10 rounded-[20px] shadow-sm">
                 <h2 className="text-[#151D48] font-semibold text-sm sm:text-base md:text-lg mb-3 sm:mb-4 md:mb-6">Summaries</h2>
                 
                 {/* First Grid: Expenses and Dues (2 columns on tablet+, 1 on mobile) */}
@@ -1747,7 +1912,7 @@ console.log("transactions",transactions);
                 })}
             </p>
         </div>
-    </div>
+               </div>
     
     {/* Second Grid: Collection, Payable, Payouts (3 columns on desktop, 2 on tablet, 1 on mobile) */}
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
@@ -1808,7 +1973,7 @@ console.log("transactions",transactions);
                     <div className="px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10 rounded-[20px] shadow-sm my-4 sm:my-6 lg:my-8 border bg-gray-50">
             <h2 className="text-[#151D48] font-semibold text-sm sm:text-base lg:text-lg mb-2 sm:mb-4 text-center">Reports</h2>
 
-            <div className="bg-white max-w-[400px] sm:max-w-[550px] md:max-w-[600px] lg:max-w-[750px] xl:max-w-[750px] mx-auto rounded-[20px] flex items-center justify-center h-24 sm:h-16 lg:h-20 mb-4 sm:mb-6 lg:mb-8 shadow-md shadow-gray-100">
+            <div className="bg-white max-w-[400px] sm:max-w-[550px] md:max-w-[600px] lg:max-w-[750px] xl:max-w-[750px] mx-auto rounded-[20px] flex items-center justify-center h-16 sm:h-16 lg:h-20 mb-4 sm:mb-6 lg:mb-8 shadow-md shadow-gray-100">
               <div className="flex flex-wrap justify-center p-2 sm:p-3 lg:p-4 gap-1 sm:gap-2 lg:gap-4">
                 <button
                   className={`px-2 sm:px-3 lg:px-6 py-1 sm:py-2 lg:py-4 rounded-lg flex items-center gap-1 sm:gap-2 border shadow-md ${activeTab === "Expense" ? "bg-purple-200 text-purple-800" : "bg-white text-gray-800"} text-[10px] sm:text-xs lg:text-sm`}
@@ -1912,6 +2077,6 @@ console.log("transactions",transactions);
             </div>
           </Modal>
                     </div>
-            </div>
+                 </div>
     </AuthenticatedLayout>
     )};

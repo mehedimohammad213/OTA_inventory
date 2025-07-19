@@ -142,165 +142,126 @@ export default function Create({ auth, services }) {
                                 Create invoice
                             </h2>
                             <form onSubmit={handleSubmit}>
-                                <div className="flex space-x-4">
-                                    <div className="w-1/2">
-                                        <InputLabel
-                                            htmlFor="invoice_no"
-                                            value={
-                                                <>
-                                                    Invoice No
-                                                    <span className="text-red-400">
-                                                        {" "}
-                                                        *
-                                                    </span>
-                                                </>
-                                            }
-                                        />
-                                        <TextInput
-                                            id="invoice_no"
-                                            type="text"
-                                            name="invoice_no"
-                                            value={data.invoice_no}
-                                            className="mt-1 block w-full"
-                                            autoComplete="invoice_no"
-                                            isFocused={true}
-                                            required
-                                            onChange={(e) =>
-                                                setData(
-                                                    "invoice_no",
-                                                    e.target.value
-                                                )
-                                            }
-                                        />
-                                        <InputError
-                                            message={errors.invoice_no}
-                                            className="mt-2"
-                                        />
-                                    </div>
-                                    <div className="w-1/2">
-                                        <InputLabel
-                                            htmlFor="name"
-                                            value={
-                                                <>
-                                                    Name
-                                                    <span className="text-red-400">
-                                                        {" "}
-                                                        *
-                                                    </span>
-                                                </>
-                                            }
-                                        />
-                                        <TextInput
-                                            id="name"
-                                            type="text"
-                                            name="name"
-                                            value={data.name}
-                                            className="mt-1 block w-full"
-                                            autoComplete="name"
-                                            isFocused={true}
-                                            required
-                                            onChange={(e) =>
-                                                setData("name", e.target.value)
-                                            }
-                                        />
-                                        <InputError
-                                            message={errors.name}
-                                            className="mt-2"
-                                        />
-                                    </div>
-                                    <div className="w-1/2">
-                                        <InputLabel
-                                            htmlFor="balance"
-                                            value={
-                                                <>
-                                                    Service Type
-                                                    <span className="text-red-400">
-                                                        {" "}
-                                                        *
-                                                    </span>
-                                                </>
-                                            }
-                                        />
-                                        <TextInput
-                                            id="service_type"
-                                            type="text"
-                                            name="service_type"
-                                            value={data.service_type}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "service_type",
-                                                    e.target.value
-                                                )
-                                            }
-                                            className="mt-1 block w-full"
-                                            autoComplete="balance"
-                                            required
-                                            disabled={
-                                                auth.user.role === "USER"
-                                                    ? true
-                                                    : false
-                                            }
-                                        />
-                                        <InputError
-                                            message={errors.service_type}
-                                            className="mt-2"
-                                        />
-                                    </div>
-
-                                    <div className="w-1/2">
-                                        <InputLabel
-                                            htmlFor="total"
-                                            value={
-                                                <>
-                                                    Total
-                                                    <span className="text-red-400">
-                                                        {" "}
-                                                        *
-                                                    </span>
-                                                </>
-                                            }
-                                        />
-                                        <TextInput
-                                            id="total"
-                                            type="number"
-                                            name="total"
-                                            value={data.total}
-                                            onChange={(e) =>
-                                                setData("total", e.target.value)
-                                            }
-                                            className="mt-1 block w-full"
-                                            autoComplete="total"
-                                            required
-                                            disabled={
-                                                auth.user.role === "USER"
-                                                    ? true
-                                                    : false
-                                            }
-                                        />
-                                        <InputError
-                                            message={errors.total}
-                                            className="mt-2"
-                                        />
-                                    </div>
-
-                                    <PrimaryButton
-                                        className=" bg-yellow-500 mt-6 block w-[100px] p-[12px]"
-                                        onClick={(e) =>
-                                            handleButtonClick(services, e)
-                                        }
-                                    >
-                                        Services
-                                    </PrimaryButton>
+                            <div className="flex flex-col md:flex-row md:space-x-4 space-y-4 md:space-y-0">
+                                <div className="w-full md:w-1/2">
+                                <InputLabel
+                                    htmlFor="invoice_no"
+                                    value={
+                                    <>
+                                        Invoice No
+                                        <span className="text-red-400"> *</span>
+                                    </>
+                                    }
+                                />
+                                <TextInput
+                                    id="invoice_no"
+                                    type="text"
+                                    name="invoice_no"
+                                    value={data.invoice_no}
+                                    className="mt-1 block w-full"
+                                    autoComplete="invoice_no"
+                                    isFocused={true}
+                                    required
+                                    onChange={(e) => setData("invoice_no", e.target.value)}
+                                />
+                                <InputError
+                                    message={errors.invoice_no}
+                                    className="mt-2"
+                                />
                                 </div>
-
-                                <div className="flex items-center justify-end mt-4">
-                                    <PrimaryButton
-                                        className="ms-4 bg-green-500"
-                                        disabled={processing}
-                                    >
-                                        Save
-                                    </PrimaryButton>
+                                <div className="w-full md:w-1/2">
+                                <InputLabel
+                                    htmlFor="name"
+                                    value={
+                                    <>
+                                        Name
+                                        <span className="text-red-400"> *</span>
+                                    </>
+                                    }
+                                />
+                                <TextInput
+                                    id="name"
+                                    type="text"
+                                    name="name"
+                                    value={data.name}
+                                    className="mt-1 block w-full"
+                                    autoComplete="name"
+                                    isFocused={true}
+                                    required
+                                    onChange={(e) => setData("name", e.target.value)}
+                                />
+                                <InputError
+                                    message={errors.name}
+                                    className="mt-2"
+                                />
                                 </div>
+                                <div className="w-full md:w-1/2">
+                                <InputLabel
+                                    htmlFor="service_type"
+                                    value={
+                                    <>
+                                        Service Type
+                                        <span className="text-red-400"> *</span>
+                                    </>
+                                    }
+                                />
+                                <TextInput
+                                    id="service_type"
+                                    type="text"
+                                    name="service_type"
+                                    value={data.service_type}
+                                    onChange={(e) => setData("service_type", e.target.value)}
+                                    className="mt-1 block w-full"
+                                    autoComplete="balance"
+                                    required
+                                    disabled={auth.user.role === "USER"}
+                                />
+                                <InputError
+                                    message={errors.service_type}
+                                    className="mt-2"
+                                />
+                                </div>
+                                <div className="w-full md:w-1/2">
+                                <InputLabel
+                                    htmlFor="total"
+                                    value={
+                                    <>
+                                        Total
+                                        <span className="text-red-400"> *</span>
+                                    </>
+                                    }
+                                />
+                                <TextInput
+                                    id="total"
+                                    type="number"
+                                    name="total"
+                                    value={data.total}
+                                    onChange={(e) => setData("total", e.target.value)}
+                                    className="mt-1 block w-full"
+                                    autoComplete="total"
+                                    required
+                                    disabled={auth.user.role === "USER"}
+                                />
+                                <InputError
+                                    message={errors.total}
+                                    className="mt-2" 
+                                />
+                                </div>
+                                <PrimaryButton
+                                className="bg-yellow-500 md:w-[100px] md:h-[50px] p-3 self-end"
+                                onClick={(e) => handleButtonClick(services, e)}
+                                >
+                                Services
+                                </PrimaryButton>
+                            </div>
+                            <div className="flex items-center justify-end mt-4">
+                                <PrimaryButton
+                                className="ms-0 md:ms-4 bg-green-500  md:w-auto p-3 md:p-[12px] "
+                                disabled={processing}
+                                >
+                                Save
+                                </PrimaryButton>
+                            </div>
                             </form>
                         </div>
                     </div>

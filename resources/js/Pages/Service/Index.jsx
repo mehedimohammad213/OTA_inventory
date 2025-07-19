@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.jsx";
 import { Head, Link, useForm } from "@inertiajs/react";
 import TextInput from "@/Components/TextInput.jsx";
@@ -16,6 +16,7 @@ import QRCode from "qrcode";
 
 import autoTable, { applyPlugin } from "jspdf-autotable"; // Import applyPlugin
 import numberToWords from "number-to-words";
+import Pagination from "@/Components/Pagination";
 
 // Apply the autoTable plugin to jsPDF
 applyPlugin(jsPDF);
@@ -4149,249 +4150,183 @@ function formatDuration(days) {
         >
             <Head title="Service" />
 
-            <div className="py-5">
+            <div className="p-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex flex-col space-y-4">
                         <form
                             onSubmit={(e) => {
-                                e.preventDefault();
-                                applyFilters();
+                            e.preventDefault();
+                            applyFilters();
                             }}
                         >
-                            <div className="flex space-x-3 items-center mb-1">
-                                <input
-                                    id="searchKeyword"
-                                    type="text"
-                                    name="searchKeyword"
-                                    value={searchKeyword}
-                                    className="block w-full h-9 border-gray-300 rounded-md shadow-sm px-2"
-                                    placeholder="Search with ID, Client / Company Name, Vendor / Company Name, Pax Name, Passport No, Mobile No "
-                                    onChange={handleSearchChange}
-                                />
-                                <Link
-                                    type="button"
-                                    href={route("service.create")}
-                                    className="bg-blue-500 text-xs font-bold text-white uppercase px-4 h-9 rounded-md flex items-center justify-center"
-                                >
-                                    Issue
-                                </Link>
+                            {/* Top Row: Search Input + Buttons */}
+                            <div className="flex flex-wrap items-center gap-3 mb-4">
+                            <input
+                                id="searchKeyword"
+                                type="text"
+                                name="searchKeyword"
+                                value={searchKeyword}
+                                className="h-9 flex-grow border-gray-300 rounded-md shadow-sm px-2 min-w-[250px]"
+                                placeholder="Search with ID, Client / Company Name, Vendor / Company Name, Pax Name, Passport No, Mobile No"
+                                onChange={handleSearchChange}
+                            />
 
-                                {auth.user && auth.user.role === "ADMIN" && (
-                                    <button
-                                        type="button"
-                                        className="rounded-full bg-red-500 p-2 flex items-center justify-center"
-                                        onClick={async () => {
-                                            try {
-                                                const response =
-                                                    await axios.post(
-                                                        "/api/fetch-bookings"
-                                                    );
-                                                if (response.status === 200) {
-                                                    alert(
-                                                        "Data uploaded successfully!"
-                                                    );
-                                                }
-                                            } catch (error) {
-                                                console.error(
-                                                    "Error uploading data:",
-                                                    error.response ||
-                                                    error.message
-                                                );
-                                                alert(
-                                                    "Failed to upload data. Please try again."
-                                                );
-                                            }
-                                        }}
-                                    >
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            className="h-5 w-5 text-white"
-                                            viewBox="0 0 640 512"
-                                        >
-                                            <path
-                                                fill="#ffffff"
-                                                d="M0 336c0 79.5 64.5 144 144 144h368c70.7 0 128-57.3 128-128 0-61.9-44-113.6-102.4-125.4 4.1-10.7 6.4-22.4 6.4-34.6 0-53-43-96-96-96-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32 167.6 32 96 103.6 96 192c0 2.7 .1 5.4 .2 8.1C40.2 219.8 0 273.2 0 336z"
-                                            />
-                                        </svg>
-                                    </button>
-                                )}
+                            <Link
+                                type="button"
+                                href={route("service.create")}
+                                className="bg-blue-500 text-xs font-bold text-white uppercase px-4 h-9 rounded-md flex items-center justify-center"
+                            >
+                                Issue
+                            </Link>
 
+                            {auth.user && auth.user.role === "ADMIN" && (
                                 <button
-                                    type="button"
-                                    className="rounded-full bg-green-500 p-2 flex items-center justify-center"
-                                    onClick={() => downloadExcel()}
-                                    disabled={isDownloading}
+                                type="button"
+                                className="rounded-full bg-red-500 p-2 flex items-center justify-center"
+                                onClick={async () => {
+                                    try {
+                                    const response = await axios.post("/api/fetch-bookings");
+                                    if (response.status === 200) {
+                                        alert("Data uploaded successfully!");
+                                    }
+                                    } catch (error) {
+                                    alert("Failed to upload data. Please try again.");
+                                    }
+                                }}
                                 >
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        className="h-5 w-5 text-white"
-                                    >
-                                        <path
-                                            strokeWidth="2"
-                                            d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"
-                                        />
-                                        <path
-                                            strokeWidth="2"
-                                            d="M7 11l5 5l5 -5"
-                                        />
-                                        <path strokeWidth="2" d="M12 4l0 15" />
-                                    </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" viewBox="0 0 640 512">
+                                    <path
+                                    fill="#ffffff"
+                                    d="M0 336c0 79.5 64.5 144 144 144h368c70.7 0 128-57.3 128-128 0-61.9-44-113.6-102.4-125.4 4.1-10.7 6.4-22.4 6.4-34.6 0-53-43-96-96-96-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32 167.6 32 96 103.6 96 192c0 2.7 .1 5.4 .2 8.1C40.2 219.8 0 273.2 0 336z"
+                                    />
+                                </svg>
                                 </button>
+                            )}
+
+                            <button
+                                type="button"
+                                className="rounded-full bg-green-500 p-2 flex items-center justify-center"
+                                onClick={downloadExcel}
+                                disabled={isDownloading}
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="h-5 w-5 text-white">
+                                <path strokeWidth="2" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                                <path strokeWidth="2" d="M7 11l5 5l5 -5" />
+                                <path strokeWidth="2" d="M12 4l0 15" />
+                                </svg>
+                            </button>
                             </div>
 
+                            {/* Filters Section (Grid) */}
                             {auth.user.role !== "AGENT" && (
-                                <div className="grid grid-cols-6 gap-4 items-end">
-                                    <div className="col-span-1">
-                                        <label
-                                            htmlFor="serviceType"
-                                            className="block text-sm font-medium text-gray-700"
-                                        >
-                                            Service Type
-                                        </label>
-                                        <select
-                                            id="serviceType"
-                                            name="serviceType"
-                                            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
-                                            value={filteredService}
-                                            onChange={handleServiceChange}
-                                        >
-                                            <option value="" disabled>
-                                                Select Service
-                                            </option>
-                                            <option value="All">All</option>
-                                            <option value="Visa">Visa</option>
-                                            <option value="Flight">
-                                                Ticketing
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div className="col-span-1">
-                                        <label
-                                            htmlFor="visaType"
-                                            className="block text-sm font-medium text-gray-700"
-                                        >
-                                            Visa/Flight Type
-                                        </label>
-                                        <select
-                                            id="visaType"
-                                            name="visaType"
-                                            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
-                                            value={filteredType}
-                                            onChange={handleTypeChange}
-                                        >
-                                            <option value="" disabled>
-                                                Select Type
-                                            </option>
-                                            <option value="All">All</option>
-                                            <option value="Group">Group</option>
-                                            <option value="Family">
-                                                Family
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div className="col-span-1">
-                                        <label
-                                            htmlFor="visaStatus"
-                                            className="block text-sm font-medium text-gray-700"
-                                        >
-                                            Visa/Flight Status
-                                        </label>
-                                        <select
-                                            id="visaStatus"
-                                            name="visaStatus"
-                                            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
-                                            value={filteredStatus}
-                                            onChange={handleStatusChange}
-                                        >
-                                            <option value="" disabled>
-                                                Status
-                                            </option>
-                                            <option value="All">All</option>
-                                            <option value="PENDING">
-                                                PENDING
-                                            </option>
-                                            <option value="APPROVED">
-                                                APPROVED
-                                            </option>
-                                            <option value="REJECTED">
-                                                REJECTED
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div className="col-span-1">
-                                        <label
-                                            htmlFor="clientStatus"
-                                            className="block text-sm font-medium text-gray-700"
-                                        >
-                                            Client Status
-                                        </label>
-                                        <select
-                                            id="clientStatus"
-                                            name="clientStatus"
-                                            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
-                                            value={filteredType1}
-                                            onChange={handleTypeChange1}
-                                        >
-                                            <option value="" disabled>
-                                                Select Type
-                                            </option>
-                                            <option value="All">All</option>
-                                            <option value="Paid">Paid</option>
-                                            <option value="Partial Paid">
-                                                Partial Paid
-                                            </option>
-                                            <option value="Not Paid">
-                                                Not Paid
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div className="col-span-1">
-                                        <label
-                                            htmlFor="vendorStatus"
-                                            className="block text-sm font-medium text-gray-700"
-                                        >
-                                            Vendor Status
-                                        </label>
-                                        <select
-                                            id="vendorStatus"
-                                            name="vendorStatus"
-                                            className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
-                                            value={filteredType2}
-                                            onChange={handleTypeChange2}
-                                        >
-                                            <option value="" disabled>
-                                                Select Type
-                                            </option>
-                                            <option value="All">All</option>
-                                            <option value="Paid">Paid</option>
-                                            <option value="Partial Paid">
-                                                Partial Paid
-                                            </option>
-                                            <option value="Not Paid">
-                                                Not Paid
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div className="col-span-1 flex items-end">
-                                        <button
-                                            className="bg-green-500 text-xs font-bold text-white uppercase w-full h-9 rounded-md"
-                                            type="submit"
-                                        >
-                                            Apply
-                                        </button>
-                                    </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 items-end">
+                                <div>
+                                <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700">
+                                    Service Type
+                                </label>
+                                <select
+                                    id="serviceType"
+                                    name="serviceType"
+                                    className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+                                    value={filteredService}
+                                    onChange={handleServiceChange}
+                                >
+                                    <option value="" disabled>Select Service</option>
+                                    <option value="All">All</option>
+                                    <option value="Visa">Visa</option>
+                                    <option value="Flight">Ticketing</option>
+                                </select>
                                 </div>
+
+                                <div>
+                                <label htmlFor="visaType" className="block text-sm font-medium text-gray-700">
+                                    Visa/Flight Type
+                                </label>
+                                <select
+                                    id="visaType"
+                                    name="visaType"
+                                    className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+                                    value={filteredType}
+                                    onChange={handleTypeChange}
+                                >
+                                    <option value="" disabled>Select Type</option>
+                                    <option value="All">All</option>
+                                    <option value="Group">Group</option>
+                                    <option value="Family">Family</option>
+                                </select>
+                                </div>
+
+                                <div>
+                                <label htmlFor="visaStatus" className="block text-sm font-medium text-gray-700">
+                                    Visa/Flight Status
+                                </label>
+                                <select
+                                    id="visaStatus"
+                                    name="visaStatus"
+                                    className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+                                    value={filteredStatus}
+                                    onChange={handleStatusChange}
+                                >
+                                    <option value="" disabled>Status</option>
+                                    <option value="All">All</option>
+                                    <option value="PENDING">PENDING</option>
+                                    <option value="APPROVED">APPROVED</option>
+                                    <option value="REJECTED">REJECTED</option>
+                                </select>
+                                </div>
+
+                                <div>
+                                <label htmlFor="clientStatus" className="block text-sm font-medium text-gray-700">
+                                    Client Status
+                                </label>
+                                <select
+                                    id="clientStatus"
+                                    name="clientStatus"
+                                    className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+                                    value={filteredType1}
+                                    onChange={handleTypeChange1}
+                                >
+                                    <option value="" disabled>Select Type</option>
+                                    <option value="All">All</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Partial Paid">Partial Paid</option>
+                                    <option value="Not Paid">Not Paid</option>
+                                </select>
+                                </div>
+
+                                <div>
+                                <label htmlFor="vendorStatus" className="block text-sm font-medium text-gray-700">
+                                    Vendor Status
+                                </label>
+                                <select
+                                    id="vendorStatus"
+                                    name="vendorStatus"
+                                    className="block w-full h-9 border-gray-300 rounded-md shadow-sm"
+                                    value={filteredType2}
+                                    onChange={handleTypeChange2}
+                                >
+                                    <option value="" disabled>Select Type</option>
+                                    <option value="All">All</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Partial Paid">Partial Paid</option>
+                                    <option value="Not Paid">Not Paid</option>
+                                </select>
+                                </div>
+
+                                <div className="flex items-end">
+                                <button
+                                    className="bg-green-500 text-xs font-bold text-white uppercase w-full h-9 rounded-md"
+                                    type="submit"
+                                >
+                                    Apply
+                                </button>
+                                </div>
+                            </div>
                             )}
                         </form>
-                    </div>
+                        </div>
+
+
 
                     {auth.user.role !== "AGENT" && (
                         <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-5">
@@ -5234,129 +5169,29 @@ function formatDuration(days) {
                                 <h3 className="text-center">No data</h3>
                             )}
                             {services.data.length > 0 && (
-                                <div className="flex justify-between items-center mt-4">
-                                   <button
-                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
-                                        !services.prev_page_url ? "opacity-50 cursor-not-allowed" : ""
-                                    }`}
-                                    onClick={() => {
-                                        if (services.prev_page_url) {
-                                        const url = new URL(services.prev_page_url);
-                                        const params = new URLSearchParams(url.search);
-                                        // Ensure all filter parameters are included
-                                        params.set("searchKeyword", searchKeyword);
-                                        params.set("filteredService", filteredService);
-                                        params.set("filteredType", filteredType);
-                                        params.set("filteredStatus", filteredStatus);
-                                        params.set("filteredType1", filteredType1);
-                                        params.set("filteredType2", filteredType2);
-                                        router.get(
-                                            route("service.index"),
-                                            Object.fromEntries(params),
-                                            {
-                                            preserveState: true,
-                                            replace: true,
-                                            }
-                                        );
-                                        }
+                                <Pagination
+                                    currentPage={services.current_page}
+                                    lastPage={services.last_page}
+                                    prevPageUrl={services.prev_page_url}
+                                    nextPageUrl={services.next_page_url}
+                                    onPageChange={(page) => {
+                                    const params = {
+                                        page,
+                                        searchKeyword,
+                                        filteredService,
+                                        filteredType,
+                                        filteredStatus,
+                                        filteredType1,
+                                        filteredType2,
+                                    };
+
+                                    router.get(route("service.index"), params, {
+                                        preserveState: true,
+                                        replace: true,
+                                    });
                                     }}
-                                    disabled={!services.prev_page_url}
-                                    >
-                                    Previous
-                                    </button>
-                                    <div className="flex space-x-2">
-                                        {Array.from(
-                                            { length: services.last_page },
-                                            (_, i) => i + 1
-                                        ).map((page) => {
-                                            if (
-                                                page === 1 ||
-                                                page === 2 ||
-                                                page === 3 ||
-                                                page === 4 ||
-                                                page === 5 ||
-                                                page === 6 ||
-                                                page === 7 ||
-                                                page === 8 ||
-                                                page === 9 ||
-                                                page === services.last_page ||
-                                                page === services.current_page
-                                            ) {
-                                                return (
-                                                   <button
-                                                    key={page}
-                                                    className={`px-3 py-1 rounded ${
-                                                    page === services.current_page
-                                                        ? "bg-blue-500 text-white"
-                                                        : "bg-gray-200 hover:bg-gray-300"
-                                                    }`}
-                                                    onClick={() => {
-                                                    const params = {
-                                                        page,
-                                                        searchKeyword,
-                                                        filteredService,
-                                                        filteredType,
-                                                        filteredStatus,
-                                                        filteredType1,
-                                                        filteredType2,
-                                                    };
-                                                    router.get(
-                                                        route("service.index"),
-                                                        params,
-                                                        {
-                                                        preserveState: true,
-                                                        replace: true,
-                                                        }
-                                                    );
-                                                    }}
-                                                >
-                                                    {page}
-                                                </button>
-                                                );
-                                            }
-                                            if (page === 10) {
-                                                return (
-                                                    <span
-                                                        key="ellipsis"
-                                                        className="px-3 py-1 text-gray-500"
-                                                    >
-                                                        ...
-                                                    </span>
-                                                );
-                                            }
-                                            return null;
-                                        })}
-                                    </div>
-                                   <button
-                                    className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
-                                        !services.next_page_url ? "opacity-50 cursor-not-allowed" : ""
-                                    }`}
-                                    onClick={() => {
-                                        if (services.next_page_url) {
-                                        const url = new URL(services.next_page_url);
-                                        const params = new URLSearchParams(url.search);
-                                        // Ensure all filter parameters are included
-                                        params.set("searchKeyword", searchKeyword);
-                                        params.set("filteredService", filteredService);
-                                        params.set("filteredType", filteredType);
-                                        params.set("filteredStatus", filteredStatus);
-                                        params.set("filteredType1", filteredType1);
-                                        params.set("filteredType2", filteredType2);
-                                        router.get(
-                                            route("service.index"),
-                                            Object.fromEntries(params),
-                                            {
-                                            preserveState: true,
-                                            replace: true,
-                                            }
-                                        );
-                                        }
-                                    }}
-                                    disabled={!services.next_page_url}
-                                    >
-                                    Next
-                                    </button>
-                                </div>
+                                />
+                                                                
                             )}
                         </div>
                     </div>

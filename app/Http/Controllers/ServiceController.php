@@ -205,6 +205,8 @@ class ServiceController extends Controller
     $services = $query->with('client', 'reviewer', 'vendor', 'addedBy', 'invoice')
                       ->orderBy('id', 'desc')
                       ->paginate(50);
+    
+    // 👉 Include 'invoice' relationship end
 
     // Transactions from database
     $transactions = DB::table('transactions')

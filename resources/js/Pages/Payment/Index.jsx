@@ -5,6 +5,7 @@ import { useState } from "react";
 import SecondaryButton from "@/Components/SecondaryButton.jsx";
 import { router } from '@inertiajs/react';
 import Modal from "@/Components/Modal";
+import Pagination from "@/Components/Pagination";
 
 export default function Add({ auth, transactions, filters, allSubNames }) {
     const [searchKeyword, setSearchKeyword] = useState(filters.searchKeyword || "");
@@ -165,109 +166,121 @@ export default function Add({ auth, transactions, filters, allSubNames }) {
             <Head title="Payment" />
             <div className="py-5">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="flex justify-between items-end mb-6">
-                        <form className="w-full" onSubmit={(e) => {
+                    <div className="flex flex-col p-5 sm:p-1 sm:flex-row sm:justify-between items-start sm:items-end mb-6">
+                        <form
+                            className="w-full"
+                            onSubmit={(e) => {
                             e.preventDefault();
                             applyFilters();
-                        }}>
-                            <div className="w-full">
-                                <div className="flex items-end space-x-4 mb-3">
-                                    <div className="flex-grow w-1/2">
-                                        <label htmlFor="searchKeyword" className="block text-sm font-medium text-gray-700">
-                                            Search
-                                        </label>
-                                        <TextInput
-                                            id="searchKeyword"
-                                            type="text"
-                                            name="searchKeyword"
-                                            value={searchKeyword}
-                                            className="h-9 block w-full"
-                                            autoComplete="searchKeyword"
-                                            placeholder="Search with ID, Transaction Details, Client, Vendor, Account"
-                                            onChange={handleSearchChange}
-                                        />
-                                    </div>
-                                    <Link
-                                        href={route("payment.create")}
-                                        className="bg-blue-500 text-xs w-48 ml-5 font-bold text-white uppercase px-2 h-9 rounded-md flex items-center justify-center self-end"
-                                    >
-                                        Create transaction
-                                    </Link>
+                            }}
+                        >
+                            <div className="w-full space-y-4">
+                            {/* Top Row: Search + Create Transaction */}
+                            <div className="flex flex-col sm:flex-row sm:items-end sm:space-x-4 space-y-4 sm:space-y-0">
+                                <div className="flex-grow">
+                                <label htmlFor="searchKeyword" className="block text-sm font-medium text-gray-700">
+                                    Search
+                                </label>
+                                <TextInput
+                                    id="searchKeyword"
+                                    type="text"
+                                    name="searchKeyword"
+                                    value={searchKeyword}
+                                    className="h-9 block w-full"
+                                    autoComplete="searchKeyword"
+                                    placeholder="Search with ID, Transaction Details, Client, Vendor, Account"
+                                    onChange={handleSearchChange}
+                                />
                                 </div>
-                                <div className="flex items-end space-x-4">
-                                    <div className="w-1/3 mr-4">
-                                        <label htmlFor="vendorStatus" className="block text-sm font-medium text-gray-700">
-                                            Account
-                                        </label>
-                                        <select
-                                            id="vendorStatus"
-                                            name="vendorStatus"
-                                            className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                            value={vendorStatus}
-                                            onChange={handleVendorStatusChange}
-                                        >
-                                            <option value="ALL">All</option>
-                                            <option value="Loan">Loan</option>
-                                            <option value="Expense">Expense</option>
-                                            <option value="Capital">Capital</option>
-                                        </select>
-                                    </div>
-                                    {(vendorStatus === "Loan" || vendorStatus === "Expense" || vendorStatus === "Capital") && (
-                                        <div className="w-1/4 mr-4">
-                                            <label htmlFor="subName" className="block text-sm font-medium text-gray-700">
-                                                Category
-                                            </label>
-                                            <select
-                                                id="subName"
-                                                name="subName"
-                                                className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                                value={selectedSubName}
-                                                onChange={handleSubNameChange}
-                                            >
-                                                <option value="">All</option>
-                                                {currentSubNames.map((subName) => (
-                                                    <option key={subName.id} value={subName.id}>
-                                                        {subName.name}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                    )}
-                                    <div className="w-1/3 mr-4">
-                                        <label htmlFor="startDate" className="block text-sm font-medium text-gray-700">
-                                            From
-                                        </label>
-                                        <input
-                                            type="date"
-                                            id="startDate"
-                                            value={startDate}
-                                            onChange={handleStartDateChange}
-                                            className="h-9 px-2 block w-full rounded-md flex-grow border border-gray-300"
-                                        />
-                                    </div>
-                                    <div className="w-1/3 mr-4">
-                                        <label htmlFor="endDate" className="block text-sm font-medium text-gray-700">
-                                            To
-                                        </label>
-                                        <input
-                                            type="date"
-                                            id="endDate"
-                                            value={endDate}
-                                            onChange={handleEndDateChange}
-                                            className="h-9 px-2 block w-full rounded-md flex-grow border border-gray-300"
-                                        />
-                                    </div>
-                                    <button
-                                        type="submit"
-                                        className="bg-green-500 text-xs font-bold text-white uppercase px-12 h-9 rounded-md flex items-center justify-center"
-                                    >
-                                        Apply
-                                    </button>
+
+                                <Link
+                                href={route("payment.create")}
+                                className="bg-blue-500 text-xs font-bold text-white uppercase h-9 w-full sm:w-48 rounded-md flex items-center justify-center"
+                                >
+                                Create transaction
+                                </Link>
+                            </div>
+
+                            {/* Bottom Row: Filters */}
+                            <div className="flex flex-col sm:flex-row sm:items-end sm:space-x-4 space-y-4 sm:space-y-0">
+                                <div className="w-full sm:w-1/3">
+                                <label htmlFor="vendorStatus" className="block text-sm font-medium text-gray-700">
+                                    Account
+                                </label>
+                                <select
+                                    id="vendorStatus"
+                                    name="vendorStatus"
+                                    className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                    value={vendorStatus}
+                                    onChange={handleVendorStatusChange}
+                                >
+                                    <option value="ALL">All</option>
+                                    <option value="Loan">Loan</option>
+                                    <option value="Expense">Expense</option>
+                                    <option value="Capital">Capital</option>
+                                </select>
                                 </div>
+
+                                {(vendorStatus === "Loan" || vendorStatus === "Expense" || vendorStatus === "Capital") && (
+                                <div className="w-full sm:w-1/4">
+                                    <label htmlFor="subName" className="block text-sm font-medium text-gray-700">
+                                    Category
+                                    </label>
+                                    <select
+                                    id="subName"
+                                    name="subName"
+                                    className="block w-full h-9 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                    value={selectedSubName}
+                                    onChange={handleSubNameChange}
+                                    >
+                                    <option value="">All</option>
+                                    {currentSubNames.map((subName) => (
+                                        <option key={subName.id} value={subName.id}>
+                                        {subName.name}
+                                        </option>
+                                    ))}
+                                    </select>
+                                </div>
+                                )}
+
+                                <div className="w-full sm:w-1/3">
+                                <label htmlFor="startDate" className="block text-sm font-medium text-gray-700">
+                                    From
+                                </label>
+                                <input
+                                    type="date"
+                                    id="startDate"
+                                    value={startDate}
+                                    onChange={handleStartDateChange}
+                                    className="h-9 px-2 block w-full rounded-md border border-gray-300"
+                                />
+                                </div>
+
+                                <div className="w-full sm:w-1/3">
+                                <label htmlFor="endDate" className="block text-sm font-medium text-gray-700">
+                                    To
+                                </label>
+                                <input
+                                    type="date"
+                                    id="endDate"
+                                    value={endDate}
+                                    onChange={handleEndDateChange}
+                                    className="h-9 px-2 block w-full rounded-md border border-gray-300"
+                                />
+                                </div>
+
+                                <button
+                                type="submit"
+                                className="bg-green-500 text-xs font-bold text-white uppercase h-9 w-full sm:w-32 rounded-md flex items-center justify-center"
+                                >
+                                Apply
+                                </button>
+                            </div>
                             </div>
                         </form>
-                    </div>
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                        </div>
+
+                    <div className="bg-white overflow-auto shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
                             {groupedTransactions().length > 0 ? (
                                 <div className="overflow-x-auto overflow-y-auto h-70vh">
@@ -356,68 +369,29 @@ export default function Add({ auth, transactions, filters, allSubNames }) {
                                 <h3 className="text-center">No data</h3>
                             )}
                             {groupedTransactions().length > 0 && (
-                                <div className="flex justify-between items-center mt-4">
-                                    <button
-                                        className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
-                                            !transactions.prev_page_url ? "opacity-50 cursor-not-allowed" : ""
-                                        }`}
-                                        onClick={() => handlePageChange(transactions.current_page - 1)}
-                                        disabled={!transactions.prev_page_url}
-                                    >
-                                        Previous
-                                    </button>
-                                    <div className="flex space-x-2">
-                                        {Array.from({ length: transactions.last_page }, (_, i) => i + 1).map((page) => {
-                                            if (page <= 10) {
-                                                return (
-                                                    <button
-                                                        key={page}
-                                                        className={`px-3 py-1 rounded ${
-                                                            page === transactions.current_page
-                                                                ? "bg-blue-500 text-white"
-                                                                : "bg-gray-200 hover:bg-gray-300"
-                                                        }`}
-                                                        onClick={() => handlePageChange(page)}
-                                                    >
-                                                        {page}
-                                                    </button>
-                                                );
-                                            }
-                                            if (page === 11 && transactions.last_page > 10) {
-                                                return (
-                                                    <span key="ellipsis" className="px-3 py-1 text-gray-500">
-                                                        ...
-                                                    </span>
-                                                );
-                                            }
-                                            if (page === transactions.last_page && transactions.last_page > 10) {
-                                                return (
-                                                    <button
-                                                        key={page}
-                                                        className={`px-3 py-1 rounded ${
-                                                            page === transactions.current_page
-                                                                ? "bg-blue-500 text-white"
-                                                                : "bg-gray-200 hover:bg-gray-300"
-                                                        }`}
-                                                        onClick={() => handlePageChange(page)}
-                                                    >
-                                                        {page}
-                                                    </button>
-                                                );
-                                            }
-                                            return null;
-                                        })}
-                                    </div>
-                                    <button
-                                        className={`px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 ${
-                                            !transactions.next_page_url ? "opacity-50 cursor-not-allowed" : ""
-                                        }`}
-                                        onClick={() => handlePageChange(transactions.current_page + 1)}
-                                        disabled={!transactions.next_page_url}
-                                    >
-                                        Next
-                                    </button>
-                                </div>
+                                 <Pagination
+                                 currentPage={transactions.current_page}
+                                    lastPage={transactions.last_page}
+                                    prevPageUrl={transactions.prev_page_url}
+                                    nextPageUrl={transactions.next_page_url}
+                                onPageChange={(page) => {
+                                const params = {
+                                    page,
+                                     searchKeyword,
+                                    startDate,
+                                    endDate,
+                                    vendorStatus,
+                                    selectedSubName
+                                };
+
+                                router.get(route('payment.index'), params, {
+                                    preserveState: true,
+                                    replace: true,
+                                });
+                                }}
+                            />
+
+
                             )}
                         </div>
                     </div>
