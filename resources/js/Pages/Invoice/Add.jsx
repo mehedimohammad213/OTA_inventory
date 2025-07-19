@@ -143,7 +143,11 @@ export default function Create({ auth, clients }) {
             },
         }));
 
-        setData("total", 0);
+        setData((prev) => ({
+            ...prev,
+            total: 0,
+            selectedServiceIds: [],
+        }));
 
         setLoadingServices(true);
         setServices_for_client([]);
@@ -165,7 +169,12 @@ export default function Create({ auth, clients }) {
                 (id) => id !== serviceId
             );
         }
-        setData("selectedServiceIds", updatedIds);
+
+        // setData("selectedServiceIds", updatedIds);
+        setData((prev) => ({
+            ...prev,
+            selectedServiceIds: updatedIds,
+        }));
 
         const selectedServices = services_for_client.filter((s) =>
             updatedIds.includes(s.id)
@@ -174,7 +183,12 @@ export default function Create({ auth, clients }) {
             (sum, s) => sum + (Number(s.sale) || 0),
             0
         );
-        setData("total", totalSale);
+
+        // setData("total", totalSale);
+        setData((prev) => ({
+            ...prev,
+            total: totalSale,
+        }));
     };
 
     function prettifyDate(dateStr) {

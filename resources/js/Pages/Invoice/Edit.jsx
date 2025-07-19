@@ -159,7 +159,11 @@ export default function Create({ auth, invoice, clients }) {
                 (id) => id !== serviceId
             );
         }
-        setData("selectedServiceIds", updatedIds);
+        // setData("selectedServiceIds", updatedIds);
+        setData((prev) => ({
+            ...prev,
+            selectedServiceIds: updatedIds,
+        }));
 
         const selectedServices = services_for_client.filter((s) =>
             updatedIds.includes(s.id)
@@ -168,7 +172,11 @@ export default function Create({ auth, invoice, clients }) {
             (sum, s) => sum + (Number(s.sale) || 0),
             0
         );
-        setData("total", totalSale);
+        // setData("total", totalSale);
+        setData((prev) => ({
+            ...prev,
+            total: totalSale,
+        }));
     };
 
     function prettifyDate(dateStr) {
