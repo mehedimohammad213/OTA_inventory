@@ -32,6 +32,7 @@ class InvoiceController extends Controller
         }
 
         $invoicesData = $query
+            ->where('service_type', 'All')
             ->orderBy('id', 'desc')
             ->paginate(50)
             ->withQueryString();
@@ -234,7 +235,7 @@ class InvoiceController extends Controller
             $id = $request->input('invoiceId');
 
             $invoice = Invoice::findOrFail($id);
-
+            Service::where('invoice_id', $invoice->id)->update(['invoice_id' => null]);
             $invoice->forceDelete();
 
             return redirect()->route('invoice.index')->with('success', 'Invoice deleted successfully');

@@ -19,7 +19,7 @@ export default function Create({ auth, clients }) {
         total: "0",
         selectedServiceIds: [],
         additional_info: {
-            issue_date: "",
+            issue_date: new Date().toISOString().slice(0, 10),
             client_details: {
                 id: "",
                 name: "",
@@ -44,20 +44,20 @@ export default function Create({ auth, clients }) {
     });
 
     const bankList = [
-        {
-            id: 1,
-            account_name: "",
-            account_number: "",
-            bank_name: "Cash",
-            branch_name: "",
-            routing_number: "",
-            swift_code: "",
-        },
+        // {
+        //     id: 1,
+        //     account_name: "",
+        //     account_number: "",
+        //     bank_name: "Cash",
+        //     branch_name: "",
+        //     routing_number: "",
+        //     swift_code: "",
+        // },
         {
             id: 2,
             account_name: "Navigator Tourism",
-            account_number: "8765435678765",
-            bank_name: "Brac Bank",
+            account_number: "0902101000004280",
+            bank_name: "UCB",
             branch_name: "Gulshan North",
             routing_number: "765674",
             swift_code: "SWTRERERRW",
@@ -65,7 +65,7 @@ export default function Create({ auth, clients }) {
         {
             id: 3,
             account_name: "Navigator Tourism",
-            account_number: "8765435678765",
+            account_number: "2132118019824",
             bank_name: "Prime Bank",
             branch_name: "Gulshan North",
             routing_number: "765674",
@@ -74,8 +74,35 @@ export default function Create({ auth, clients }) {
         {
             id: 4,
             account_name: "Navigator Tourism",
-            account_number: "8765435678765",
-            bank_name: "UCBL",
+            account_number: "01132233901",
+            bank_name: "SCB",
+            branch_name: "Gulshan North",
+            routing_number: "765674",
+            swift_code: "SWTRERERRW",
+        },
+        {
+            id: 5,
+            account_name: "Navigator Tourism",
+            account_number: "1031100052143",
+            bank_name: "DBBL",
+            branch_name: "Gulshan North",
+            routing_number: "765674",
+            swift_code: "SWTRERERRW",
+        },
+        {
+            id: 6,
+            account_name: "Navigator Tourism",
+            account_number: "2059849440001",
+            bank_name: "BRAC",
+            branch_name: "Gulshan North",
+            routing_number: "765674",
+            swift_code: "SWTRERERRW",
+        },
+        {
+            id: 7,
+            account_name: "Navigator Tourism",
+            account_number: "0011100017451",
+            bank_name: "SOUTHEAST",
             branch_name: "Gulshan North",
             routing_number: "765674",
             swift_code: "SWTRERERRW",
@@ -85,24 +112,10 @@ export default function Create({ auth, clients }) {
     const receiverList = [
         {
             id: 1,
-            name: "Mr. Rahim",
-            designation: "Accountant",
-            phone: "8765434567543",
-            email: "trertytrew@gmail.com",
-        },
-        {
-            id: 2,
-            name: "Mr. Karim",
-            designation: "Accountant",
-            phone: "987654587654",
-            email: "uytrjuyt@gmail.com",
-        },
-        {
-            id: 3,
-            name: "Mr. Halim",
-            designation: "Accountant",
-            phone: "3456765432345t",
-            email: "trertgtrew@gmail.com",
+            name: "Arifur Rahman Bhuiyan",
+            designation: "Finance & Accounts",
+            phone: "+88 01409990695",
+            email: "accounts@navigatortourism.com",
         },
     ];
 
@@ -604,7 +617,7 @@ export default function Create({ auth, clients }) {
                                                                 Profit
                                                             </th>
                                                             <th className="py-2 px-4 border-b text-left">
-                                                                Status
+                                                                Invoice Status
                                                             </th>
                                                         </tr>
                                                     </thead>
@@ -675,17 +688,14 @@ export default function Create({ auth, clients }) {
                                                                     <td className="py-2 px-4 border-b">
                                                                         <span
                                                                             className={`inline-block px-2 py-1 rounded-full text-xs ${
-                                                                                service.status ===
-                                                                                "APPROVED"
+                                                                                service.invoice_id
                                                                                     ? "bg-green-100 text-green-800"
-                                                                                    : service.status ===
-                                                                                      "REJECTED"
-                                                                                    ? "bg-red-100 text-red-800"
-                                                                                    : "bg-yellow-100 text-yellow-800"
+                                                                                    : "bg-red-100 text-red-800"
                                                                             }`}
                                                                         >
-                                                                            {service.status ||
-                                                                                "N/A"}
+                                                                            {service.invoice_id
+                                                                                ? "Yes"
+                                                                                : "No"}
                                                                         </span>
                                                                     </td>
                                                                 </tr>

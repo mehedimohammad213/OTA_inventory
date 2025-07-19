@@ -591,7 +591,7 @@ export default function Create({ auth, invoice, clients }) {
                                                                 Profit
                                                             </th>
                                                             <th className="py-2 px-4 border-b text-left">
-                                                                Status
+                                                                Invoice Status
                                                             </th>
                                                         </tr>
                                                     </thead>
@@ -662,17 +662,14 @@ export default function Create({ auth, invoice, clients }) {
                                                                     <td className="py-2 px-4 border-b">
                                                                         <span
                                                                             className={`inline-block px-2 py-1 rounded-full text-xs ${
-                                                                                service.status ===
-                                                                                "APPROVED"
+                                                                                service.invoice_id
                                                                                     ? "bg-green-100 text-green-800"
-                                                                                    : service.status ===
-                                                                                      "REJECTED"
-                                                                                    ? "bg-red-100 text-red-800"
-                                                                                    : "bg-yellow-100 text-yellow-800"
+                                                                                    : "bg-red-100 text-red-800"
                                                                             }`}
                                                                         >
-                                                                            {service.status ||
-                                                                                "N/A"}
+                                                                            {service.invoice_id
+                                                                                ? "Yes"
+                                                                                : "No"}
                                                                         </span>
                                                                     </td>
                                                                 </tr>
