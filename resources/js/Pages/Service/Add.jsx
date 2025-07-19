@@ -106,7 +106,7 @@ export default function Add({
 
         setData((prevData) => ({
             ...prevData,
-            assigned_to: allClientsAre271 ? 14 : null,
+            assigned_to: allClientsAre271 ? 3 : null,
             is_b2c: allClientsAre271,
         }));
     }, [data.details]);
