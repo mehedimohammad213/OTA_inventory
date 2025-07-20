@@ -54,6 +54,8 @@ export default function Dashboard({
   // console.log("groupedtransactions",groupedTransactions)
   console.log("Owoners withdraw",ownrsCashWithdraw);
   console.log("OtherPayout",OtherPayout)
+  console.log(" total_payable_amount", total_payable_amount);
+  console.log("services",services)
   // Extract query parameters from URL
 // Extract query parameters from URL
   const queryParams = new URLSearchParams(window.location.search);
@@ -407,7 +409,8 @@ const b2bVisaCollections = services
     service.status?.toUpperCase() === 'APPROVED' && 
     (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
   )
-  .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+  .reduce((sum, service) => sum + (parseFloat(service.payment_amount
+) || 0), 0);
 
 const individualVisaCollections = services
   .filter(service => 
@@ -416,7 +419,8 @@ const individualVisaCollections = services
     service.status?.toUpperCase() === 'APPROVED' && 
     (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
   )
-  .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+  .reduce((sum, service) => sum + (parseFloat(service.payment_amount
+) || 0), 0);
 
 const b2cVisaCollections = services
   .filter(service => 
@@ -425,7 +429,8 @@ const b2cVisaCollections = services
     service.status?.toUpperCase() === 'APPROVED' && 
     (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
   )
-  .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+  .reduce((sum, service) => sum + (parseFloat(service.payment_amount
+) || 0), 0);
 
 const b2bFlightCollections = services
   .filter(service => 
@@ -434,7 +439,8 @@ const b2bFlightCollections = services
     service.status?.toUpperCase() === 'APPROVED' && 
     (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
   )
-  .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+  .reduce((sum, service) => sum + (parseFloat(service.payment_amount
+) || 0), 0);
 
 const individualFlightCollections = services
   .filter(service => 
@@ -443,7 +449,8 @@ const individualFlightCollections = services
     service.status?.toUpperCase() === 'APPROVED' && 
     (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
   )
-  .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+  .reduce((sum, service) => sum + (parseFloat(service.payment_amount
+) || 0), 0);
 
 const b2cFlightCollections = services
   .filter(service => 
@@ -452,7 +459,8 @@ const b2cFlightCollections = services
     service.status?.toUpperCase() === 'APPROVED' && 
     (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
   )
-  .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+  .reduce((sum, service) => sum + (parseFloat(service.payment_amount
+) || 0), 0);
 
 const b2bCombinedCollections = services
   .filter(service => 
@@ -461,7 +469,8 @@ const b2bCombinedCollections = services
     service.status?.toUpperCase() === 'APPROVED' && 
     (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
   )
-  .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+  .reduce((sum, service) => sum + (parseFloat(service.payment_amount
+) || 0), 0);
 
 const individualCombinedCollections = services
   .filter(service => 
@@ -470,7 +479,8 @@ const individualCombinedCollections = services
     service.status?.toUpperCase() === 'APPROVED' && 
     (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
   )
-  .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+  .reduce((sum, service) => sum + (parseFloat(service.payment_amount
+) || 0), 0);
 
 const b2cCombinedCollections = services
   .filter(service => 
@@ -479,7 +489,8 @@ const b2cCombinedCollections = services
     service.status?.toUpperCase() === 'APPROVED' && 
     (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
   )
-  .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+  .reduce((sum, service) => sum + (parseFloat(service.payment_amount
+) || 0), 0);
 
 const totalVisaCollections = b2bVisaCollections + individualVisaCollections + b2cVisaCollections;
 const totalFlightCollections = b2bFlightCollections + individualFlightCollections + b2cFlightCollections;
@@ -538,6 +549,7 @@ const formatDuration = (duration) => {
   
 const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
   const b2cClientNames = ['B2C', 'B2C - BRAC GATEWAY', 'B2C, Online & Individual Clients'];
+
  const calculateCollections = () => {
     const b2bVisaCollections = services
       .filter(service => 
@@ -547,7 +559,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
       )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+      .reduce((sum, service) => sum + (parseFloat(service.payment_amount) || 0), 0);
 
     const individualVisaCollections = services
       .filter(service => 
@@ -556,7 +568,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
       )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+      .reduce((sum, service) => sum + (parseFloat(service.payment_amount) || 0), 0);
 
     const b2cVisaCollections = services
       .filter(service => 
@@ -565,7 +577,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
       )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+      .reduce((sum, service) => sum + (parseFloat(service.payment_amount) || 0), 0);
 
     const b2bFlightCollections = services
       .filter(service => 
@@ -575,7 +587,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
       )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+      .reduce((sum, service) => sum + (parseFloat(service.payment_amount) || 0), 0);
 
     const individualFlightCollections = services
       .filter(service => 
@@ -584,7 +596,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
       )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+      .reduce((sum, service) => sum + (parseFloat(service.payment_amount) || 0), 0);
 
     const b2cFlightCollections = services
       .filter(service => 
@@ -593,7 +605,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
       )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+      .reduce((sum, service) => sum + (parseFloat(service.payment_amount) || 0), 0);
 
     const b2bCombinedCollections = services
       .filter(service => 
@@ -603,7 +615,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
       )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+      .reduce((sum, service) => sum + (parseFloat(service.payment_amount) || 0), 0);
 
     const individualCombinedCollections = services
       .filter(service => 
@@ -612,7 +624,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
       )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+      .reduce((sum, service) => sum + (parseFloat(service.payment_amount) || 0), 0);
 
     const b2cCombinedCollections = services
       .filter(service => 
@@ -621,7 +633,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
         service.status?.toUpperCase() === 'APPROVED' && 
         (service.payment_status === 'Paid' || service.payment_status === 'Partial Paid')
       )
-      .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
+      .reduce((sum, service) => sum + (parseFloat(service.payment_amount) || 0), 0);
 
     let totalB2B, totalB2C, totalIndividual;
 
@@ -653,7 +665,7 @@ const [payoutTypeFilter, setPayoutTypeFilter] = useState("All");
       if (!acc[clientName]) {
         acc[clientName] = { amount: 0 };
       }
-      acc[clientName].amount += parseFloat(service.sale) || 0;
+      acc[clientName].amount += parseFloat(service.payment_amount) || 0;
       return acc;
     }, {});
 
