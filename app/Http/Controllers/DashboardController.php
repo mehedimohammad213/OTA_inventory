@@ -21,7 +21,31 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         \Log::info('Dashboard index called with query:', $request->all());
+
+        // Redirect to desired URL if no query parameters
+        if (!$request->query()) {
+            \Log::info('No query parameters, redirecting to /dashboard?from=&to=&firstLoad=true');
+            return redirect()->route('dashboard', ['from' => '', 'to' => '', 'firstLoad' => 'true']);
+        }
+
         $isFirstLoad = $request->query('firstLoad') === 'true';
+        $from = $request->query('from', '');
+        $to = $request->query('to', '');
+        // Default date range for general data (last 24 hours if no valid dates)
+        $startDate = $from ?: Carbon::now()->subHours(24)->format('Y-m-d H:i:s');
+        $endDate = $to ?: Carbon::now()->format('Y-m-d H:i:s');
+
+        // Adjust end date to end of day
+        if ($startDate === $endDate) {
+            $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
+        } else {
+            $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
+        }
+
+        // Use 30-day range for Dues tab when firstLoad=true
+        $duesStartDate = $isFirstLoad ? Carbon::now()->subDays(30)->format('Y-m-d H:i:s') : $startDate;
+        $duesEndDate = $isFirstLoad ? Carbon::now()->endOfDay()->format('Y-m-d H:i:s') : $endDate;
+
         if(Auth::user()->role=='USER' || Auth::user()->role=='AGENT'){
             $totalClientCount = Client::count();
             $total_submitted_service=0;
@@ -121,20 +145,20 @@ class DashboardController extends Controller
             // $startDate = request()->query('from');
             // $endDate = request()->query('to');
           // Default date range for general data (last 24 hours if no query parameters)
-            $startDate = $request->query('from') ?: Carbon::now()->subHours(24)->format('Y-m-d H:i:s');
-            $endDate = $request->query('to') ?: Carbon::now()->format('Y-m-d H:i:s');
+            // $startDate = $request->query('from') ?: Carbon::now()->subHours(24)->format('Y-m-d H:i:s');
+            // $endDate = $request->query('to') ?: Carbon::now()->format('Y-m-d H:i:s');
 
-            // Adjust end date to end of day
-            if ($startDate === $endDate) {
-                $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
-            } else {
-                $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
-            }
+            // // Adjust end date to end of day
+            // if ($startDate === $endDate) {
+            //     $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
+            // } else {
+            //     $endDate = Carbon::parse($endDate)->endOfDay()->format('Y-m-d H:i:s');
+            // }
 
-            // CHANGE: Added separate date range for Dues when firstLoad=true
-            // NEW: Use last 30 days for Dues if firstLoad=true, else use general date range
-            $duesStartDate = $isFirstLoad ? Carbon::now()->subDays(30)->format('Y-m-d H:i:s') : $startDate;
-            $duesEndDate = $isFirstLoad ? Carbon::now()->endOfDay()->format('Y-m-d H:i:s') : $endDate;
+            // // CHANGE: Added separate date range for Dues when firstLoad=true
+            // // NEW: Use last 30 days for Dues if firstLoad=true, else use general date range
+            // $duesStartDate = $isFirstLoad ? Carbon::now()->subDays(30)->format('Y-m-d H:i:s') : $startDate;
+            // $duesEndDate = $isFirstLoad ? Carbon::now()->endOfDay()->format('Y-m-d H:i:s') : $endDate;
              // $current_balance=0;
             $accountId = 4;
             $accountData = Account::select('accounts.id', 'accounts.name as name')
@@ -300,8 +324,8 @@ class DashboardController extends Controller
 
         }
 
-        $startDate = request()->query('from') ?: Carbon::now()->subDays(30)->format('Y-m-d');
-        $endDate = request()->query('to') ?: Carbon::now()->format('Y-m-d');
+        // $startDate = request()->query('from') ?: Carbon::now()->subDays(30)->format('Y-m-d');
+        // $endDate = request()->query('to') ?: Carbon::now()->format('Y-m-d');
 
         // If the from and to date are the same, adjust the end date to be the end of the day
         if ($startDate === $endDate) {
@@ -312,9 +336,9 @@ class DashboardController extends Controller
         }
         // Fetch services and transactions
         $services = Service::with('client', 'addedBy')
-        ->whereBetween('issueDate', [$startDate, $endDate])  // Filter by date range
-        ->orderBy('id', 'desc')
-        ->get();
+            ->whereBetween('issueDate', [$duesStartDate, $duesEndDate])
+            ->orderBy('id', 'desc')
+            ->get();
 
     // Filter transactions by date range (assuming you have a `created_at` or `transaction_date` field for transactions)
     $transactions = DB::table('transactions')
