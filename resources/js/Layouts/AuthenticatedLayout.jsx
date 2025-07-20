@@ -153,7 +153,7 @@ export default function Authenticated({ user, header, children }) {
                                     </NavLink>
                                 </div>
                             )}
-                               {user.role !== "AGENT" && (
+                            {user.role === "ACCOUNTANT" && (
                                 <div className="hidden space-x-9 sm:-my-px sm:ms-7 sm:flex text-xs">
                                     <NavLink
                                         href={route("invoice.index")}
@@ -273,8 +273,11 @@ export default function Authenticated({ user, header, children }) {
                         " sm:hidden"
                     }
                 >
-                   <div className="pt-2 pb-3 space-y-1">
-                        <ResponsiveNavLink href={route("dashboard")} active={route().current("dashboard")}>
+                    <div className="pt-2 pb-3 space-y-1">
+                        <ResponsiveNavLink
+                            href={route("dashboard")}
+                            active={route().current("dashboard")}
+                        >
                             <img
                                 width="14px"
                                 className="inline-block me-2"
@@ -285,7 +288,13 @@ export default function Authenticated({ user, header, children }) {
                         </ResponsiveNavLink>
 
                         {user.role !== "AGENT" && (
-                            <ResponsiveNavLink href={route("client.index")} active={route().current("client") || route().current("client.*")}>
+                            <ResponsiveNavLink
+                                href={route("client.index")}
+                                active={
+                                    route().current("client") ||
+                                    route().current("client.*")
+                                }
+                            >
                                 <img
                                     width="14px"
                                     className="inline-block me-2"
@@ -296,8 +305,16 @@ export default function Authenticated({ user, header, children }) {
                             </ResponsiveNavLink>
                         )}
 
-                        {(user.role === "ACCOUNTANT" || user.role === "ADMIN" || user.role === "USER") && (
-                            <ResponsiveNavLink href={route("vendor.index")} active={route().current("vendor") || route().current("vendor.*")}>
+                        {(user.role === "ACCOUNTANT" ||
+                            user.role === "ADMIN" ||
+                            user.role === "USER") && (
+                            <ResponsiveNavLink
+                                href={route("vendor.index")}
+                                active={
+                                    route().current("vendor") ||
+                                    route().current("vendor.*")
+                                }
+                            >
                                 <img
                                     width="14px"
                                     className="inline-block me-2"
@@ -308,20 +325,35 @@ export default function Authenticated({ user, header, children }) {
                             </ResponsiveNavLink>
                         )}
 
-                        <ResponsiveNavLink href={route("service.index")} active={route().current("service") || route().current("service.*")}>
+                        <ResponsiveNavLink
+                            href={route("service.index")}
+                            active={
+                                route().current("service") ||
+                                route().current("service.*")
+                            }
+                        >
                             <img
                                 width="14px"
                                 className="inline-block me-2"
                                 alt="icon"
                                 src="../../../assets/service.svg"
                             />
-                            {user.role === "AGENT" && <span className="mr-1">B2C</span>}
+                            {user.role === "AGENT" && (
+                                <span className="mr-1">B2C</span>
+                            )}
                             Service Entry
                         </ResponsiveNavLink>
 
-                        {(user.role === "ACCOUNTANT" || user.role === "ADMIN") && (
+                        {(user.role === "ACCOUNTANT" ||
+                            user.role === "ADMIN") && (
                             <>
-                                <ResponsiveNavLink href={route("payment.index")} active={route().current("payment") || route().current("payment.*")}>
+                                <ResponsiveNavLink
+                                    href={route("payment.index")}
+                                    active={
+                                        route().current("payment") ||
+                                        route().current("payment.*")
+                                    }
+                                >
                                     <img
                                         width="14px"
                                         className="inline-block me-2"
@@ -330,7 +362,13 @@ export default function Authenticated({ user, header, children }) {
                                     />
                                     Transaction
                                 </ResponsiveNavLink>
-                                <ResponsiveNavLink href={route("account.index")} active={route().current("account") || route().current("account.*")}>
+                                <ResponsiveNavLink
+                                    href={route("account.index")}
+                                    active={
+                                        route().current("account") ||
+                                        route().current("account.*")
+                                    }
+                                >
                                     <img
                                         width="14px"
                                         className="inline-block me-2"
@@ -343,7 +381,13 @@ export default function Authenticated({ user, header, children }) {
                         )}
 
                         {user.role !== "AGENT" && (
-                            <ResponsiveNavLink href={route("invoice.index")} active={route().current("invoice") || route().current("invoice.*")}>
+                            <ResponsiveNavLink
+                                href={route("invoice.index")}
+                                active={
+                                    route().current("invoice") ||
+                                    route().current("invoice.*")
+                                }
+                            >
                                 <img
                                     width="14px"
                                     className="inline-block me-2"
@@ -354,7 +398,6 @@ export default function Authenticated({ user, header, children }) {
                             </ResponsiveNavLink>
                         )}
                     </div>
-
 
                     <div className="pt-4 pb-1 border-t border-gray-200">
                         <div className="px-4">
