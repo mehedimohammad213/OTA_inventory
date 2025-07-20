@@ -386,7 +386,13 @@ class DashboardController extends Controller
         return $service;
     });
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
-
+  // for initialization
+        if(Auth::user()->role=='USER' || Auth::user()->role=='AGENT'){
+            $duesStartDate= Carbon::now()->subDays(30)->format('Y-m-d H:i:s');
+            $duesEndDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+            $groupedTransactions=[];
+        }
+        // for initialization end
     // BEGIN: Calculate client due durations within the date range
         $clientDurations = Service::select('client')
                 ->selectRaw('MIN(issueDate) as oldest_issue_date')

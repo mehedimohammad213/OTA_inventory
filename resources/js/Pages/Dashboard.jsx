@@ -1592,8 +1592,91 @@ console.log("transactions",transactions);
                 </h2>
             }
         >
-            <Head title="Dashboard" />
 
+            <Head title="Dashboard" />
+              {(auth.user.role === "AGENT" || auth.user.role === "USER") && (
+                <div className="py-5">
+                    <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
+                        <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg pb-6">
+                            {auth.user.role === "AGENT" && (
+                                <div className="flex p-6 pb-0 text-center">
+                                    <div className="flex p-6 pb-0 font-bold">
+                                        Visa Details (B2C)
+                                    </div>
+                                    <div className="w-1/3 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                        <p>Total</p>
+                                        <p className="text-3xl font-bold">
+                                            {(
+                                                total_pending_service +
+                                                total_submitted_service +
+                                                total_approved_service +
+                                                total_rejected_service
+                                            ).toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg">
+                                        <p>Pending</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_pending_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/3 p-4 bg-yellow-500 text-white rounded-lg ml-4">
+                                        <p>Submitted</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_submitted_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/3 p-4 bg-green-500 text-white rounded-lg ml-4">
+                                        <p>Approved</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_approved_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/3 p-4 bg-red-500 text-white rounded-lg ml-4">
+                                        <p>Rejected</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_rejected_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+ 
+                            {auth.user.role === "USER" && (
+                                <div className="flex p-6 pb-0">
+                                    <div className="w-1/4 p-4 bg-blue-500 text-white rounded-lg mr-4">
+                                        <p>Total Clients:</p>
+                                        <p className="text-3xl font-bold">
+                                            {totalClient.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/4 p-4 bg-yellow-500 text-white rounded-lg">
+                                        <p>Total Pending Service:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_pending_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/4 p-4 bg-green-500 text-white rounded-lg ml-4">
+                                        <p>Total Approved Service:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_approved_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="w-1/4 p-4 bg-red-500 text-white rounded-lg ml-4">
+                                        <p>Total Rejected Service:</p>
+                                        <p className="text-3xl font-bold">
+                                            {total_rejected_service.toLocaleString()}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+            {/* ADMIN and USER UI */}
+            {(auth.user.role === "ADMIN" ||
+            auth.user.role === "ACCOUNTANT") &&
+            
             <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 mt-2 sm:mt-6">
 
                 <div className="flex flex-col md:flex-row justify-between items-start gap-4">
@@ -2092,6 +2175,6 @@ console.log("transactions",transactions);
             </div>
           </Modal>
                     </div>
-                 </div>
+            </div>}
     </AuthenticatedLayout>
     )};
