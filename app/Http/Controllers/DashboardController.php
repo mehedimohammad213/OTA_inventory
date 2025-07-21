@@ -45,6 +45,8 @@ class DashboardController extends Controller
         // Use 30-day range for Dues tab when firstLoad=true
         $duesStartDate = $isFirstLoad ? Carbon::now()->subDays(30)->format('Y-m-d H:i:s') : $startDate;
         $duesEndDate = $isFirstLoad ? Carbon::now()->endOfDay()->format('Y-m-d H:i:s') : $endDate;
+        $collection_data=[];
+        $payout_data = [];
 
         if(Auth::user()->role=='USER' || Auth::user()->role=='AGENT'){
             $totalClientCount = Client::count();
@@ -141,6 +143,7 @@ class DashboardController extends Controller
             $total_submitted_service=0;
 
             $expenses = [];
+
             // demo amount end
             // $startDate = request()->query('from');
             // $endDate = request()->query('to');
@@ -322,6 +325,31 @@ class DashboardController extends Controller
             })
             ->count();
 
+        $collection_data = DB::table('transactions as t')
+            ->join('clients as c', 'c.id', '=', 't.client')
+            ->select('c.name as name', DB::raw('SUM(t.creditAmount) as amount'))
+            ->whereBetween('t.created_at', [$startDate, $endDate])
+            ->where('t.creditAmount', '>', 0)
+            ->groupBy('c.id', 'c.name')
+            ->orderByDesc('amount')
+            ->get()
+            ->map(function ($item) {
+                $item->amount = (float) $item->amount;
+                return $item;
+            });
+        
+        $payout_data = DB::table('transactions as t')
+            ->join('vendors as c', 'c.id', '=', 't.vendor')
+            ->select('c.name as name', DB::raw('SUM(t.creditAmount) as amount'))
+            ->whereBetween('t.created_at', [$startDate, $endDate])
+            ->where('t.creditAmount', '>', 0)
+            ->groupBy('c.id', 'c.name')
+            ->orderByDesc('amount')
+            ->get()
+            ->map(function ($item) {
+                $item->amount = (float) $item->amount;
+                return $item;
+            });
         }
 
         // $startDate = request()->query('from') ?: Carbon::now()->subDays(30)->format('Y-m-d');
@@ -489,7 +517,9 @@ class DashboardController extends Controller
         "transactions"=>$transactions,
         "groupedTransactions"=>$groupedTransactions,
         "ownrsCashWithdraw"=> $OwnerCashWithdraw ,
-        "OtherPayout"=>$OtherPayout
+        "OtherPayout"=>$OtherPayout,
+        'collection_data'=>$collection_data,
+        'payout_data'=>$payout_data,
             ]);
     }
 
