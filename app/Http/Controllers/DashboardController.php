@@ -340,9 +340,9 @@ class DashboardController extends Controller
         
         $payout_data = DB::table('transactions as t')
             ->join('vendors as c', 'c.id', '=', 't.vendor')
-            ->select('c.name as name', DB::raw('SUM(t.creditAmount) as amount'))
+            ->select('c.name as name', DB::raw('SUM(t.debitAmount) as amount'))
             ->whereBetween('t.created_at', [$startDate, $endDate])
-            ->where('t.creditAmount', '>', 0)
+            ->where('t.debitAmount', '>', 0)
             ->groupBy('c.id', 'c.name')
             ->orderByDesc('amount')
             ->get()
