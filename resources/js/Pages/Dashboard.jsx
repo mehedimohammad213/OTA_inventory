@@ -46,6 +46,8 @@ export default function Dashboard({
     OtherPayout,
     collection_data,
     payout_data,
+    total_sale,
+    total_profit,
 }) {
     // console.log("vendors duration",vendorDurations);
     // console.log("clients duration",clientDurations);
@@ -2710,7 +2712,9 @@ export default function Dashboard({
                                     </span>
                                 </div>
                                 <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">
-                                    Total Dues
+                                    {isFirstLoad
+                                        ? "Total Due of last 30 days"
+                                        : "Total Dues"}
                                 </h3>
                                 <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
                                     <img
@@ -2842,6 +2846,58 @@ export default function Dashboard({
                                 </p>
                             </div>
                         </div>
+
+                        {/* total sale & profit */}
+                        {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 md:gap-4 mt-3 sm:mt-4 md:mt-6">
+                           
+                            <div className="p-2 sm:p-3 md:p-4 bg-blue-100 rounded-[20px] shadow-md text-left">
+                                <div className="mb-1 sm:mb-2">
+                                    <span className="inline-flex items-center justify-center w-5 sm:w-6 md:w-7 h-5 sm:h-6 md:h-7 bg-red-200 bg-opacity-80 rounded-full">
+                                        <img
+                                            src={graph}
+                                            alt="Graph icon"
+                                            className="w-3 sm:w-4 md:w-5"
+                                        />
+                                    </span>
+                                </div>
+                                <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">
+                                    Total Sale
+                                </h3>
+                                <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
+                                    <img
+                                        className="h-4 sm:h-[18px]"
+                                        src={takaSm}
+                                        alt="Taka currency"
+                                    />
+
+                                    {formatNumber(Number(total_sale))}
+                                </p>
+                            </div>
+
+                            
+                            <div className="p-2 sm:p-3 md:p-4 bg-green-100 rounded-[20px] shadow-md text-left">
+                                <div className="mb-1 sm:mb-2">
+                                    <span className="inline-flex items-center justify-center w-5 sm:w-6 md:w-7 h-5 sm:h-6 md:h-7 bg-green-200 bg-opacity-80 rounded-full">
+                                        <img
+                                            src={pen}
+                                            alt="Pen icon"
+                                            className="w-3 sm:w-4 md:w-5"
+                                        />
+                                    </span>
+                                </div>
+                                <h3 className="text-[#425166] text-xs sm:text-sm md:text-base">
+                                    Total Profit
+                                </h3>
+                                <p className="text-base sm:text-lg md:text-xl flex items-center gap-1 md:gap-2 font-bold text-[#151D48]">
+                                    <img
+                                        className="h-4 sm:h-[18px]"
+                                        src={takaSm}
+                                        alt="Taka currency"
+                                    />
+                                    {formatNumber(Number(total_profit))}
+                                </p>
+                            </div>
+                        </div> */}
                     </div>
 
                     {/* Tab button  Section */}

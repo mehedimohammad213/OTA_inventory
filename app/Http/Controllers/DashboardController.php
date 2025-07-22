@@ -47,6 +47,8 @@ class DashboardController extends Controller
         $duesEndDate = $isFirstLoad ? Carbon::now()->endOfDay()->format('Y-m-d H:i:s') : $endDate;
         $collection_data=[];
         $payout_data = [];
+        $total_sale=0;
+        $total_profit=0;
 
         if(Auth::user()->role=='USER' || Auth::user()->role=='AGENT'){
             $totalClientCount = Client::count();
@@ -352,6 +354,15 @@ class DashboardController extends Controller
             });
         }
 
+        $totals = DB::table('services')
+            ->selectRaw('SUM(sale) as total_sale, SUM(profit) as total_profit')
+            ->where('status', 'APPROVED')
+            ->whereBetween('issueDate', [$startDate, $endDate])
+            ->first();
+
+        $total_sale=$totals->total_sale;
+        $total_profit=$totals->total_profit;
+
         // $startDate = request()->query('from') ?: Carbon::now()->subDays(30)->format('Y-m-d');
         // $endDate = request()->query('to') ?: Carbon::now()->format('Y-m-d');
 
@@ -520,6 +531,8 @@ class DashboardController extends Controller
         "OtherPayout"=>$OtherPayout,
         'collection_data'=>$collection_data,
         'payout_data'=>$payout_data,
+        'total_sale'=>$total_sale,
+        'total_profit'=>$total_profit,
             ]);
     }
 
