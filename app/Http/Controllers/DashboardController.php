@@ -423,31 +423,39 @@ class DashboardController extends Controller
         
 
     // Map transactions to services
-    $services = $services->map(function ($service) use ($transactions) {
-        $matchingTransaction = $transactions->first(function ($transaction) use ($service) {
-            if ($transaction->tagged_services) {
-                $taggedServices = json_decode($transaction->tagged_services, true);
-                return is_array($taggedServices) &&
-                    in_array($service->id, $taggedServices) &&
-                    $transaction->client == $service->client;
-            }
-            return false;
-        });
-
-        $creditAmount = $matchingTransaction->creditAmount ?? 0;
-
-        if ($creditAmount >= $service->sale) {
-            $service->payment_status = ucwords('paid');
-        } elseif ($creditAmount < $service->sale && $creditAmount > 0) {
-            $service->payment_status = ucwords('partial paid');
-        } else {
-            $service->payment_status = ucwords('not paid');
+   $services = $services->map(function ($service) use ($transactions) {
+    // Find all transactions tagged to this service and matching the client
+    $matchingTransactions = $transactions->filter(function ($transaction) use ($service) {
+        if ($transaction->tagged_services) {
+            $taggedServices = json_decode($transaction->tagged_services, true);
+            return is_array($taggedServices) &&
+                in_array($service->id, $taggedServices) &&
+                $transaction->client == $service->client;
         }
-
-        $service->payment_amount = $creditAmount;
-
-        return $service;
+        return false;
     });
+
+    // Sum the creditAmount of all matching transactions
+    $totalPaid = $matchingTransactions->sum('creditAmount');
+
+    // Calculate dues
+    $dueAmount = $service->sale - $totalPaid;
+
+    // Set payment status
+    if ($totalPaid >= $service->sale) {
+        $service->payment_status = ucwords('paid');
+    } elseif ($totalPaid > 0 && $totalPaid < $service->sale) {
+        $service->payment_status = ucwords('partial paid');
+    } else {
+        $service->payment_status = ucwords('not paid');
+    }
+
+    // Set payment_amount and dueAmount
+    $service->payment_amount = $totalPaid;
+    $service->dueAmount = max(0, $dueAmount); // Ensure non-negative
+
+    return $service;
+});
         // $totalProfit = Service::selectRaw('SUM(sale) - SUM(cost) AS profit')->first()->profit;
   // for initialization
         if(Auth::user()->role=='USER' || Auth::user()->role=='AGENT'){

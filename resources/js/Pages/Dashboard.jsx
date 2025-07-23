@@ -52,11 +52,12 @@ export default function Dashboard({
     // console.log("vendors duration",vendorDurations);
     // console.log("clients duration",clientDurations);
     // console.log("expanses",expenses),
-    // console.log("groupedtransactions",groupedTransactions)
+    console.log("payout_data",payout_data)
     console.log("Owoners withdraw", ownrsCashWithdraw);
     console.log("OtherPayout", OtherPayout);
     console.log(" total_payable_amount", total_payable_amount);
     console.log("new transactions", collection_data);
+    console.log("receivable_client_wise")
     // Extract query parameters from URL
     // Extract query parameters from URL
     const queryParams = new URLSearchParams(window.location.search);
@@ -390,7 +391,7 @@ export default function Dashboard({
     const duesServices = isFirstLoad
         ? filterServicesByDate(
               services,
-              new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000), // 30 days ago
+              new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000), 
               today,
               true // Use exact end time (e.g., 16:02)
           )
@@ -869,164 +870,164 @@ export default function Dashboard({
         };
     };
 
-    const calculateDues = () => {
-        const b2bVisaDues = duesServices
-            .filter(
-                (service) =>
-                    !b2cClientNames.includes(service.client?.name) &&
-                    service.client?.name !== "INDIVIDUAL" &&
-                    service.service === "Visa" &&
-                    service.status?.toUpperCase() === "APPROVED" &&
-                    service.payment_status === "Not Paid"
-            )
-            .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-        const individualVisaDues = duesServices
-            .filter(
-                (service) =>
-                    service.client?.name === "INDIVIDUAL" &&
-                    service.service === "Visa" &&
-                    service.status?.toUpperCase() === "APPROVED" &&
-                    service.payment_status === "Not Paid"
-            )
-            .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-        const b2cVisaDues = duesServices
-            .filter(
-                (service) =>
-                    b2cClientNames.includes(service.client?.name) &&
-                    service.service === "Visa" &&
-                    service.status?.toUpperCase() === "APPROVED" &&
-                    service.payment_status === "Not Paid"
-            )
-            .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-        const b2bFlightDues = duesServices
-            .filter(
-                (service) =>
-                    !b2cClientNames.includes(service.client?.name) &&
-                    service.client?.name !== "INDIVIDUAL" &&
-                    service.service === "Flight" &&
-                    service.status?.toUpperCase() === "APPROVED" &&
-                    service.payment_status === "Not Paid"
-            )
-            .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-        const individualFlightDues = duesServices
-            .filter(
-                (service) =>
-                    service.client?.name === "INDIVIDUAL" &&
-                    service.service === "Flight" &&
-                    service.status?.toUpperCase() === "APPROVED" &&
-                    service.payment_status === "Not Paid"
-            )
-            .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-        const b2cFlightDues = duesServices
-            .filter(
-                (service) =>
-                    b2cClientNames.includes(service.client?.name) &&
-                    service.service === "Flight" &&
-                    service.status?.toUpperCase() === "APPROVED" &&
-                    service.payment_status === "Not Paid"
-            )
-            .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-        const b2bCombinedDues = duesServices
-            .filter(
-                (service) =>
-                    !b2cClientNames.includes(service.client?.name) &&
-                    service.client?.name !== "INDIVIDUAL" &&
-                    ["Visa", "Flight"].includes(service.service) &&
-                    service.status?.toUpperCase() === "APPROVED" &&
-                    service.payment_status === "Not Paid"
-            )
-            .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-        const individualCombinedDues = duesServices
-            .filter(
-                (service) =>
-                    service.client?.name === "INDIVIDUAL" &&
-                    ["Visa", "Flight"].includes(service.service) &&
-                    service.status?.toUpperCase() === "APPROVED" &&
-                    service.payment_status === "Not Paid"
-            )
-            .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-        const b2cCombinedDues = duesServices
-            .filter(
-                (service) =>
-                    b2cClientNames.includes(service.client?.name) &&
-                    ["Visa", "Flight"].includes(service.service) &&
-                    service.status?.toUpperCase() === "APPROVED" &&
-                    service.payment_status === "Not Paid"
-            )
-            .reduce((sum, service) => sum + (parseFloat(service.sale) || 0), 0);
-
-        let totalB2B, totalB2C, totalIndividual;
-
-        if (duesFilter === "Visa") {
-            totalB2B = b2bVisaDues;
-            totalB2C = b2cVisaDues;
-            totalIndividual = individualVisaDues;
-        } else if (duesFilter === "Flight") {
-            totalB2B = b2bFlightDues;
-            totalB2C = b2cFlightDues;
-            totalIndividual = individualFlightDues;
-        } else {
-            totalB2B = b2bCombinedDues;
-            totalB2C = b2cCombinedDues;
-            totalIndividual = individualCombinedDues;
-        }
-
-        const serviceTypes =
-            duesFilter === "All" ? ["Visa", "Flight"] : [duesFilter];
-        const filteredDuesServices = duesServices.filter(
+  const calculateDues = () => {
+    const b2bVisaDues = duesServices
+        .filter(
             (service) =>
-                serviceTypes.includes(service.service) &&
+                !b2cClientNames.includes(service.client?.name) &&
+                service.client?.name !== "INDIVIDUAL" &&
+                service.service === "Visa" &&
                 service.status?.toUpperCase() === "APPROVED" &&
-                service.payment_status === "Not Paid"
-        );
+                ["Not Paid", "Partial Paid"].includes(service.payment_status)
+        )
+        .reduce((sum, service) => sum + (parseFloat(service.dueAmount) || 0), 0);
 
-        const groupedByClient = filteredDuesServices.reduce((acc, service) => {
-            const clientName = service.client?.name || "Unknown";
-            if (!acc[clientName]) {
-                acc[clientName] = { count: 0, amount: 0 };
-            }
-            acc[clientName].count += 1;
-            acc[clientName].amount += parseFloat(service.sale) || 0;
-            return acc;
-        }, {});
+    const individualVisaDues = duesServices
+        .filter(
+            (service) =>
+                service.client?.name === "INDIVIDUAL" &&
+                service.service === "Visa" &&
+                service.status?.toUpperCase() === "APPROVED" &&
+                ["Not Paid", "Partial Paid"].includes(service.payment_status)
+        )
+        .reduce((sum, service) => sum + (parseFloat(service.dueAmount) || 0), 0);
 
-        const tableData = Object.entries(groupedByClient).map(
-            ([clientName, data]) => {
-                const clientDuration = clientDurations.find(
-                    (client) => client.client_name === clientName
-                );
-                return {
-                    name: clientName,
-                    count: data.count,
-                    amount: formatNumber(data.amount),
-                    duration: formatDuration(
-                        clientDuration ? clientDuration.duration_in_days : "-"
-                    ),
-                    durationRaw: clientDuration
-                        ? clientDuration.duration_in_days
-                        : "-",
-                };
-            }
-        );
+    const b2cVisaDues = duesServices
+        .filter(
+            (service) =>
+                b2cClientNames.includes(service.client?.name) &&
+                service.service === "Visa" &&
+                service.status?.toUpperCase() === "APPROVED" &&
+                ["Not Paid", "Partial Paid"].includes(service.payment_status)
+        )
+        .reduce((sum, service) => sum + (parseFloat(service.dueAmount) || 0), 0);
 
-        let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
+    const b2bFlightDues = duesServices
+        .filter(
+            (service) =>
+                !b2cClientNames.includes(service.client?.name) &&
+                service.client?.name !== "INDIVIDUAL" &&
+                service.service === "Flight" &&
+                service.status?.toUpperCase() === "APPROVED" &&
+                ["Not Paid", "Partial Paid"].includes(service.payment_status)
+        )
+        .reduce((sum, service) => sum + (parseFloat(service.dueAmount) || 0), 0);
 
-        return {
-            totalB2B: formatNumber(totalB2B),
-            totalB2C: formatNumber(totalB2C),
-            totalIndividual: formatNumber(totalIndividual),
-            totalCombinedDues: formatNumber(totalCombinedDues),
-            items: tableData,
-        };
+    const individualFlightDues = duesServices
+        .filter(
+            (service) =>
+                service.client?.name === "INDIVIDUAL" &&
+                service.service === "Flight" &&
+                service.status?.toUpperCase() === "APPROVED" &&
+                ["Not Paid", "Partial Paid"].includes(service.payment_status)
+        )
+        .reduce((sum, service) => sum + (parseFloat(service.dueAmount) || 0), 0);
+
+    const b2cFlightDues = duesServices
+        .filter(
+            (service) =>
+                b2cClientNames.includes(service.client?.name) &&
+                service.service === "Flight" &&
+                service.status?.toUpperCase() === "APPROVED" &&
+                ["Not Paid", "Partial Paid"].includes(service.payment_status)
+        )
+        .reduce((sum, service) => sum + (parseFloat(service.dueAmount) || 0), 0);
+
+    const b2bCombinedDues = duesServices
+        .filter(
+            (service) =>
+                !b2cClientNames.includes(service.client?.name) &&
+                service.client?.name !== "INDIVIDUAL" &&
+                ["Visa", "Flight"].includes(service.service) &&
+                service.status?.toUpperCase() === "APPROVED" &&
+                ["Not Paid", "Partial Paid"].includes(service.payment_status)
+        )
+        .reduce((sum, service) => sum + (parseFloat(service.dueAmount) || 0), 0);
+
+    const individualCombinedDues = duesServices
+        .filter(
+            (service) =>
+                service.client?.name === "INDIVIDUAL" &&
+                ["Visa", "Flight"].includes(service.service) &&
+                service.status?.toUpperCase() === "APPROVED" &&
+                ["Not Paid", "Partial Paid"].includes(service.payment_status)
+        )
+        .reduce((sum, service) => sum + (parseFloat(service.dueAmount) || 0), 0);
+
+    const b2cCombinedDues = duesServices
+        .filter(
+            (service) =>
+                b2cClientNames.includes(service.client?.name) &&
+                ["Visa", "Flight"].includes(service.service) &&
+                service.status?.toUpperCase() === "APPROVED" &&
+                ["Not Paid", "Partial Paid"].includes(service.payment_status)
+        )
+        .reduce((sum, service) => sum + (parseFloat(service.dueAmount) || 0), 0);
+
+    let totalB2B, totalB2C, totalIndividual;
+
+    if (duesFilter === "Visa") {
+        totalB2B = b2bVisaDues;
+        totalB2C = b2cVisaDues;
+        totalIndividual = individualVisaDues;
+    } else if (duesFilter === "Flight") {
+        totalB2B = b2bFlightDues;
+        totalB2C = b2cFlightDues;
+        totalIndividual = individualFlightDues;
+    } else {
+        totalB2B = b2bCombinedDues;
+        totalB2C = b2cCombinedDues;
+        totalIndividual = individualCombinedDues;
+    }
+
+    const serviceTypes =
+        duesFilter === "All" ? ["Visa", "Flight"] : [duesFilter];
+    const filteredDuesServices = duesServices.filter(
+        (service) =>
+            serviceTypes.includes(service.service) &&
+            service.status?.toUpperCase() === "APPROVED" &&
+            ["Not Paid", "Partial Paid"].includes(service.payment_status)
+    );
+
+    const groupedByClient = filteredDuesServices.reduce((acc, service) => {
+        const clientName = service.client?.name || "Unknown";
+        if (!acc[clientName]) {
+            acc[clientName] = { count: 0, amount: 0 };
+        }
+        acc[clientName].count += 1;
+        acc[clientName].amount += parseFloat(service.dueAmount) || 0;
+        return acc;
+    }, {});
+
+    const tableData = Object.entries(groupedByClient).map(
+        ([clientName, data]) => {
+            const clientDuration = clientDurations.find(
+                (client) => client.client_name === clientName
+            );
+            return {
+                name: clientName,
+                count: data.count,
+                amount: formatNumber(data.amount),
+                duration: formatDuration(
+                    clientDuration ? clientDuration.duration_in_days : "-"
+                ),
+                durationRaw: clientDuration
+                    ? clientDuration.duration_in_days
+                    : "-",
+            };
+        }
+    );
+
+    let totalCombinedDues = totalB2B + totalB2C + totalIndividual;
+
+    return {
+        totalB2B: formatNumber(totalB2B),
+        totalB2C: formatNumber(totalB2C),
+        totalIndividual: formatNumber(totalIndividual),
+        totalCombinedDues: formatNumber(totalCombinedDues),
+        items: tableData,
     };
+};
 
     const calculateExpenses = () => {
         const uniqueExpenses = Object.values(
