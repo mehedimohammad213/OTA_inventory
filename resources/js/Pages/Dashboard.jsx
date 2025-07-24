@@ -57,7 +57,7 @@ export default function Dashboard({
     console.log("OtherPayout", OtherPayout);
     console.log(" total_payable_amount", total_payable_amount);
     console.log("new transactions", collection_data);
-    console.log("receivable_client_wise")
+    console.log(" payable_vendor_wise", payable_vendor_wise)
     // Extract query parameters from URL
     // Extract query parameters from URL
     const queryParams = new URLSearchParams(window.location.search);
@@ -1164,7 +1164,7 @@ export default function Dashboard({
         });
 
         return {
-            total: formatNumber(Math.abs(total)),
+            total: formatNumber(total),
             items,
         };
     };
@@ -1298,6 +1298,9 @@ export default function Dashboard({
         setIsModalOpen(false);
     };
 
+    //
+    const params = new URLSearchParams(window.location.search);
+
     const renderTable = () => {
         if (activeTab === "Collection") {
             return (
@@ -1410,18 +1413,22 @@ export default function Dashboard({
                                                     {item.duration}
                                                 </span>
                                             )}
-                                           <a
-                                                href={`${window.location.origin}/dashboard/service?` + 
+                                            <a
+                                                href={`${window.location.origin}/dashboard/service?` +
                                                     new URLSearchParams({
                                                         page: new URLSearchParams(window.location.search).get("page") || "1",
                                                         searchKeyword: item.name,
                                                         filteredService: "All",
-                                                        filteredType: "All", 
+                                                        filteredType: "All",
                                                         filteredStatus: "All",
                                                         filteredType1: "All",
                                                         filteredType2: "All",
-                                                        from: data.from || formatDate(new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000)),
-                                                        to: data.to || formatDate(today)
+                                                        from: isFirstLoad
+                                                            ? formatDate(new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000))
+                                                            : queryParams.get("from") || data.from || formatDate(new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000)),
+                                                        to: isFirstLoad
+                                                            ? formatDate(today)
+                                                            : queryParams.get("to") || data.to || formatDate(today)
                                                     }).toString()}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
@@ -2801,7 +2808,7 @@ export default function Dashboard({
                                         alt="Taka currency"
                                     />
                                     {(typeof total_payable_amount === "number"
-                                        ? Math.abs(total_payable_amount)
+                                        ? total_payable_amount
                                         : 0
                                     ).toLocaleString("en-US", {
                                         minimumFractionDigits: 2,

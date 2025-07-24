@@ -51,6 +51,8 @@ export default function Index({ auth, services }) {
     const [filteredType, setFilteredType] = useState("All");
     const [filteredType1, setFilteredType1] = useState("All");
     const [filteredType2, setFilteredType2] = useState("All");
+    const [fromDate, setFromDate] = useState("");
+    const [toDate, setToDate] = useState("");
     const [confirmingServiceDeletion, setConfirmingServiceDeletion] =
         useState(false);
     const [confirmingServiceApproval, setConfirmingServiceApproval] =
@@ -62,16 +64,17 @@ export default function Index({ auth, services }) {
     const [isDownloading, setIsDownloading] = useState(false);
 // Sync state with URL query parameters
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    console.log("params",location);
-    setSearchKeyword(params.get("searchKeyword") || "");
-    setFilteredService(params.get("filteredService") || "All");
-    setFilteredType(params.get("filteredType") || "All");
-    setFilteredStatus(params.get("filteredStatus") || "All");
-    setFilteredType1(params.get("filteredType1") || "All");
-    setFilteredType2(params.get("filteredType2") || "All");
-  }, [location.search]);
+ useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        setSearchKeyword(params.get("searchKeyword") || "");
+        setFilteredService(params.get("filteredService") || "All");
+        setFilteredType(params.get("filteredType") || "All");
+        setFilteredStatus(params.get("filteredStatus") || "All");
+        setFilteredType1(params.get("filteredType1") || "All");
+        setFilteredType2(params.get("filteredType2") || "All");
+        setFromDate(params.get("from") || "");
+        setToDate(params.get("to") || "");
+    }, [window.location.search]);
     
 
 
@@ -105,13 +108,16 @@ export default function Index({ auth, services }) {
             filteredStatus,
             filteredType1,
             filteredType2,
+            from: fromDate,
+            to: toDate,
         };
-
+        
         router.get(route("service.index"), filters, {
             preserveState: true,
             replace: true,
         });
     };
+
 
     const confirmServiceDeletion = (event, id) => {
         event.preventDefault();
@@ -5169,28 +5175,39 @@ function formatDuration(days) {
                                 <h3 className="text-center">No data</h3>
                             )}
                             {services.data.length > 0 && (
-                                <Pagination
-                                    currentPage={services.current_page}
-                                    lastPage={services.last_page}
-                                    prevPageUrl={services.prev_page_url}
-                                    nextPageUrl={services.next_page_url}
-                                    onPageChange={(page) => {
-                                    const params = {
-                                        page,
-                                        searchKeyword,
-                                        filteredService,
-                                        filteredType,
-                                        filteredStatus,
-                                        filteredType1,
-                                        filteredType2,
-                                    };
+                              <Pagination
+    currentPage={services.current_page}
+    lastPage={services.last_page}
+    prevPageUrl={services.prev_page_url}
+    nextPageUrl={services.next_page_url}
+    onPageChange={(page) => {
+        const queryParams = new URLSearchParams(window.location.search);
+        const today = new Date(); // Define today in the Services page scope
+        const formatDate = (date) => {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        };
 
-                                    router.get(route("service.index"), params, {
-                                        preserveState: true,
-                                        replace: true,
-                                    });
-                                    }}
-                                />
+        const params = {
+            page,
+            searchKeyword: queryParams.get("searchKeyword") || "",
+            filteredService: queryParams.get("filteredService") || "All",
+            filteredType: queryParams.get("filteredType") || "All",
+            filteredStatus: queryParams.get("filteredStatus") || "APPROVED",
+            filteredType1: queryParams.get("filteredType1") || "All",
+            filteredType2: queryParams.get("filteredType2") || "All",
+            from: queryParams.get("from") || formatDate(new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000)),
+            to: queryParams.get("to") || formatDate(today),
+        };
+
+        router.get(route("service.index"), params, {
+            preserveState: true,
+            replace: true,
+        });
+    }}
+/>
                                                                 
                             )}
                         </div>

@@ -200,7 +200,45 @@ class ServiceController extends Controller
     if ($request->has('filteredStatus') && $request->filteredStatus !== 'All') {
         $query->where('status', $request->filteredStatus);
     }
-
+        // Add date range filtering
+        if ($request->has('from') && $request->has('to') && $request->from && $request->to) {
+            try {
+                $fromDate = DateTime::createFromFormat('Y-m-d', $request->from);
+                $toDate = DateTime::createFromFormat('Y-m-d', $request->to);
+                if ($fromDate !== false && $toDate !== false) {
+                    if ($fromDate > $toDate) {
+                        Log::warning('From date is later than to date: from=' . $request->from . ', to=' . $request->to);
+                        return redirect()->back()->with('error', 'From date cannot be later than to date.');
+                    }
+                    $query->whereDate('issueDate', '>=', $request->from)
+                          ->whereDate('issueDate', '<=', $request->to)
+                           ->where('status', 'Approved');
+                    Log::info('Applied date range filter: from=' . $request->from . ', to=' . $request->to);
+                }
+            } catch (\Exception $e) {
+                Log::warning('Invalid date format: from=' . $request->from . ', to=' . $request->to);
+            }
+        } elseif ($request->has('from') && $request->from) {
+            try {
+                $fromDate = DateTime::createFromFormat('Y-m-d', $request->from);
+                if ($fromDate !== false) {
+                    $query->whereDate('issueDate', '>=', $request->from);
+                    Log::info('Applied from date filter: ' . $request->from);
+                }
+            } catch (\Exception $e) {
+                Log::warning('Invalid from date format: ' . $request->from);
+            }
+        } elseif ($request->has('to') && $request->to) {
+            try {
+                $toDate = DateTime::createFromFormat('Y-m-d', $request->to);
+                if ($toDate !== false) {
+                    $query->whereDate('issueDate', '<=', $request->to);
+                    Log::info('Applied to date filter: ' . $request->to);
+                }
+            } catch (\Exception $e) {
+                Log::warning('Invalid to date format: ' . $request->to);
+            }
+        }
     // 👉 Include 'invoice' relationship
     $services = $query->with('client', 'reviewer', 'vendor', 'addedBy', 'invoice')
                       ->orderBy('id', 'desc')
