@@ -1156,7 +1156,7 @@ export default function Dashboard({
             const formattedDuration = formatDuration(durationInDays.toString());
             return {
                 purpose: vendorName,
-                amount: formatNumber(Math.abs(parseFloat(vendor.balance) || 0)),
+                amount: formatNumber(parseFloat(vendor.balance) || 0),
                 duration: formattedDuration,
                 durationRaw:
                     durationInDays === "-" ? "-" : parseInt(durationInDays, 10), // Ensure numeric for color coding
@@ -1410,16 +1410,19 @@ export default function Dashboard({
                                                     {item.duration}
                                                 </span>
                                             )}
-                                            <a
-                                                href={`${
-                                                    window.location.origin
-                                                }/dashboard/service?page=${
-                                                    new URLSearchParams(
-                                                        window.location.search
-                                                    ).get("page") || 1
-                                                }&searchKeyword=${encodeURIComponent(
-                                                    item.name
-                                                )}&filteredService=All&filteredType=All&filteredStatus=All&filteredType1=All&filteredType2=All`}
+                                           <a
+                                                href={`${window.location.origin}/dashboard/service?` + 
+                                                    new URLSearchParams({
+                                                        page: new URLSearchParams(window.location.search).get("page") || "1",
+                                                        searchKeyword: item.name,
+                                                        filteredService: "All",
+                                                        filteredType: "All", 
+                                                        filteredStatus: "All",
+                                                        filteredType1: "All",
+                                                        filteredType2: "All",
+                                                        from: data.from || formatDate(new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000)),
+                                                        to: data.to || formatDate(today)
+                                                    }).toString()}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="ml-2 inline-block px-2 py-1 bg-purple-200 text-purple-800 text-xs rounded"

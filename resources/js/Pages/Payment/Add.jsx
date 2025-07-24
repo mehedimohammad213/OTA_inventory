@@ -86,20 +86,20 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
     const submit = async (e) => {
         e.preventDefault();
 
-        const invalidIndices = data.details
-            .map((detail, index) =>
-                (detail.transactionCategory === "1" || detail.transactionCategory === "2") &&
-                (!detail.tagged_services || detail.tagged_services.length === 0)
-                    ? index + 1
-                    : null
-            )
-            .filter((index) => index !== null);
+        // const invalidIndices = data.details
+        //     .map((detail, index) =>
+        //         (detail.transactionCategory === "1" || detail.transactionCategory === "2") &&
+        //         (!detail.tagged_services || detail.tagged_services.length === 0)
+        //             ? index + 1
+        //             : null
+        //     )
+        //     .filter((index) => index !== null);
 
-        if (invalidIndices.length > 0) {
-            setErrorMessage(`Please select a service for transactions ${invalidIndices.join(", ")}.`);
-            setIsErrorModalOpen(true);
-            return;
-        }
+        // if (invalidIndices.length > 0) {
+        //     setErrorMessage(`Please select a service for transactions ${invalidIndices.join(", ")}.`);
+        //     setIsErrorModalOpen(true);
+        //     return;
+        // }
 
         const invalidDebitCreditIndices = data.details
             .map((detail, index) =>
@@ -472,6 +472,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                                             type="number"
                                                             name="debit"
                                                             value={item.debit}
+                                                            step="any"
                                                             className="mt-1 text-[12px] px-2 input_width_custom block w-100"
                                                             autoComplete={`debit_${index}`}
                                                             required
@@ -501,6 +502,7 @@ export default function Index({ auth, clients, vendors, accounts, services }) {
                                                             type="number"
                                                             name="credit"
                                                             value={item.credit}
+                                                            step="any"
                                                             className="mt-1 text-[12px] px-2 input_width_custom block w-100"
                                                             autoComplete={`credit_${index}`}
                                                             required

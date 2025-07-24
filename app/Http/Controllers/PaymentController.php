@@ -105,9 +105,10 @@ class PaymentController extends Controller
                 'details.*.transactionCategory' => 'required|in:1,2,3,4,5,12',
                 'details.*.transactionSubCategory' => 'required|integer',
                 'details.*.tagged_services' => [
-                    'required_if:details.*.transactionCategory,1,2',
+                    'nullable',
                     'array',
                 ],
+
                 'details.*.tagged_services.*' => 'integer|exists:services,id',
                 'details.*.invoiceNo' => 'nullable|string',
                 'details.*.note' => 'required|string',
