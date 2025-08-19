@@ -1,0 +1,101 @@
+version: "3.8"
+
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: ota_app
+        restart: unless-stopped
+        working_dir: /var/www
+        volumes:
+            - ./:/var/www
+            - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+        networks:
+            - ota_network
+        depends_on:
+            - db
+            - redis
+
+    webserver:
+        image: nginx:alpine
+        container_name: ota_nginx
+        restart: unless-stopped
+        ports:
+            - "8000:80"
+            - "443:443"
+        volumes:
+            - ./:/var/www
+            - ./docker/nginx/conf.d/:/etc/nginx/conf.d/
+            - ./docker/nginx/ssl/:/etc/nginx/ssl/
+        networks:
+            - ota_network
+        depends_on:
+            - app
+
+    db:
+        image: mysql:8.0
+        container_name: ota_db
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: ota_inventory
+            MYSQL_ROOT_PASSWORD: root_password
+            MYSQL_PASSWORD: db_password
+            MYSQL_USER: ota_user
+            MYSQL_ROOT_HOST: "%"
+        volumes:
+            - dbdata:/var/lib/mysql
+            - ./docker/mysql/my.cnf:/etc/mysql/my.cnf
+            - ./docker/mysql/init:/docker-entrypoint-initdb.d
+        ports:
+            - "3306:3306"
+        networks:
+            - ota_network
+        command: --default-authentication-plugin=mysql_native_password
+
+    redis:
+        image: redis:alpine
+        container_name: ota_redis
+        restart: unless-stopped
+        ports:
+            - "6379:6379"
+        volumes:
+            - redisdata:/data
+        networks:
+            - ota_network
+
+    phpmyadmin:
+        image: phpmyadmin/phpmyadmin
+        container_name: ota_phpmyadmin
+        restart: unless-stopped
+        environment:
+            PMA_HOST: db
+            PMA_PORT: 3306
+            PMA_USER: root
+            PMA_PASSWORD: root_password
+        ports:
+            - "8080:80"
+        networks:
+            - ota_network
+        depends_on:
+            - db
+
+    mailhog:
+        image: mailhog/mailhog
+        container_name: ota_mailhog
+        restart: unless-stopped
+        ports:
+            - "1025:1025"
+            - "8025:8025"
+        networks:
+            - ota_network
+
+volumes:
+    dbdata:
+        driver: local
+    redisdata:
+        driver: local
+
+networks:
+    ota_network:
+        driver: bridge
