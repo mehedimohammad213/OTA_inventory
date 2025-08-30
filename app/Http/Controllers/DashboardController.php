@@ -65,7 +65,7 @@ class DashboardController extends Controller
                 $total_rejected_service = Service::where('visa_status','REJECTED')->where('addedBy', Auth::id())->count();
             }
 
-            
+
 
             // demo amount
             $totalVendorCount = 0;
@@ -196,7 +196,7 @@ class DashboardController extends Controller
                 //Fetch all transactions for the expense account with detailed fields
            $transactions = Transaction::where('account', $accountId)
                 ->whereBetween('issueDate', [$startDate, $endDate])
-                ->select('id', 'issueDate', 'transactionDetails', 'debitAmount', 'note', 'subType') 
+                ->select('id', 'issueDate', 'transactionDetails', 'debitAmount', 'note', 'subType')
                 ->orderBy('issueDate', 'desc')
                 ->get();
 
@@ -339,7 +339,7 @@ class DashboardController extends Controller
                 $item->amount = (float) $item->amount;
                 return $item;
             });
-        
+
         $payout_data = DB::table('transactions as t')
             ->join('vendors as c', 'c.id', '=', 't.vendor')
             ->select('c.name as name', DB::raw('SUM(t.debitAmount) as amount'))
@@ -404,23 +404,23 @@ class DashboardController extends Controller
                 'vendors.name as vendor_name'
             )
             ->join('clients', 'services.client', '=', 'clients.id')
-            ->join('vendors', 'services.vendor', '=', 'vendors.id') 
+            ->join('vendors', 'services.vendor', '=', 'vendors.id')
             ->whereIn('services.id', $taggedServices)
             ->distinct()
             ->get();
 
         $clientNames = $serviceData->pluck('client_name')->unique()->toArray();
         $serviceNames = $serviceData->pluck('service_name')->unique()->toArray();
-        $vendorNames = $serviceData->pluck('vendor_name')->unique()->toArray(); 
+        $vendorNames = $serviceData->pluck('vendor_name')->unique()->toArray();
     }
 
     $transaction->client_names = $clientNames;
     $transaction->service_names = $serviceNames;
-    $transaction->vendor_names = $vendorNames; 
+    $transaction->vendor_names = $vendorNames;
 
     return $transaction;
 });
-        
+
 
     // Map transactions to services
    $services = $services->map(function ($service) use ($transactions) {
@@ -485,7 +485,7 @@ class DashboardController extends Controller
                         'duration_in_days' => $duration,
                     ];
                 });
-        // END: Calculate client due durations within the date range    
+        // END: Calculate client due durations within the date range
 
     // BEGIN: Calculate vendor due durations
     $vendorDurations = Service::select('services.vendor')
@@ -510,7 +510,7 @@ class DashboardController extends Controller
         ];
     });
         $vendorDurations = $vendorDurations->isEmpty() ? collect([]) : $vendorDurations;
-        
+
 
     //Owners cash withdraw
       $OwnerCashWithdraw = DB::table('transactions')
